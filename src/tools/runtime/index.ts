@@ -1,23 +1,10 @@
-export type ToolResult = {
-  file: Blob;
-  fileName: string;
-  /** Undefined when the tool has no size target. */
-  targetMet?: boolean;
-  notes?: string[];
-};
-
-export type ProgressUpdate = { ratio: number; stage: string };
-
-export type ToolRuntime<Settings = Record<string, unknown>> = {
-  /** Validates settings and throws if they are invalid (a Zod schema satisfies this). */
-  settingsSchema: { parse: (input: unknown) => Settings };
-  defaults: Settings;
-  run: (
-    files: File[],
-    settings: Settings,
-    onProgress: (update: ProgressUpdate) => void,
-  ) => Promise<ToolResult[]>;
-};
+import type { ToolRuntime } from './types';
 
 /** Tool id to lazily loaded runtime. A tool cannot go live without an entry here. */
-export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {};
+export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
+  'image-compress': () => import('./image-compress').then((m) => m.runtime),
+  'image-resize': () => import('./image-resize').then((m) => m.runtime),
+  'image-crop': () => import('./image-crop').then((m) => m.runtime),
+  'image-convert': () => import('./image-convert').then((m) => m.runtime),
+  'image-bulk-convert': () => import('./image-convert').then((m) => m.runtime),
+};

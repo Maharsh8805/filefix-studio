@@ -16,4 +16,20 @@ Direct runtime dependencies. Update this file and `src/content/legal/open-source
 Styles compiled into the site: tailwindcss 4.3.5 and tw-animate-css 1.5.0, both MIT. Components based
 on shadcn/ui, MIT.
 
-There are no WASM builds or AI models yet. Development tools are not shipped to visitors.
+## WASM builds
+
+jSquash packages these upstream codecs. All are permissive: MozJPEG (IJG, BSD-3-Clause, zlib), libwebp
+(BSD-3-Clause), libavif and libaom (BSD-2-Clause), OxiPNG and the resize crate (MIT).
+
+libheif-js contains libheif and libde265, both LGPL-3.0. Its binary also mentions dav1d, OpenH264 and
+OpenJPEG (all BSD-2-Clause), and none of the GPL encoders we searched for, such as x265. We meet the
+LGPL terms this way:
+
+- `scripts/copy-vendor.mjs` copies the unmodified file and its licence to `/vendor/libheif-<version>/`.
+- The worker loads it at run time as a separate file. It is never bundled, so anyone can replace it.
+- The open-source page credits it and links to the source.
+
+HEIC uses HEVC, which is covered by patents in some countries. That is separate from the software
+licence and worth raising with a lawyer before launch.
+
+There are no AI models yet. Development tools are not shipped to visitors.

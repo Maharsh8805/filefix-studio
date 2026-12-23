@@ -9,5 +9,17 @@ export type ToolContent = {
   faqs: Faq[];
 };
 
+const load = (module: Promise<unknown>) => module as Promise<ToolContent>;
+
 /** Tool id (or `toolId/variantSlug`) to copy. A tool cannot go live without an entry here. */
-export const toolContent: Record<string, () => Promise<ToolContent>> = {};
+export const toolContent: Record<string, () => Promise<ToolContent>> = {
+  'image-compress': () => load(import('./image-compress.mdx')),
+  'image-compress/compress-to-20kb': () => load(import('./image-compress-20kb.mdx')),
+  'image-compress/compress-to-50kb': () => load(import('./image-compress-50kb.mdx')),
+  'image-compress/compress-to-100kb': () => load(import('./image-compress-100kb.mdx')),
+  'image-compress/compress-to-200kb': () => load(import('./image-compress-200kb.mdx')),
+  'image-resize': () => load(import('./image-resize.mdx')),
+  'image-crop': () => load(import('./image-crop.mdx')),
+  'image-convert': () => load(import('./image-convert.mdx')),
+  'image-bulk-convert': () => load(import('./image-bulk-convert.mdx')),
+};

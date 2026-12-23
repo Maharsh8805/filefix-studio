@@ -13,6 +13,19 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // The page tests don't vary by browser, but the engines do.
+    {
+      name: 'firefox',
+      testMatch: '*-tools.spec.ts',
+      use: {
+        ...devices['Desktop Firefox'],
+        // By default Firefox opens WEBP and AVIF downloads in a tab, from any website.
+        launchOptions: {
+          firefoxUserPrefs: { 'browser.download.viewableInternally.enabledTypes': '' },
+        },
+      },
+    },
+    { name: 'webkit', testMatch: '*-tools.spec.ts', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     command: `node scripts/serve-out.mjs ${PORT}`,

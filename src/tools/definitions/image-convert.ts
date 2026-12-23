@@ -18,5 +18,5 @@ export const imageConvert: ToolDefinition = {
     keywords: ['image converter', 'heic to jpg'],
   },
   related: ['image-bulk-convert', 'image-compress', 'image-resize', 'formready-images-to-pdf'],
-  status: 'hidden',
+  status: 'live',
 };

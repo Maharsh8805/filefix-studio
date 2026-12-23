@@ -18,5 +18,5 @@ export const imageCrop: ToolDefinition = {
     keywords: ['image cropper', 'crop image online'],
   },
   related: ['image-resize', 'image-compress', 'image-convert', 'formready-signature'],
-  status: 'hidden',
+  status: 'live',
 };

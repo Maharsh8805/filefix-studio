@@ -18,5 +18,5 @@ export const imageBulkConvert: ToolDefinition = {
     keywords: ['bulk image converter', 'batch convert images'],
   },
   related: ['image-convert', 'image-compress', 'image-resize', 'formready-exact-kb'],
-  status: 'hidden',
+  status: 'live',
 };

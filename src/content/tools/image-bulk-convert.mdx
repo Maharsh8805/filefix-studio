@@ -1,0 +1,47 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'How many images can I convert at once?',
+    answer:
+      'There is no fixed number. Each image is handled in turn, but the results stay in memory until you download them, so split hundreds of large photos into smaller groups.',
+  },
+  {
+    question: 'What if one of the files is damaged?',
+    answer:
+      'It is marked as failed with a reason, and the rest carry on. The ZIP contains every image that worked.',
+  },
+  {
+    question: 'Can I mix formats in one batch?',
+    answer:
+      'Yes. HEIC, PNG, JPG, WEBP and AVIF files can go in together, and they all come out in the format you choose.',
+  },
+  {
+    question: 'Are the file names kept?',
+    answer:
+      'Yes, with a new ending. If two files would end up with the same name in the ZIP, the second one gets a number.',
+  },
+  {
+    question: 'Can I leave the page while it works?',
+    answer:
+      'Keep the tab open. The work happens in that tab, and closing it stops the batch. Phones may also pause it when you switch apps.',
+  },
+];
+
+## How to convert images in bulk
+
+1. Open the folder in the file picker, select every image you want, and add more later if you need to.
+2. Choose one output format for the whole batch.
+3. Select **Start**, then **Download all (ZIP)** when it finishes.
+
+## Working with large batches
+
+Bulk conversion is most useful when something else sets the format: a website builder that wants WEBP, a photo printer that takes only JPG, or a colleague who can't open the HEIC files from your phone.
+
+Nothing is uploaded, so there's no waiting for a slow connection. Speed depends on your device instead. JPG and PNG are quick, WEBP takes a little longer, and AVIF is by far the slowest. For a large batch, try AVIF on two or three images first.
+
+Your browser holds the results until you download them. If the page slows down, download what you have and start a new batch. A computer copes with far more than a phone does.
+
+The converter keeps the dimensions of each image. If the photos also need to be smaller, run the ZIP's contents through the image resizer or compressor, where one setting applies to the whole group too.
+
+Try a single image before you commit. It's easier to notice a wrong format on one file than on two hundred.

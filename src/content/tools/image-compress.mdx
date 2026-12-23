@@ -1,0 +1,47 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Will the file be exactly the size I enter?',
+    answer:
+      'It will be at or just under it. The tool tries several quality levels and keeps the best one that fits, then shows you the real size before you download.',
+  },
+  {
+    question: 'Will my image look worse?',
+    answer:
+      'Small reductions are hard to notice. Very small targets lose fine detail, so compare the result with the original using the slider.',
+  },
+  {
+    question: 'Why did the dimensions change?',
+    answer:
+      'If the lowest acceptable quality is still too big, the tool makes the image smaller instead of letting it turn blocky. The result tells you when this happens.',
+  },
+  {
+    question: 'Which format should I choose?',
+    answer:
+      'JPG opens everywhere and suits photos. WEBP and AVIF are usually smaller at the same quality, but some older programs and upload forms reject them. PNG suits logos and screenshots.',
+  },
+  {
+    question: 'Does it remove location data from photos?',
+    answer:
+      'Yes, when the image is compressed again. If your file already fits the target, you get the original back unchanged, including any location data in it.',
+  },
+];
+
+## How to compress an image
+
+1. Choose one or more images, or drop them on the page.
+2. Enter the largest size you can accept in KB or MB, then select **Start**.
+3. Compare the result with the original and download it.
+
+## Getting a good result
+
+You can compress in two ways. **Target size** suits upload limits: you give a number, and the tool finds the best quality that fits. **Quality** suits websites and storage, where you care more about how the image looks than about an exact number.
+
+Large photos leave plenty of room to save. A photo straight from a phone holds far more detail than a screen shows, so a much smaller file can look the same at normal viewing size.
+
+PNG works differently. It never loses detail, so the only way to reach a small target is to reduce the dimensions. If your PNG is a photo, save it as JPG or WEBP instead. **Automatic** makes that choice for you: JPG for most images, and WEBP when there are transparent areas to keep.
+
+Some websites count 1 KB as 1,000 bytes and others as 1,024. The tool uses the stricter count, so a 100 KB target passes on both.
+
+Always start from the original file. Compressing an image that was already compressed adds new damage to the old.

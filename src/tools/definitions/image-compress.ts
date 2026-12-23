@@ -21,7 +21,9 @@ export const imageCompress: ToolDefinition = {
     {
       slug: 'compress-to-20kb',
       presetSettings: {
-        targetKB: 20,
+        mode: 'size',
+        target: 20,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress Image to 20KB',
@@ -34,7 +36,9 @@ export const imageCompress: ToolDefinition = {
     {
       slug: 'compress-to-50kb',
       presetSettings: {
-        targetKB: 50,
+        mode: 'size',
+        target: 50,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress Image to 50KB',
@@ -47,7 +51,9 @@ export const imageCompress: ToolDefinition = {
     {
       slug: 'compress-to-100kb',
       presetSettings: {
-        targetKB: 100,
+        mode: 'size',
+        target: 100,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress Image to 100KB',
@@ -60,7 +66,9 @@ export const imageCompress: ToolDefinition = {
     {
       slug: 'compress-to-200kb',
       presetSettings: {
-        targetKB: 200,
+        mode: 'size',
+        target: 200,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress Image to 200KB',
@@ -72,5 +80,5 @@ export const imageCompress: ToolDefinition = {
     },
   ],
   related: ['image-resize', 'image-convert', 'image-crop', 'formready-exact-kb'],
-  status: 'hidden',
+  status: 'live',
 };

@@ -1,0 +1,48 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'How do I turn an iPhone HEIC photo into a JPG?',
+    answer:
+      'Choose the HEIC photo, leave the format set to JPG and select Start. The first HEIC file takes a little longer because the decoder has to download.',
+  },
+  {
+    question: 'What happens to transparent areas?',
+    answer: 'PNG, WEBP and AVIF keep them. JPG has no transparency, so those areas become white.',
+  },
+  {
+    question: 'Why is my PNG bigger than the JPG it came from?',
+    answer:
+      'PNG stores every pixel exactly, including the marks JPG compression left behind. Converting a photo to PNG makes it larger without improving it.',
+  },
+  {
+    question: 'Are animated images supported?',
+    answer: 'No. Only the first frame of an animated WEBP or AVIF is converted.',
+  },
+  {
+    question: 'Is JPEG different from JPG?',
+    answer: 'No. They are two names for the same format, and you can rename one to the other.',
+  },
+];
+
+## How to convert an image
+
+1. Choose your images. The tool checks what each file really is, even if its name is wrong.
+2. Pick JPG, PNG, WEBP or AVIF.
+3. Select **Start** and download the result.
+
+## Which format do you need?
+
+**JPG** opens on practically everything. Use it for photos, email and upload forms.
+
+**PNG** keeps every pixel exact and supports transparency. Use it for logos, screenshots, and images you plan to edit again.
+
+**WEBP** makes smaller files than JPG at a similar quality and also supports transparency. Current browsers all show it, but some desktop programs and upload forms don't.
+
+**AVIF** is often smaller still. It takes the longest to create, and support outside browsers is patchy, so it's mainly useful for websites.
+
+**HEIC** is what iPhones save by default. This tool opens HEIC but doesn't create it, because the reason to convert is nearly always to get away from it.
+
+Converting never adds detail. Going from JPG to PNG won't undo compression, and each new JPG or WEBP loses a little more. Convert once, from the best copy you have.
+
+The new file doesn't contain the camera details or location stored in the original, which is helpful if you're posting it publicly.

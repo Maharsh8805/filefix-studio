@@ -21,9 +21,28 @@ visibility. Three parts are kept apart so that menus never load tool code:
 
 Don't import the registry from a client component; pass in the values it needs.
 
-## Processing (from M1)
+## Processing
 
-Page → tool runtime → Comlink → one worker per engine family → result. Cancelling ends the worker.
+`ToolWorkspace` (upload area, in the first download) → `ToolApp` and the tool's runtime (loaded when a
+file is chosen) → engine client → Comlink → worker.
+
+- There is one worker per engine family. Cancelling ends it, and the next job starts a new one.
+- Workers reply with `{ ok, value }` or `{ ok, code }`. Error codes map to messages in
+  `src/engines/shared/errors.ts`.
+- The interface sends one file at a time, so one bad file can't stop a batch.
+- Files are identified by their contents and checked for completeness before decoding.
+
+### Images
+
+Decode → rotate, flip, crop → resize → encode. The steps after decoding are in `transform.ts`, which
+runs in Node, so unit tests use the real codecs.
+
+`fitToSize` finds the highest quality that fits a target. If the lowest acceptable quality is too big, it
+reduces the dimensions by at least 10% and tries again. Maximums count 1 KB as 1,000 bytes and minimums
+as 1,024, so a result passes whichever way a website counts.
+
+Import AVIF and OxiPNG from their single-threaded files, as `encode.ts` does. The packages' main entry
+points include multi-threaded builds that hang Turbopack.
 
 ## Security headers
 

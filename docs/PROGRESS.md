@@ -8,7 +8,15 @@
   menus, sitemap and related links read from it.
 - Metadata and JSON-LD helpers, social images, Cloudflare headers and a CI workflow.
 
-## Next: M1, tool shell and image engine
+## Done: M1, tool shell and image engine
+
+- Shared interface: upload, paste, settings, progress, cancel, before/after, batches, ZIP and errors.
+- Image engine in a worker: opens JPG, PNG, WEBP, AVIF and HEIC; resizes, crops, rotates, sets DPI and
+  compresses to an exact size.
+- Live: Image Compressor (with 20, 50, 100 and 200 KB pages), Resizer, Cropper, Converter and Bulk
+  Converter.
+
+## Next: M2, PDF engine
 
 ## Waiting on the product owner
 
@@ -17,6 +25,8 @@
 - Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
   banner and let search engines index it.
+- Review of the nine drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
+- The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 - Asset domain. `https://assets.filefix.studio` is a placeholder until M4.
 
 ## Agreed changes to the specification
@@ -38,10 +48,12 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 
 ## Known issues
 
-- Initial JavaScript is about 140 KB of the 150 KB budget, and about 131 KB of that is Next.js and
-  React. The tool shell must load on demand in M1.
+- Initial JavaScript on tool pages is about 147 KB of the 150 KB budget, and about 131 KB of that is
+  Next.js and React.
+- Animated images keep only their first frame. HEIC is opened but not created.
+- Colours outside sRGB are converted to sRGB, except in Safari before 16.4, where they may shift.
 - While every tool is hidden, the build creates unlinked, noindex `__none` pages because static
   export rejects empty dynamic routes. They disappear as tools go live.
 - Next.js names prefetch files wrongly on Windows. `scripts/fix-windows-export.mjs` corrects them.
 - TypeScript, ESLint and jsdom are held below their latest major versions for compatibility.
-- Browser tests run in Chromium only. Firefox and WebKit join in M1, when tools need them.
+- The WebKit test build has no OffscreenCanvas, so it tests the fallback decoder, not Safari's usual path.

@@ -10,6 +10,9 @@ const PAGES = [
   '/privacy',
   '/terms',
   '/cookies',
+  '/image',
+  '/image/compress',
+  '/image/compress-to-20kb',
 ];
 
 /** Collects console errors, including Content-Security-Policy violations. */
@@ -88,12 +91,14 @@ test('unknown addresses return the 404 page', async ({ page }) => {
 test('sitemap and robots list only finished pages', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://filefix.studio/formready</loc>');
+  expect(sitemap).toContain('<loc>https://filefix.studio/image/compress-to-50kb</loc>');
   expect(sitemap).not.toContain('__none');
+  expect(sitemap).not.toContain('/video');
   expect(sitemap).not.toContain('/privacy');
   expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
 });
 
 test('the empty-route placeholder is kept out of search', async ({ request }) => {
-  const html = await (await request.get('/__none')).text();
+  const html = await (await request.get('/formready/__none')).text();
   expect(html).toContain('noindex');
 });

@@ -1,0 +1,117 @@
+'use client';
+
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useDropzone } from 'react-dropzone';
+import { toolRuntimes } from '@/tools/runtime';
+import type { ToolRuntime } from '@/tools/runtime/types';
+import type { ToolAppProps } from './tool-app';
+
+type Props = {
+  toolId: string;
+  accepts: string[];
+  multiple: boolean;
+  formats: string;
+  maxFileMB: number;
+  presetSettings?: Record<string, unknown>;
+};
+type Loaded = { App: React.ComponentType<ToolAppProps>; runtime: ToolRuntime };
+
+const noSubscription = () => () => {};
+
+/**
+ * The upload area, and the only part of a tool in the page's first download. The interface and
+ * engine load once a file is chosen.
+ */
+export function ToolWorkspace(props: Props) {
+  const { toolId, accepts, multiple, formats, maxFileMB, presetSettings } = props;
+  const [files, setFiles] = useState<File[]>([]);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [failed, setFailed] = useState(false);
+  const ready = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+
+  const choose = useCallback(
+    async (chosen: File[]) => {
+      if (chosen.length === 0) return;
+      setFiles(multiple ? chosen : chosen.slice(0, 1));
+      setFailed(false);
+      try {
+        const [{ ToolApp }, runtime] = await Promise.all([
+          import('./tool-app'),
+          toolRuntimes[toolId]!(),
+        ]);
+        setLoaded({ App: ToolApp, runtime });
+      } catch {
+        setFailed(true);
+      }
+    },
+    [multiple, toolId],
+  );
+
+  useEffect(() => {
+    if (files.length > 0) return;
+    const onPaste = (event: ClipboardEvent) => void choose([...(event.clipboardData?.files ?? [])]);
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [choose, files.length]);
+
+  // File types are checked by content later, because browsers often report HEIC as unknown.
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    onDrop: choose,
+    multiple: true,
+    noClick: true,
+    noKeyboard: true,
+  });
+
+  if (files.length > 0 && loaded && !failed) {
+    const { App, runtime } = loaded;
+    return (
+      <App
+        runtime={runtime}
+        initialFiles={files}
+        multiple={multiple}
+        presetSettings={presetSettings}
+        onReset={() => setFiles([])}
+      />
+    );
+  }
+
+  const waiting = files.length > 0 && !failed;
+  return (
+    <div
+      {...getRootProps()}
+      data-ready={ready}
+      className={`flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+        isDragActive ? 'border-primary bg-primary-soft' : 'bg-surface'
+      }`}
+    >
+      <input
+        {...getInputProps({ accept: accepts.join(','), multiple })}
+        aria-label="Choose files"
+      />
+      <button
+        type="button"
+        onClick={open}
+        disabled={waiting}
+        className="h-12 rounded-lg bg-primary px-7 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+      >
+        {waiting ? 'Loading tool…' : multiple ? 'Choose files' : 'Choose a file'}
+      </button>
+      <p>or drop {multiple ? 'them' : 'it'} here, or paste from the clipboard</p>
+      <p className="text-sm text-muted-foreground">
+        {formats}. Up to {maxFileMB} MB each, or less on phones.
+      </p>
+      {failed && (
+        <div role="alert" className="font-medium">
+          <p>The tool didn’t load. Check your connection.</p>
+          <button type="button" onClick={() => choose(files)} className="mt-1 py-2 underline">
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

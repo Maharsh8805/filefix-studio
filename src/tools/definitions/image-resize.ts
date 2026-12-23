@@ -18,5 +18,5 @@ export const imageResize: ToolDefinition = {
     keywords: ['image resizer', 'resize image in cm'],
   },
   related: ['image-compress', 'image-crop', 'image-convert', 'formready-photo-size'],
-  status: 'hidden',
+  status: 'live',
 };

@@ -1,0 +1,47 @@
+# Progress
+
+## Done: M0, Foundation
+
+- Static Next.js site with strict TypeScript, Tailwind, linting, commit hooks and tests.
+- Both home pages, the mode toggle, theme toggle, legal drafts and 404 page.
+- Typed registry holding all 20 MVP tools, all hidden until built. Tool, variant and hub routes,
+  menus, sitemap and related links read from it.
+- Metadata and JSON-LD helpers, social images, Cloudflare headers and a CI workflow.
+
+## Next: M1, tool shell and image engine
+
+## Waiting on the product owner
+
+- GitHub repository. The CI workflow has not run yet; the same checks pass locally.
+- Cloudflare Pages project. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
+- Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
+  banner and let search engines index it.
+- Asset domain. `https://assets.filefix.studio` is a placeholder until M4.
+
+## Agreed changes to the specification
+
+| Section | Change                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| 2       | `@cantoo/pdf-lib` replaces `pdf-lib`; `mediabunny` is added for video and audio                |
+| 2, 15   | No standard ffmpeg core, because it is GPL. WebCodecs first, then our own LGPL build (M4)      |
+| 5       | Settings schemas and `run()` load on demand from `src/tools/runtime`, not from the registry    |
+| 10      | PDF compression keeps text where it can and turns pages into images only as a last resort (M2) |
+| 11      | The CSP allowlist will be relaxed when ads go on, because AdSense doesn't support allowlists   |
+| 12      | Google's certified consent message for the EEA, UK and Switzerland; our banner elsewhere (M5)  |
+| 13      | No `HowTo` markup. `FAQPage` stays, but Google no longer shows FAQ rich results                |
+| 13      | Category hub pages added; URLs have no trailing slash                                          |
+| 8       | Placeholder presets use fictional names                                                        |
+
+Copy modules use `export const meta = { reviewed: false }` rather than YAML frontmatter, which
+`@next/mdx` doesn't read without another plugin.
+
+## Known issues
+
+- Initial JavaScript is about 140 KB of the 150 KB budget, and about 131 KB of that is Next.js and
+  React. The tool shell must load on demand in M1.
+- While every tool is hidden, the build creates unlinked, noindex `__none` pages because static
+  export rejects empty dynamic routes. They disappear as tools go live.
+- Next.js names prefetch files wrongly on Windows. `scripts/fix-windows-export.mjs` corrects them.
+- TypeScript, ESLint and jsdom are held below their latest major versions for compatibility.
+- Browser tests run in Chromium only. Firefox and WebKit join in M1, when tools need them.

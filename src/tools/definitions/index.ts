@@ -1,0 +1,45 @@
+import type { ToolDefinition } from '../types';
+import { imageCompress } from './image-compress';
+import { imageResize } from './image-resize';
+import { imageCrop } from './image-crop';
+import { imageConvert } from './image-convert';
+import { imageBulkConvert } from './image-bulk-convert';
+import { videoToMp3 } from './video-to-mp3';
+import { videoCompress } from './video-compress';
+import { videoTrim } from './video-trim';
+import { audioTrim } from './audio-trim';
+import { audioConvert } from './audio-convert';
+import { pdfCompress } from './pdf-compress';
+import { pdfMerge } from './pdf-merge';
+import { pdfToJpg } from './pdf-to-jpg';
+import { jpgToPdf } from './jpg-to-pdf';
+import { formreadyPhotoSize } from './formready-photo-size';
+import { formreadySignature } from './formready-signature';
+import { formreadyExactKb } from './formready-exact-kb';
+import { formreadyPdfSize } from './formready-pdf-size';
+import { formreadyImagesToPdf } from './formready-images-to-pdf';
+import { formreadyChecker } from './formready-checker';
+
+/** Order here is the order shown in menus and hub pages. */
+export const definitions: ToolDefinition[] = [
+  imageCompress,
+  imageResize,
+  imageCrop,
+  imageConvert,
+  imageBulkConvert,
+  videoToMp3,
+  videoCompress,
+  videoTrim,
+  audioTrim,
+  audioConvert,
+  pdfCompress,
+  pdfMerge,
+  pdfToJpg,
+  jpgToPdf,
+  formreadyPhotoSize,
+  formreadySignature,
+  formreadyExactKb,
+  formreadyPdfSize,
+  formreadyImagesToPdf,
+  formreadyChecker,
+];

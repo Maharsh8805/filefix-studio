@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+CLAUDE.md
+.next/
+out/
+public/
+playwright-report/
+test-results/
+.lighthouseci/
+next-env.d.ts

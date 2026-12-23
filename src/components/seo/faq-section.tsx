@@ -1,0 +1,23 @@
+import { faqJsonLd } from '@/lib/json-ld';
+import type { Faq } from '@/content/tools';
+import { JsonLd } from './json-ld';
+
+export function FaqSection({ faqs }: { faqs: Faq[] }) {
+  if (faqs.length === 0) return null;
+  return (
+    <section aria-labelledby="faq" className="mt-12">
+      <JsonLd data={faqJsonLd(faqs)} />
+      <h2 id="faq" className="text-2xl font-bold">
+        Questions and answers
+      </h2>
+      <dl className="mt-4 divide-y border-y">
+        {faqs.map((faq) => (
+          <div key={faq.question} className="py-4">
+            <dt className="font-semibold">{faq.question}</dt>
+            <dd className="mt-1 max-w-prose text-muted-foreground">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

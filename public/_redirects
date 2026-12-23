@@ -1,0 +1,2 @@
+# Cloudflare Pages redirects: /old-path /new-path 301
+# Pages already redirects trailing slashes and .html URLs to the clean path.

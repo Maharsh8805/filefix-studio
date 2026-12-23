@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+.lighthouseci/
+.wrangler/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.claude/settings.local.json
+.DS_Store

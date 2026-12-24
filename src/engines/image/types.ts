@@ -1,4 +1,6 @@
 import type { FileKind } from '../shared/file-type';
+import type { Quad } from './page-corners';
+import type { PageShape, ScanLook } from './scan';
 
 export type ImageFormat = 'jpg' | 'png' | 'webp' | 'avif';
 export type Rotation = 0 | 90 | 180 | 270;
@@ -14,7 +16,16 @@ export type FrameJob = { kind: 'frame'; fit: 'cover' | 'contain'; width: number;
 
 export type ResizeJob = ScaleJob | FrameJob;
 
+export type ScanJob = {
+  /** Corners as shares of the width and height, or null to look for the page. */
+  corners: Quad | null;
+  shape: PageShape;
+  look: ScanLook;
+};
+
 export type ImageJob = {
+  /** Straightens a photographed page before anything else. */
+  scan?: ScanJob;
   rotate?: Rotation;
   flipX?: boolean;
   flipY?: boolean;
@@ -56,6 +67,8 @@ export type ImageOutcome = {
   padded: boolean;
   /** True when trimming was asked for but no ink was found. */
   noInk: boolean;
+  /** True when no page was found, so the whole picture was used. */
+  noPage: boolean;
   unchanged: boolean;
 };
 

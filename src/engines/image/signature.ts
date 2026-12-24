@@ -1,14 +1,22 @@
 import type { Rect } from './types';
 
-/** Anything this close to the brightness of the paper counts as paper. */
-const PAPER = 0.82;
-const BLACK = 0.15;
+type Cleaning = {
+  /** Anything this close to the brightness of the paper counts as paper. */
+  paper: number;
+  /** Anything this dark, compared with the paper, becomes black. */
+  black: number;
+  /** The darkest that paper in shadow can be, compared with the brightest paper. */
+  darkestPaper: number;
+  /** How many cells away to look for clean paper. */
+  reach: number;
+};
+const INK: Cleaning = { paper: 0.82, black: 0.15, darkestPaper: 0, reach: 1 };
 const INK_BELOW = 170;
 
 const luminance = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 /** Estimates the paper colour in a coarse grid, so shadows and uneven light can be removed. */
-function paperGrid({ data, width, height }: ImageData) {
+function paperGrid({ data, width, height }: ImageData, { darkestPaper, reach }: Cleaning) {
   const cell = Math.max(8, Math.round(Math.max(width, height) / 40));
   const columns = Math.ceil(width / cell);
   const rows = Math.ceil(height / cell);
@@ -39,14 +47,23 @@ function paperGrid({ data, width, height }: ImageData) {
       }
     }
   }
+  // Below this a cell is a dark picture, not paper in shadow.
+  const floors = [0, 1, 2].map((c) => {
+    const levels = raw.filter((_, i) => i % 3 === c).sort();
+    return Math.max(40, levels[Math.floor(levels.length * 0.9)]! * darkestPaper);
+  });
   // Taking the brightest neighbour covers cells that are full of ink.
   const paper = new Float32Array(raw.length);
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
       for (let c = 0; c < 3; c++) {
-        let best = 40;
-        for (let y = Math.max(0, row - 1); y <= Math.min(rows - 1, row + 1); y++) {
-          for (let x = Math.max(0, column - 1); x <= Math.min(columns - 1, column + 1); x++) {
+        let best = floors[c]!;
+        for (let y = Math.max(0, row - reach); y <= Math.min(rows - 1, row + reach); y++) {
+          for (
+            let x = Math.max(0, column - reach);
+            x <= Math.min(columns - 1, column + reach);
+            x++
+          ) {
             best = Math.max(best, raw[(y * columns + x) * 3 + c]!);
           }
         }
@@ -58,9 +75,10 @@ function paperGrid({ data, width, height }: ImageData) {
 }
 
 /** Turns paper plain white and strengthens the ink, keeping the ink's colour. */
-export function cleanPaper(image: ImageData): ImageData {
+export function cleanPaper(image: ImageData, cleaning = INK): ImageData {
+  const { paper: PAPER, black: BLACK } = cleaning;
   const { data, width, height } = image;
-  const { cell, columns, rows, paper } = paperGrid(image);
+  const { cell, columns, rows, paper } = paperGrid(image, cleaning);
   const output = new Uint8ClampedArray(data.length).fill(255);
   for (let y = 0; y < height; y++) {
     const gy = Math.min(rows - 1, Math.max(0, (y + 0.5) / cell - 0.5));

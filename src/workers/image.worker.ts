@@ -4,6 +4,7 @@ import { readDpi } from '@/engines/image/dpi';
 import { targetDimensions } from '@/engines/image/dimensions';
 import { resizeImage } from '@/engines/image/encode';
 import { readJpegInfo } from '@/engines/image/jpeg-info';
+import type { Quad } from '@/engines/image/page-corners';
 import { transformImage } from '@/engines/image/transform';
 import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from '@/engines/image/types';
 import { toReply, type ReportStage, type WorkerReply } from '@/engines/shared/worker-client';
@@ -29,6 +30,17 @@ const api = {
       const orientation = kind === 'jpg' ? (readJpegInfo(data)?.orientation ?? 1) : 1;
       const { width, height } = image;
       return { kind, width, height, dpi: readDpi(data, kind), sideways: orientation !== 1 };
+    });
+  },
+
+  /** The corners of a photographed page, or null if none stands out. */
+  findPage(file: Blob, maxMegapixels: number): Promise<WorkerReply<Quad | null>> {
+    return toReply(async () => {
+      const [{ image }, { locatePage }] = await Promise.all([
+        decodeImage(file, maxMegapixels),
+        import('@/engines/image/scan'),
+      ]);
+      return locatePage(image);
     });
   },
 

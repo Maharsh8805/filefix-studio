@@ -33,6 +33,7 @@ import { imageEnlarge } from './image-enlarge';
 import { imageBackground } from './image-background';
 import { formreadyBackground } from './formready-background';
 import { formreadyPassport } from './formready-passport';
+import { formreadyScan } from './formready-scan';
 
 /** Order here is the order shown in menus and hub pages. */
 export const definitions: ToolDefinition[] = [
@@ -68,6 +69,7 @@ export const definitions: ToolDefinition[] = [
   formreadyBackground,
   formreadyExactKb,
   formreadyPdfSize,
+  formreadyScan,
   formreadyImagesToPdf,
   formreadyChecker,
 ];

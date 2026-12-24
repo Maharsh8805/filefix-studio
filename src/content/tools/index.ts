@@ -59,4 +59,5 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'image-background': () => load(import('./image-background.mdx')),
   'formready-background': () => load(import('./formready-background.mdx')),
   'formready-passport': () => load(import('./formready-passport.mdx')),
+  'formready-scan': () => load(import('./formready-scan.mdx')),
 };

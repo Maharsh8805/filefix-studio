@@ -1,5 +1,6 @@
 import type { ImageWorkerApi } from '@/workers/image.worker';
 import { createEngineClient, progressReporter, type ReportStage } from '../shared/worker-client';
+import type { Quad } from './page-corners';
 import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from './types';
 
 const call = createEngineClient<ImageWorkerApi>({
@@ -31,4 +32,12 @@ export function previewImage(
   signal: AbortSignal,
 ): Promise<ImagePreview> {
   return call(signal, (api) => api.preview(file, maxEdge, maxMegapixels));
+}
+
+export function findPage(
+  file: File,
+  maxMegapixels: number,
+  signal: AbortSignal,
+): Promise<Quad | null> {
+  return call(signal, (api) => api.findPage(file, maxMegapixels));
 }

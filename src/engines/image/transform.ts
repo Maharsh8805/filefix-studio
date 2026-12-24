@@ -5,6 +5,7 @@ import { fitToSize, rangeFromKB } from '../shared/fit-size';
 import { centredRect } from './crop-rect';
 import { targetDimensions } from './dimensions';
 import { withDpi } from './dpi';
+import type { Quad } from './page-corners';
 import { QUALITY_RANGE, encodeImage, resizeImage } from './encode';
 import { padToSize } from './pad';
 import { cropPixels, flattenOnWhite, hasTransparency, orientPixels, placeOnWhite } from './pixels';
@@ -62,6 +63,19 @@ export async function transformImage(
 ): Promise<ImageOutcome> {
   let image = orientPixels(source.image, job.rotate ?? 0, !!job.flipX, !!job.flipY);
   if (job.crop) image = cropPixels(image, job.crop);
+  let noPage = false;
+  if (job.scan) {
+    const { locatePage, flattenPage, finishPage, WHOLE } = await import('./scan');
+    if (hasTransparency(image)) image = flattenOnWhite(image);
+    report(0.15, 'Straightening the page');
+    const found = job.scan.corners ?? (await locatePage(image));
+    noPage = !found;
+    const { width, height } = image;
+    const quad = (found ?? WHOLE).map(({ x, y }) => ({ x: x * width, y: y * height })) as Quad;
+    image = flattenPage(image, quad, job.scan.shape);
+    report(0.3, 'Cleaning the page');
+    image = finishPage(image, job.scan.look);
+  }
   let noInk = false;
   if (job.signature) {
     report(0.2, 'Cleaning the background');
@@ -90,6 +104,7 @@ export async function transformImage(
     flattened,
     enlarged,
     noInk,
+    noPage,
     padded: false,
   };
   const unedited = image === source.image && !job.dpi;

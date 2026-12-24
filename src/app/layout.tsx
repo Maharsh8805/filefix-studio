@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { Consent } from '@/components/consent/consent';
+import { HAS_ADS, HAS_SERVICES } from '@/config/services';
 import { SITE_NAME, SITE_URL } from '@/config/site';
+import { noAdsScript } from '@/lib/consent';
 import { themeScript } from '@/lib/theme';
 import '@/styles/globals.css';
 
@@ -17,8 +20,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {HAS_ADS && <script dangerouslySetInnerHTML={{ __html: noAdsScript }} />}
       </head>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        {HAS_SERVICES && <Consent />}
+      </body>
     </html>
   );
 }

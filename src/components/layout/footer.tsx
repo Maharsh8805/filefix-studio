@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { PrivacyChoicesButton } from '@/components/consent/consent';
+import { HAS_SERVICES } from '@/config/services';
 import { SITE_NAME } from '@/config/site';
 import { FOOTER_LINKS } from '@/lib/navigation';
 import { PrivacyLine } from './privacy-line';
@@ -20,6 +22,11 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            {HAS_SERVICES && (
+              <li>
+                <PrivacyChoicesButton />
+              </li>
+            )}
           </ul>
         </nav>
         <p className="text-sm text-muted-foreground">{SITE_NAME}</p>

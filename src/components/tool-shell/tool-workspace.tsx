@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useCallback, useEffect, useState } from 'react';
+import { takeOver } from '@/lib/handoff';
+import { fileType, sizeBucket, track } from '@/lib/track';
 import { toolRuntimes } from '@/tools/runtime';
 import type { ToolSetup } from '@/lib/requirements';
 import type { ToolRuntime } from '@/tools/runtime/types';
 import type { CrossLink } from './cross-mode-card';
+import { DropArea } from './drop-area';
 import type { ToolAppProps } from './tool-app';
 
 export type ToolWorkspaceProps = {
@@ -24,8 +26,6 @@ type Loaded = {
   setup?: ToolSetup;
 };
 
-const noSubscription = () => () => {};
-
 /**
  * The upload area, and the only part of a tool in the page's first download. The interface and
  * engine load once a file is chosen.
@@ -35,21 +35,20 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
-  const ready = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
 
   const choose = useCallback(
     async (chosen: File[], setup?: ToolSetup) => {
-      if (chosen.length === 0) return;
-      setFiles(multiple ? chosen : chosen.slice(0, 1));
+      const [first] = chosen;
+      if (!first) return;
+      setFiles(multiple ? chosen : [first]);
       setFailed(false);
+      const tool = setup?.toolId ?? toolId;
+      const count = multiple ? chosen.length : 1;
+      track('file_selected', { tool, type: fileType(first), size: sizeBucket(first.size), count });
       try {
         const [{ ToolApp }, runtime] = await Promise.all([
           import('./tool-app'),
-          toolRuntimes[setup?.toolId ?? toolId]!(),
+          toolRuntimes[tool]!(),
         ]);
         setLoaded({ App: ToolApp, runtime, setup });
       } catch {
@@ -58,27 +57,20 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
     },
     [multiple, toolId],
   );
+  const onFiles = useCallback((chosen: File[]) => void choose(chosen), [choose]);
 
+  useEffect(() => track('tool_view', { tool: toolId }), [toolId]);
   useEffect(() => {
-    if (files.length > 0) return;
-    const onPaste = (event: ClipboardEvent) => void choose([...(event.clipboardData?.files ?? [])]);
-    document.addEventListener('paste', onPaste);
-    return () => document.removeEventListener('paste', onPaste);
-  }, [choose, files.length]);
-
-  // File types are checked by content later, because browsers often report HEIC as unknown.
-  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
-    onDrop: (dropped) => void choose(dropped),
-    multiple: true,
-    noClick: true,
-    noKeyboard: true,
-  });
+    const waiting = takeOver();
+    if (waiting.length > 0) queueMicrotask(() => onFiles(waiting));
+  }, [onFiles]);
 
   if (files.length > 0 && loaded && !failed) {
     const { App, runtime, setup } = loaded;
     return (
       <App
         key={setup?.toolId ?? toolId}
+        toolId={setup?.toolId ?? toolId}
         runtime={runtime}
         initialFiles={files}
         multiple={multiple}
@@ -91,28 +83,13 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
     );
   }
 
-  const waiting = files.length > 0 && !failed;
   return (
-    <div
-      {...getRootProps()}
-      data-ready={ready}
-      className={`flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
-        isDragActive ? 'border-primary bg-primary-soft' : 'bg-surface'
-      }`}
+    <DropArea
+      onFiles={onFiles}
+      accepts={accepts}
+      multiple={multiple}
+      waiting={files.length > 0 && !failed ? 'Loading tool…' : undefined}
     >
-      <input
-        {...getInputProps({ accept: accepts.join(','), multiple })}
-        aria-label="Choose files"
-      />
-      <button
-        type="button"
-        onClick={open}
-        disabled={waiting}
-        className="h-12 rounded-lg bg-primary px-7 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-      >
-        {waiting ? 'Loading tool…' : multiple ? 'Choose files' : 'Choose a file'}
-      </button>
-      <p>or drop {multiple ? 'them' : 'it'} here, or paste from the clipboard</p>
       <p className="text-sm text-muted-foreground">
         {formats}. Up to {maxFileMB >= 1000 ? `${maxFileMB / 1000} GB` : `${maxFileMB} MB`} each, or
         less on phones.
@@ -125,6 +102,6 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
           </button>
         </div>
       )}
-    </div>
+    </DropArea>
   );
 }

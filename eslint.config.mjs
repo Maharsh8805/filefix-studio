@@ -10,6 +10,7 @@ export default defineConfig([
   globalIgnores([
     '.next/**',
     'out/**',
+    'out-services/**',
     'public/vendor/**',
     'next-env.d.ts',
     'playwright-report/**',

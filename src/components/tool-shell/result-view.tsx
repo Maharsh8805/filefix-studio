@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { downloadBlob, downloadZip } from '@/lib/download';
 import { formatBytes } from '@/lib/format';
 import type { ToolSetup } from '@/lib/requirements';
+import { track } from '@/lib/track';
 import type { ToolResult } from '@/tools/runtime/types';
 import { BeforeAfter } from './before-after';
 import { BlobImage } from './blob-image';
@@ -13,12 +14,13 @@ import { PdfPreview } from './pdf-preview';
 import type { Outcome } from './tool-app';
 
 type Props = {
+  toolId: string;
   outcomes: Outcome[];
   reportOnly?: boolean;
   onFix: (file: File, setup: ToolSetup) => void;
 };
 
-export function ResultView({ outcomes, reportOnly, onFix }: Props) {
+export function ResultView({ toolId, outcomes, reportOnly, onFix }: Props) {
   const [zipping, setZipping] = useState(false);
   const [zipFailed, setZipFailed] = useState(false);
   const results = outcomes.flatMap((outcome) => outcome.results);
@@ -29,6 +31,7 @@ export function ResultView({ outcomes, reportOnly, onFix }: Props) {
     setZipFailed(false);
     try {
       await downloadZip(results, 'filefix-studio.zip');
+      track('batch_download', { tool: toolId, count: results.length });
     } catch {
       setZipFailed(true);
     }
@@ -60,6 +63,7 @@ export function ResultView({ outcomes, reportOnly, onFix }: Props) {
             : outcome.results.map((result, index) => (
                 <li key={`${outcome.id}-${index}`} className={single ? '' : 'py-5'}>
                   <Result
+                    toolId={toolId}
                     result={result}
                     source={outcome.results.length === 1 ? outcome.source : undefined}
                     single={single}
@@ -105,7 +109,7 @@ type ResultProps = Omit<Props, 'outcomes'> & {
   single: boolean;
 };
 
-function Result({ result, source: original, single, reportOnly, onFix }: ResultProps) {
+function Result({ toolId, result, source: original, single, reportOnly, onFix }: ResultProps) {
   const { blob, fileName, details, target, notes, checks, fix } = result;
   const source = reportOnly ? undefined : original;
   const sameKind = source && (blob.type === 'application/pdf') === /\.pdf$/i.test(source.name);
@@ -158,7 +162,10 @@ function Result({ result, source: original, single, reportOnly, onFix }: ResultP
         {!reportOnly && (
           <Button
             variant={single ? 'default' : 'outline'}
-            onClick={() => downloadBlob(blob, fileName)}
+            onClick={() => {
+              downloadBlob(blob, fileName);
+              track('download', { tool: toolId });
+            }}
             aria-label={`Download ${fileName}`}
             className={single ? 'h-12 px-6 text-base' : ''}
           >

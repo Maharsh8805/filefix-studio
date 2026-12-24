@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { IS_PREVIEW } from '@/config/site';
 import { presetPath, presets } from '@/config/presets';
+import { GUIDES_PATH, guidePath, guideSlugs } from '@/content/guides';
 import { legalPages } from '@/content/legal';
 import { absoluteUrl } from '@/lib/metadata';
 import { PRESETS_PATH } from '@/lib/navigation';
@@ -18,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/formready',
     ...CATEGORY_IDS.filter((id) => toolsInCategory(id).length > 0).map((id) => `/${id}`),
     ...toolPages().map((page) => page.path),
+    GUIDES_PATH,
+    ...guideSlugs.map(guidePath),
     ...(verified.length > 0 ? [PRESETS_PATH] : []),
     ...verified.map(presetPath),
     ...legal.filter(({ meta }) => meta.reviewed).map(({ meta }) => meta.path),

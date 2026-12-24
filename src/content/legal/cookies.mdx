@@ -1,26 +1,51 @@
+import { WhenOn } from '@/components/layout/when-on';
+
 export const meta = {
   title: 'Cookie Policy',
   description:
-    'Which cookies and browser storage FileFix Studio uses today, and what will change if ads are added.',
+    'Which cookies and browser storage FileFix Studio uses, what each one is for, and how to change your choice.',
   path: '/cookies',
   reviewed: false,
 };
 
 # Cookie policy
 
-## What we use today
+## What the site needs
 
-We don't set any cookies. We use your browser's local storage, a similar technology, for two preferences:
+Our own code doesn't set cookies. It uses your browser's local storage, a similar technology, for preferences:
 
 - **theme**: remembers light or dark mode.
 - **last-mode**: remembers whether you last used FileFix Studio or FormReady.
+- **consent**: remembers your choice about cookies, if we have asked for it.
 
 Our hosting provider, Cloudflare, may set a cookie when it needs to protect the site from abuse.
 
-## If we add ads or analytics
+## Ads and analytics
 
-These services can use cookies. We will list them here and ask for your choice before they load.
+<WhenOn service="none">
+
+We don't use either at the moment. If we add them, we will list their cookies here and ask for your choice before they load.
+
+</WhenOn>
+
+<WhenOn service="google">
+
+If you allow analytics, Google Analytics sets cookies whose names start with **\_ga**. They tell visits and visitors apart. We delete them if you change your mind.
+
+</WhenOn>
+
+<WhenOn service="ads">
+
+If you allow ads, Google and its partners set cookies to choose ads, limit how often you see one, and measure results. [Google lists its advertising cookies here](https://policies.google.com/technologies/cookies).
+
+</WhenOn>
 
 ## Your control
+
+<WhenOn service="any">
+
+Select **Privacy choices** at the bottom of any page to change your answer.
+
+</WhenOn>
 
 You can delete cookies and local storage in your browser's settings at any time. The tools will still work.

@@ -98,3 +98,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+[data-no-ads] [data-ad] {
+  display: none;
+}
+
+/* Keeps a focused control from hiding behind the banner. */
+html:has([data-consent-banner]) {
+  scroll-padding-bottom: 18rem;
+}

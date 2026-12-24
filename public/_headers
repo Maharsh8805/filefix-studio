@@ -1,5 +1,5 @@
 # 'unsafe-inline' is needed because Next.js static export puts inline scripts in every page.
-# The Google domains are for analytics and ads, which stay off until M5. See docs/ARCHITECTURE.md.
+# The build replaces this policy when ads are on. See docs/ADS-AND-ANALYTICS.md.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://assets.filefix.studio https://www.googletagmanager.com https://pagead2.googlesyndication.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com https://pagead2.googlesyndication.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: https://assets.filefix.studio https://*.google-analytics.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff

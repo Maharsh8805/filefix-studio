@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ModeId } from '@/config/site';
+import { track } from '@/lib/track';
 
 export type CrossLink = { mode: ModeId; question: string; name: string; href: string };
 
@@ -15,6 +16,7 @@ export function CrossModeCard({ link }: { link: CrossLink }) {
       <p className="font-medium">{link.question}</p>
       <Link
         href={link.href}
+        onClick={() => track('cross_mode_click', { to: link.href })}
         className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline"
       >
         {link.name} <ArrowRight aria-hidden className="size-4" />

@@ -1,0 +1,62 @@
+export const meta = {
+  title: 'Reduce a Photo to 20 KB for Forms',
+  h1: 'How to reduce photo size to 20 KB for exam forms',
+  description:
+    'Get an exam form photo under 20 KB without a blurry face. What to crop, which size to set, and what to do if it’s rejected.',
+  tools: ['formready-photo-size', 'image-compress', 'formready-checker'],
+  reviewed: false,
+};
+
+export const faqs = [
+  {
+    question: 'My photo is under 20 KB but the form still rejects it. Why?',
+    answer:
+      'Size is only one of the checks. The form may also want exact dimensions, a minimum size, or a JPG rather than a PNG. Run the file through the Document Checker with every limit from the notice.',
+  },
+  {
+    question: 'Is JPEG different from JPG?',
+    answer: 'No. They are two names for the same format, so either one is fine.',
+  },
+  {
+    question: 'Can I use a photo of a printed photo?',
+    answer:
+      'Check the notice first, because some forms don’t allow it. If yours does, lay the print flat in daylight, avoid glare and crop out the edges.',
+  },
+];
+
+Many application forms cap the photo at a few tens of kilobytes, while a phone photo is often several megabytes. Here is how to close that gap and still look like yourself.
+
+## Read the notice first
+
+Look for four things in the official notice and write them down:
+
+- the **largest size** in KB, and the **smallest** if there is one
+- the **width and height**, in pixels or centimetres
+- the **format**, usually JPG
+- the **background** it asks for
+
+These differ between exams, and can change from one year to the next. Don't rely on last year's numbers or on a list from another website.
+
+## If the form gives dimensions
+
+1. Open the [Photo Size Adjuster](/formready/photo-size-adjuster) and choose your photo.
+2. Enter the width and height, and the size limits in KB.
+3. Move the crop so the face sits inside the oval guide.
+4. Select **Start** and read the report. It shows whether the finished file meets each limit.
+
+Setting the dimensions does most of the work. A photo made for a small box has far fewer pixels to store, so it often fits 20 KB with little visible loss.
+
+## If the form gives only a size
+
+Use [Compress an image to 20 KB](/image/compress-to-20kb). It lowers the quality first. If that isn't enough, it reduces the dimensions too, and tells you when it does.
+
+## Keep the face sharp
+
+- **Start with the original.** Photos sent through a chat app have usually been compressed already.
+- **Crop to the head and shoulders.** Background takes up kilobytes that the face could use.
+- **Stand in front of a plain wall.** Smooth areas need very little space. Curtains and leaves need a lot.
+- **Use even light.** Dark photos are grainy, and grain is expensive to store.
+
+## Check before you submit
+
+Open the finished file and look at the eyes. If they're clear at normal size, the photo is good enough. Then upload it early, because portals can be slow close to the deadline.

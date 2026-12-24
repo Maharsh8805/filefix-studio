@@ -12,5 +12,8 @@
 6. Add unit tests for the engine and a browser test from upload to download.
 7. Set `status: 'live'`. The page, menus, hub and sitemap update themselves.
 
+To add a guide, put its MDX in `src/content/guides` and list it in `index.ts`. Its page, links and sitemap
+entry follow.
+
 The unit tests reject duplicate or overlong SEO text, broken related links, and any visible tool
 without a runtime or copy.

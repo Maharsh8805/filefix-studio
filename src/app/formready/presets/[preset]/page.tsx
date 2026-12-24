@@ -136,7 +136,7 @@ export default async function PresetPage({ params }: Props) {
       </section>
 
       <div className="mt-10">
-        <PresetWorkspace documents={workspacesFor(preset)} />
+        <PresetWorkspace presetId={preset.id} documents={workspacesFor(preset)} />
         <div className="mt-4">
           <PrivacyLine />
         </div>

@@ -32,6 +32,9 @@ file is chosen) → engine client → Comlink → worker.
 - The interface sends one file at a time, so one bad file can't stop a batch.
 - Files are identified by their contents and checked for completeness before decoding.
 
+The home page's `FileFinder` identifies a file by its contents, offers matching tools, and passes the file on
+through `src/lib/handoff.ts`, in memory. If the tool's page has to reload, the user chooses the file again.
+
 ### Images
 
 Decode → rotate, flip, crop → resize → encode. The steps after decoding are in `transform.ts`, which
@@ -90,6 +93,10 @@ when 1 KB is counted one way is reported as risky.
 - A file below a minimum gets a higher quality first, then an empty comment that doesn't alter the picture.
 - The checker returns a tool and its settings with a failed report. "Fix it" reopens the same file there.
 
+## Ads, consent and analytics
+
+See [ADS-AND-ANALYTICS.md](ADS-AND-ANALYTICS.md).
+
 ## Security headers
 
 `public/_headers` is applied by Cloudflare Pages and by `pnpm start`, so the browser tests cover it.
@@ -97,7 +104,7 @@ when 1 KB is counted one way is reported as risky.
 - `'unsafe-inline'` scripts are required. Static export puts inline scripts in each page, and a
   static site can't generate a nonce per request.
 - [AdSense doesn't support domain allowlists](https://support.google.com/adsense/answer/16283098).
-  The script and frame rules must be relaxed before ads go on.
+  The build swaps in a looser policy when ads are on.
 - Cross-origin isolation is off, and should stay off on pages with ads.
 
 ### Isolation and ads: test results

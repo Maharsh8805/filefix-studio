@@ -3,6 +3,7 @@ import { AdSlot } from '@/components/ads/ad-slot';
 import { Button } from '@/components/ui/button';
 import { ToolError, errorMessage, toErrorCode } from '@/engines/shared/errors';
 import { needsWork, type ToolSetup } from '@/lib/requirements';
+import { durationBucket, track } from '@/lib/track';
 import type { SettingValue, ToolResult, ToolRuntime } from '@/tools/runtime/types';
 import { CrossModeCard, type CrossLink } from './cross-mode-card';
 import { FileList } from './file-list';
@@ -26,6 +27,7 @@ export type Outcome = {
 };
 
 export type ToolAppProps = {
+  toolId: string;
   runtime: ToolRuntime;
   initialFiles: File[];
   multiple: boolean;
@@ -47,6 +49,7 @@ const toItems = (files: File[]): FileItem[] =>
   files.map((file) => ({ id: nextId++, file, status: 'waiting' }));
 
 export function ToolApp({
+  toolId,
   runtime,
   initialFiles,
   multiple,
@@ -125,6 +128,8 @@ export function ToolApp({
       };
       show(0, 'Loading engine');
       setStatus(group, 'working');
+      track('process_start', { tool: toolId });
+      const began = performance.now();
       try {
         for (const file of files) {
           const at = together ? file.name : undefined;
@@ -136,11 +141,18 @@ export function ToolApp({
         const results = await runtime.run(files, parsed.data, { onProgress: show, signal });
         finished.push({ ...base, results });
         setStatus(group, 'done');
+        track('process_success', {
+          tool: toolId,
+          duration: durationBucket(performance.now() - began),
+          target_met: results.every(({ target }) => target?.met !== false),
+        });
       } catch (error) {
         // Cancelling already returned to the settings.
         if (signal.aborted) return;
         const name = (error instanceof ToolError && error.fileName) || base.name;
-        finished.push({ ...base, name, results: [], error: errorMessage(toErrorCode(error)) });
+        const code = toErrorCode(error);
+        finished.push({ ...base, name, results: [], error: errorMessage(code) });
+        track('process_error', { tool: toolId, code });
         setStatus(group, 'failed');
       }
     }
@@ -165,7 +177,12 @@ export function ToolApp({
     return (
       <section className={box}>
         <h2 {...headingProps}>{summarise(outcomes, runtime.reportOnly)}</h2>
-        <ResultView outcomes={outcomes} reportOnly={runtime.reportOnly} onFix={onFix} />
+        <ResultView
+          toolId={toolId}
+          outcomes={outcomes}
+          reportOnly={runtime.reportOnly}
+          onFix={onFix}
+        />
         <div className="mt-6 flex flex-wrap gap-3 border-t pt-5">
           <Button variant="outline" onClick={backToSettings}>
             Change settings
@@ -177,6 +194,7 @@ export function ToolApp({
         {crossLink && outcomes.some((outcome) => !outcome.error) && (
           <CrossModeCard link={crossLink} />
         )}
+        <AdSlot slot="result" format="wide" reservedHeight={250} />
       </section>
     );
   }
@@ -203,7 +221,7 @@ export function ToolApp({
         <Button variant="outline" onClick={backToSettings} className="mt-5">
           Cancel
         </Button>
-        <AdSlot slot="processing" reservedHeight={250} />
+        <AdSlot slot="processing" format="wide" reservedHeight={250} />
       </section>
     );
   }

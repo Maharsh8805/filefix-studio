@@ -9,8 +9,9 @@
   },
   "scripts": {
     "dev": "node scripts/copy-vendor.mjs && next dev",
-    "build": "node scripts/copy-vendor.mjs && next build && node scripts/fix-windows-export.mjs",
+    "build": "node scripts/copy-vendor.mjs && next build && node scripts/fix-windows-export.mjs && node scripts/apply-ad-headers.mjs",
     "build:preview": "node scripts/build-preview.mjs",
+    "build:services-test": "node scripts/build-services-test.mjs",
     "start": "node scripts/serve-out.mjs",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",

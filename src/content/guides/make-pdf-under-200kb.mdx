@@ -1,0 +1,56 @@
+export const meta = {
+  title: 'Make a PDF Under 200 KB',
+  h1: 'How to make a PDF under 200 KB',
+  description:
+    'Why PDFs get so large, and how to bring a certificate or scan under 200 KB while the small print stays readable.',
+  tools: ['pdf-compress', 'formready-pdf-size', 'jpg-to-pdf'],
+  reviewed: false,
+};
+
+export const faqs = [
+  {
+    question: 'How many pages fit in 200 KB?',
+    answer:
+      'It depends on what’s on them. A long document made of text can fit easily. With scanned pages, one or two is realistic if you want to read them.',
+  },
+  {
+    question: 'Will the text still be selectable?',
+    answer:
+      'Usually, if it was before. If the tool has to turn pages into pictures to reach the size, it tells you. You can switch that option off.',
+  },
+  {
+    question: 'Can I compress a PDF that has a password?',
+    answer:
+      'Not while it’s locked. Open it with the password, save a copy without one, and use the copy.',
+  },
+];
+
+Two PDFs can look the same and be a hundred times apart in size. The difference is nearly always pictures. Text takes very little space, but a scan is a full photograph of every page.
+
+## The quick way
+
+1. Open [Compress a PDF to 200 KB](/pdf/compress-to-200kb) and choose your file.
+2. Leave the maximum size at 200 KB and select **Start**.
+3. Zoom in on the smallest text in the result before you download it.
+
+The tool begins with changes you can't see, then compresses pictures. It turns whole pages into pictures only when nothing else is enough.
+
+## If it doesn't fit, or it's hard to read
+
+Work through these in order. Each one helps more than squeezing the same file harder.
+
+**Leave out pages that nobody asked for.** Blank backs and cover pages count towards the limit.
+
+**Scan again in black and white or grey.** Colour adds size without making a mark sheet easier to read. Use a lower resolution too. For printed text, 150 DPI is often enough.
+
+**Photograph it well.** Creased paper, shadows and a tablecloth around the edges all take up space. Lay the page flat, use daylight and crop to its edges.
+
+**Build the PDF from photos.** Use [JPG to PDF](/pdf/jpg-to-pdf) with cropped pictures, then compress the result.
+
+## If you made the document yourself
+
+Don't print it and scan it. In your word processor, export or save it as a PDF directly. The text stays as text, and the file is often below 200 KB without any compression.
+
+## Before you upload
+
+Check that names, dates, marks and stamps are readable at normal zoom. A file that meets the limit but can't be read may still be rejected. Keep the original too, because compression can't be undone.

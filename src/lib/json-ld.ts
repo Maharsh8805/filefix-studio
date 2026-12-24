@@ -14,11 +14,21 @@ export function websiteJsonLd(): JsonLdObject {
   return { '@context': context, '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') };
 }
 
-export function webApplicationJsonLd(app: {
-  name: string;
-  description: string;
-  path: string;
-}): JsonLdObject {
+type PageInfo = { name: string; description: string; path: string };
+
+export function articleJsonLd(article: PageInfo): JsonLdObject {
+  return {
+    '@context': context,
+    '@type': 'Article',
+    headline: article.name,
+    description: article.description,
+    mainEntityOfPage: absoluteUrl(article.path),
+    author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+  };
+}
+
+export function webApplicationJsonLd(app: PageInfo): JsonLdObject {
   return {
     '@context': context,
     '@type': 'WebApplication',

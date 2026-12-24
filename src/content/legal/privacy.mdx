@@ -1,3 +1,5 @@
+import { WhenOn } from '@/components/layout/when-on';
+
 export const meta = {
   title: 'Privacy Policy',
   description:
@@ -14,7 +16,7 @@ Files you open in our tools are processed on your device, inside your browser. T
 
 ## What is stored in your browser
 
-We save two preferences in your browser's local storage: your light or dark theme, and whether you last used FileFix Studio or FormReady. You can remove them by clearing your browser's data for this site.
+We save a few preferences in your browser's local storage: your light or dark theme, whether you last used FileFix Studio or FormReady, and your privacy choices if we have asked for them. You can remove them by clearing your browser's data for this site.
 
 ## Hosting
 
@@ -22,7 +24,43 @@ Our hosting provider, Cloudflare, receives the technical information that any we
 
 ## Analytics and ads
 
-The site doesn't currently use analytics or show ads. Before we turn either on, we will update this policy and add a way for you to accept or reject them. We will never send file names or file contents to an analytics or advertising service.
+<WhenOn service="none">
+
+The site doesn't currently use analytics or show ads. Before we turn either on, we will update this policy and ask for your choice.
+
+</WhenOn>
+
+<WhenOn service="any">
+
+These services start only if you allow them. You can change your mind at any time with **Privacy choices** at the bottom of every page.
+
+</WhenOn>
+
+<WhenOn service="analytics">
+
+**Analytics** tells us which tools people use and where they fail. It receives the page address, basic details about your browser and device, and events such as "a file was compressed", with the type of file, a rough size such as "1 to 10 MB", and how long the work took.
+
+</WhenOn>
+
+<WhenOn service="google">
+
+Google Analytics provides this. [How Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).
+
+</WhenOn>
+
+<WhenOn service="cloudflare">
+
+Cloudflare Web Analytics also counts visits and page speed, without using cookies.
+
+</WhenOn>
+
+<WhenOn service="ads">
+
+**Ads** come from Google AdSense. Google and other companies use cookies to show ads, including ads based on your earlier visits to this and other websites, and to measure them. You can turn off personalised ads in [Google's Ads Settings](https://adssettings.google.com/). In the European Economic Area, the UK and Switzerland, Google's own message asks for your choice and lists the companies involved.
+
+</WhenOn>
+
+We never send file names or file contents to an analytics or advertising service.
 
 ## Changes and questions
 

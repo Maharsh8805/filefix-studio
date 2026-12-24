@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const BUDGET_KB = 150;
-const root = join(import.meta.dirname, '..', 'out');
+const root = join(import.meta.dirname, '..', process.argv[2] ?? 'out');
 const sizes = new Map();
 
 function sizeOf(src) {

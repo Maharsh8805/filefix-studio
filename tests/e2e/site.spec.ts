@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 const PAGES = [
   '/',
   '/formready',
+  '/guides',
+  '/guides/heic-to-jpg-on-windows',
   '/about',
   '/about/open-source',
   '/contact',
@@ -105,6 +107,7 @@ test('sitemap and robots list only finished pages', async ({ request }) => {
   expect(sitemap).toContain('<loc>https://filefix.studio/formready/checker</loc>');
   expect(sitemap).not.toContain('/formready/presets');
   expect(sitemap).toContain('<loc>https://filefix.studio/video/compress-to-25mb</loc>');
+  expect(sitemap).toContain('<loc>https://filefix.studio/guides/make-pdf-under-200kb</loc>');
   expect(sitemap).not.toContain('/privacy');
   expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
 });

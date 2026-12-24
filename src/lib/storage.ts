@@ -15,4 +15,4 @@ export function writeStorage(key: string, value: string): void {
   }
 }
 
-export const STORAGE_KEYS = { lastMode: 'last-mode', theme: 'theme' } as const;
+export const STORAGE_KEYS = { lastMode: 'last-mode', theme: 'theme', consent: 'consent' } as const;

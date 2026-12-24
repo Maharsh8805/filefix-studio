@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const root = join(import.meta.dirname, '..', 'out');
+const root = join(import.meta.dirname, '..', process.argv[3] ?? 'out');
 const port = Number(process.argv[2] ?? 3000);
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -72,4 +72,6 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(400).end('Bad request');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Serving out/ at http://127.0.0.1:${port}`));
+}).listen(port, '127.0.0.1', () =>
+  console.log(`Serving ${process.argv[3] ?? 'out'}/ at http://127.0.0.1:${port}`),
+);

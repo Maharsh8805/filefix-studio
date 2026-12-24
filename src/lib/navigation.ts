@@ -32,6 +32,7 @@ export function getNavLinks(
 }
 
 export const FOOTER_LINKS: NavLink[] = [
+  { label: 'Guides', href: '/guides' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
   { label: 'Privacy', href: '/privacy' },

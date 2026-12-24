@@ -38,7 +38,17 @@
 - One media engine in a worker, with progress and cancel. Encoders download only when needed and are cached.
 - Ads and cross-origin isolation tested. Isolation stays off. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Next: M5, launch readiness
+## Done: M5, launch readiness (not deployed yet)
+
+- Home page: drop any file to see the tools for it, file types, FormReady, reasons and guides.
+- Five guides at `/guides`, linked to and from the tools.
+- Ads, consent and analytics, all off until their variables are set. See
+  [ADS-AND-ANALYTICS.md](ADS-AND-ANALYTICS.md).
+- Privacy and cookie pages describe only the services that are on.
+- Accessibility checked with axe on every kind of page, in light and dark. Lighthouse run on each template.
+- **Still open:** the preview deployment and the first CI run, which need the accounts below.
+
+## Next: M6, phase 2 tools
 
 ## Waiting on the product owner
 
@@ -48,6 +58,8 @@
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
   banner and let search engines index it.
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
+- Review of the five drafts in `src/content/guides/`.
+- Google Analytics id, if wanted, and an AdSense application once the site is live.
 - Review of the 32 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 - Asset domain. `https://assets.filefix.studio` is a placeholder. Nothing needs it until the AI models in M6.
@@ -62,7 +74,9 @@
 | 5       | Settings schemas and `run()` load on demand from `src/tools/runtime`, not from the registry    |
 | 10      | PDF compression keeps text where it can and turns pages into images only as a last resort (M2) |
 | 11      | The CSP allowlist will be relaxed when ads go on, because AdSense doesn't support allowlists   |
-| 12      | Google's certified consent message for the EEA, UK and Switzerland; our banner elsewhere (M5)  |
+| 12      | Google's certified consent message for the EEA, UK and Switzerland; our banner elsewhere       |
+| 4, 13   | "Popular tools" is called "Good places to start", because there are no visitor numbers yet     |
+| M5      | The home page's preset picker appears once a preset is verified; tool links until then         |
 | 13      | No `HowTo` markup. `FAQPage` stays, but Google no longer shows FAQ rich results                |
 | 13      | Category hub pages added; URLs have no trailing slash                                          |
 | 8       | Placeholder presets use fictional names                                                        |
@@ -72,8 +86,8 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 
 ## Known issues
 
-- Initial JavaScript on tool pages is about 147 KB of the 150 KB budget, and about 131 KB of that is
-  Next.js and React.
+- Initial JavaScript on tool pages is up to 149.7 KB of the 150 KB budget, and about 131 KB of that is
+  Next.js and React. Anything new must load on demand.
 - Merged PDFs lose bookmarks, and fillable fields may stop working.
 - PDFs locked with a password are refused, with instructions.
 - A 10-page scan took about 30 seconds to compress to 500 KB on the development PC.

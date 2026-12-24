@@ -3,6 +3,14 @@
 The automated tests cover Chromium, Firefox and a WebKit build for Windows. Check these by hand on
 Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 
+## Whole site
+
+- [ ] Drop or choose a photo on the home page, pick a tool, and check that the photo opens there.
+- [ ] Use a tool with only the keyboard, then with VoiceOver or TalkBack. Progress and results are announced.
+- [ ] Zoom to 200%. Nothing is cut off.
+- [ ] After turning on analytics or ads: answer the banner each way, and check it again after a reload.
+- [ ] After turning on ads: visit from a European address, or with Google's test link. Google's message appears.
+
 ## Image tools
 
 - [ ] Compress a photo from the camera to 50 KB. The colours match and it is the right way up.

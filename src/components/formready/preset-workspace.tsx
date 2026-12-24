@@ -1,12 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ToolWorkspace, type ToolWorkspaceProps } from '@/components/tool-shell/tool-workspace';
 
-type Props = { documents: { label: string; workspace: ToolWorkspaceProps }[] };
+import { track } from '@/lib/track';
+
+type Props = {
+  presetId: string;
+  documents: { label: string; workspace: ToolWorkspaceProps }[];
+};
 
 /** Choose a document, then use the matching tool with the preset's limits filled in. */
-export function PresetWorkspace({ documents }: Props) {
+export function PresetWorkspace({ presetId, documents }: Props) {
+  useEffect(() => track('preset_selected', { preset: presetId }), [presetId]);
   const [chosen, setChosen] = useState(0);
   const current = documents[chosen]!;
   return (

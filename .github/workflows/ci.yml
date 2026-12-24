@@ -37,6 +37,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm build:services-test
+      - run: pnpm check:bundle out-services
       - run: pnpm build
       - run: pnpm check:bundle
       - run: pnpm test:e2e

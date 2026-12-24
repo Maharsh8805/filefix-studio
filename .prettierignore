@@ -2,6 +2,7 @@ pnpm-lock.yaml
 CLAUDE.md
 .next/
 out/
+out-services/
 public/
 playwright-report/
 test-results/

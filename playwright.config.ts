@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+const SERVICES_PORT = 4175;
 
-/** Tests run against the real static export in `out/`, so run `pnpm build` first. */
+/** Tests run against the real static export in `out/`, so run `pnpm build` first. The
+ * `services` project uses a second build with ads and analytics on: `pnpm build:services-test`. */
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -11,8 +13,17 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'desktop',
+      testIgnore: 'services.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    { name: 'mobile', testIgnore: 'services.spec.ts', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'services',
+      testMatch: 'services.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${SERVICES_PORT}` },
+    },
     // The page tests don't vary by browser, but the engines do.
     {
       name: 'firefox',
@@ -27,9 +38,12 @@ export default defineConfig({
     },
     { name: 'webkit', testMatch: '*-tools.spec.ts', use: { ...devices['Desktop Safari'] } },
   ],
-  webServer: {
-    command: `node scripts/serve-out.mjs ${PORT}`,
-    url: `http://127.0.0.1:${PORT}`,
+  webServer: [
+    { port: PORT, folder: 'out' },
+    { port: SERVICES_PORT, folder: 'out-services' },
+  ].map(({ port, folder }) => ({
+    command: `node scripts/serve-out.mjs ${port} ${folder}`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
-  },
+  })),
 });

@@ -93,6 +93,15 @@ function SettingControl({
           className={INPUT_CLASS}
         />
       )}
+      {field.control === 'color' && (
+        <input
+          {...shared}
+          type="color"
+          value={String(value)}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-11 w-full cursor-pointer rounded-lg border bg-background p-1"
+        />
+      )}
       {field.control === 'range' && (
         <input
           {...shared}

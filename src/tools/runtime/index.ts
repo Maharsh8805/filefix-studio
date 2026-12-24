@@ -32,4 +32,8 @@ export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
   'formready-images-to-pdf': () => import('./formready-images-to-pdf').then((m) => m.runtime),
   'formready-checker': () => import('./formready-checker').then((m) => m.runtime),
   'jpg-to-pdf': () => import('./jpg-to-pdf').then((m) => m.runtime),
+  'image-enlarge': () => import('./image-enlarge').then((m) => m.runtime),
+  'image-background': () => import('./image-background').then((m) => m.runtime),
+  'formready-background': () => import('./formready-background').then((m) => m.runtime),
+  'formready-passport': () => import('./formready-passport').then((m) => m.runtime),
 };

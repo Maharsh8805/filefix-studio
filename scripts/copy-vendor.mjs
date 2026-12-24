@@ -58,3 +58,23 @@ for (const codec of ['mp3', 'aac', 'flac']) {
   cpSync(join(source, 'LICENSE'), join(encoders, `licenses/${codec}/LICENSE`));
   cpSync(join(source, 'licenses'), join(encoders, `licenses/${codec}`), { recursive: true });
 }
+
+// Bundling ONNX Runtime would copy all four of its builds into the site, and two of them are larger
+// than Cloudflare Pages allows. Only these two are served.
+const ortSource = join(modules, 'onnxruntime-web');
+const ort = join(vendor, `onnxruntime-${versionOf('onnxruntime-web')}`);
+mkdirSync(ort, { recursive: true });
+for (const [from, to] of [
+  ['ort.wasm.bundle.min.mjs', 'ort-cpu.js'],
+  ['ort-wasm-simd-threaded.wasm', 'ort-cpu.wasm'],
+  ['ort.jspi.bundle.min.mjs', 'ort-gpu.js'],
+  ['ort-wasm-simd-threaded.jspi.wasm', 'ort-gpu.wasm'],
+]) {
+  cpSync(join(ortSource, 'dist', from), join(ort, to));
+}
+cpSync(join(root, 'models/LICENSE-onnxruntime.txt'), join(ort, 'LICENSE'));
+
+const modelsVersion = /MODELS_VERSION = (\d+)/.exec(
+  readFileSync(join(root, 'src/config/vendor.ts'), 'utf8'),
+)[1];
+cpSync(join(root, 'models'), join(vendor, `models-${modelsVersion}`), { recursive: true });

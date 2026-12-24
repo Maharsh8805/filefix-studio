@@ -111,7 +111,12 @@ export const FORM_FIELDS: Field<FormSettings>[] = [
 ];
 
 /** The exact pixels asked for, or null when the form doesn't give any. */
-export function framePixels({ unit, width, height, dpi }: FormSettings) {
+export function framePixels({
+  unit,
+  width,
+  height,
+  dpi,
+}: Pick<FormSettings, 'unit' | 'width' | 'height' | 'dpi'>) {
   if (!width || !height) return null;
   const pixels = (side: number) => Math.max(1, Math.round(toPixels(side, unit, dpi)));
   return { width: pixels(width), height: pixels(height) };

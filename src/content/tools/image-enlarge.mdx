@@ -1,0 +1,40 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Can this fix a blurry photo?',
+    answer:
+      'A little. It cleans up JPEG marks and sharpens edges, but it can’t recover a face or text that the camera never captured.',
+  },
+  {
+    question: 'Is the added detail real?',
+    answer:
+      'No. The model fills in what similar pictures usually look like. Don’t use it as evidence, or to read a number plate.',
+  },
+  {
+    question: 'Why is it slow on my device?',
+    answer:
+      'The model does billions of sums for each picture. A graphics card finishes them quickly, but some browsers can only use the processor. Chrome and Edge on a computer are usually fastest.',
+  },
+  {
+    question: 'How large a picture can I use?',
+    answer:
+      'With a graphics card, about 6 megapixels. Without one, about 0.6 megapixels, such as 900 × 650. The enlarged picture must also fit in your device’s memory.',
+  },
+];
+
+## How to enlarge an image
+
+1. Choose a small picture.
+2. Pick **2×** or **4×**.
+3. Select **Start**, and compare the result with the original before you download.
+
+## What it does well
+
+Ordinary resizing spreads the same pixels over a larger area, so edges turn soft. This tool uses Real-ESRGAN, a model trained on pairs of small and large pictures, to redraw edges and textures at the new size.
+
+It works best on pictures that are small but clear: a logo saved from an old website, a product photo, a drawing, or a screenshot you need to print. It also removes the blocky marks left by heavy JPEG compression.
+
+It helps less with photos that are out of focus or shaken. Skin and grass can come out smoother than in life, so check faces closely. If the result looks painted, use **2×** instead of **4×**.
+
+Picking 2× makes a file with four times as many pixels, and 4× makes sixteen times as many. If the file is too large to send afterwards, run it through the Image Compressor.

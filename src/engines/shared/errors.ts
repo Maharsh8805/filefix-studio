@@ -14,6 +14,10 @@ export type ErrorCode =
   | 'empty-range'
   | 'gif-too-long'
   | 'target-too-small'
+  | 'no-subject'
+  | 'no-face'
+  | 'sheet-too-small'
+  | 'too-large-to-enlarge'
   | 'unsupported-browser'
   | 'download-failed'
   | 'engine-failed'
@@ -59,6 +63,14 @@ const MESSAGES: Record<ErrorCode, string> = {
     'That would make an enormous GIF. Choose a shorter part, a smaller width or fewer frames a second.',
   'target-too-small':
     'This file is too long to fit in that size at a usable quality. Choose a larger size, or trim it first.',
+  'no-subject':
+    'Nothing stood out from the background. Choose the other kind of subject, or try a clearer photo.',
+  'no-face':
+    'No face was found. Use a photo taken from the front, in good light, with the whole head in view.',
+  'sheet-too-small':
+    'That many photos of this size don’t fit on the paper. Choose fewer photos or larger paper.',
+  'too-large-to-enlarge':
+    'This picture is already too large for your device to enlarge. Try 2×, crop it first, or use Chrome or Edge on a computer with a graphics card.',
   'unsupported-browser':
     'Your browser is missing a feature this tool needs. Update it, or try the latest Chrome, Edge, Firefox or Safari.',
   'download-failed': 'Part of the tool didn’t load. Check your connection and try again.',

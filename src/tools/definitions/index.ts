@@ -29,6 +29,10 @@ import { formreadyExactKb } from './formready-exact-kb';
 import { formreadyPdfSize } from './formready-pdf-size';
 import { formreadyImagesToPdf } from './formready-images-to-pdf';
 import { formreadyChecker } from './formready-checker';
+import { imageEnlarge } from './image-enlarge';
+import { imageBackground } from './image-background';
+import { formreadyBackground } from './formready-background';
+import { formreadyPassport } from './formready-passport';
 
 /** Order here is the order shown in menus and hub pages. */
 export const definitions: ToolDefinition[] = [
@@ -37,6 +41,8 @@ export const definitions: ToolDefinition[] = [
   imageCrop,
   imageConvert,
   imageBulkConvert,
+  imageBackground,
+  imageEnlarge,
   videoToMp3,
   videoCompress,
   videoTrim,
@@ -58,6 +64,8 @@ export const definitions: ToolDefinition[] = [
   jpgToPdf,
   formreadyPhotoSize,
   formreadySignature,
+  formreadyPassport,
+  formreadyBackground,
   formreadyExactKb,
   formreadyPdfSize,
   formreadyImagesToPdf,

@@ -55,4 +55,8 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'audio-compress': () => load(import('./audio-compress.mdx')),
   'audio-speed': () => load(import('./audio-speed.mdx')),
   'audio-denoise': () => load(import('./audio-denoise.mdx')),
+  'image-enlarge': () => load(import('./image-enlarge.mdx')),
+  'image-background': () => load(import('./image-background.mdx')),
+  'formready-background': () => load(import('./formready-background.mdx')),
+  'formready-passport': () => load(import('./formready-passport.mdx')),
 };

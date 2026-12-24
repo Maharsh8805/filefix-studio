@@ -1,7 +1,14 @@
 import type { MediaWorkerApi } from '@/workers/media.worker';
 import { ToolError } from '../shared/errors';
 import { createEngineClient, progressReporter, type ReportStage } from '../shared/worker-client';
-import type { AudioJob, CompressVideoJob, TrimVideoJob } from './types';
+import type {
+  AudioJob,
+  CompressAudioJob,
+  CompressVideoJob,
+  EditVideoJob,
+  GifJob,
+  TrimVideoJob,
+} from './types';
 import { encodeWav } from './wav';
 
 const call = createEngineClient<MediaWorkerApi>({
@@ -59,6 +66,26 @@ export const convertAudio = (file: File, job: AudioJob, signal: AbortSignal, rep
 
 export const audioPeaks = (file: File, count: number, signal: AbortSignal) =>
   withAudioFallback(file, signal, (source) => call(signal, (api) => api.peaks(source, count)));
+
+export const compressAudioFile = (
+  file: File,
+  job: CompressAudioJob,
+  signal: AbortSignal,
+  report: ReportStage,
+) =>
+  withAudioFallback(file, signal, (source) =>
+    call(signal, (api) => api.compressAudio(source, job, progressReporter(signal, report))),
+  );
+
+export const editVideoFile = (
+  file: File,
+  job: EditVideoJob,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.edit(file, job, progressReporter(signal, report)));
+
+export const videoToGifFile = (file: File, job: GifJob, signal: AbortSignal, report: ReportStage) =>
+  call(signal, (api) => api.gif(file, job, progressReporter(signal, report)));
 
 export const compressVideoFile = (
   file: File,

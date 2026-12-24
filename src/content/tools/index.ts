@@ -48,4 +48,11 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'video-trim': () => load(import('./video-trim.mdx')),
   'audio-trim': () => load(import('./audio-trim.mdx')),
   'audio-convert': () => load(import('./audio-convert.mdx')),
+  'video-convert': () => load(import('./video-convert.mdx')),
+  'video-resize': () => load(import('./video-resize.mdx')),
+  'video-speed': () => load(import('./video-speed.mdx')),
+  'video-to-gif': () => load(import('./video-to-gif.mdx')),
+  'audio-compress': () => load(import('./audio-compress.mdx')),
+  'audio-speed': () => load(import('./audio-speed.mdx')),
+  'audio-denoise': () => load(import('./audio-denoise.mdx')),
 };

@@ -97,7 +97,7 @@ function Preview({ blob, source }: { blob: Blob; source?: File }) {
     return <MediaPlayer blob={blob} kind={kind} label="Result" />;
   }
   if (kind !== 'image') return null;
-  if (source) {
+  if (source && !source.type.startsWith('video/')) {
     return <BeforeAfter before={source} after={blob} />;
   }
   return <BlobImage blob={blob} alt="Result" className="mx-auto max-h-[60vh] max-w-full border" />;

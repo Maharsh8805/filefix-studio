@@ -1,0 +1,39 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Does 720p mean the width or the height?',
+    answer:
+      'It means the shorter side. A landscape video becomes 1280 × 720, and one filmed upright becomes 720 × 1280.',
+  },
+  {
+    question: 'Will the video look stretched?',
+    answer: 'No. The longer side is worked out from the shorter one, so the shape stays the same.',
+  },
+  {
+    question: 'Can I make a video sharper by enlarging it?',
+    answer:
+      'No. Enlarging adds pixels but not detail, and makes the file bigger. It only helps when something insists on a minimum resolution.',
+  },
+  {
+    question: 'How do I hit an exact file size?',
+    answer:
+      'Use the Video Compressor. It takes a size in MB and chooses the resolution to suit it.',
+  },
+];
+
+## How to resize a video
+
+1. Choose your videos.
+2. Pick a resolution, or choose **Custom** and type the shorter side in pixels.
+3. Select **Start**, check the preview, and download.
+
+## Which resolution to choose
+
+**1080p** suits large screens and most uploads. **720p** still looks clear on a phone or laptop and is the best all-round choice for sharing. **480p** and **360p** are for slow connections, previews and old devices.
+
+Going from 4K to 1080p leaves a quarter of the pixels, which also makes editing and playback easier on an older computer. The file normally shrinks as well, though the exact size depends on how much movement there is.
+
+Very small differences can appear because video sides have to be even numbers. A 1921-pixel side becomes 1920 or 1922, which nobody will see.
+
+The result is an MP4. In a browser that can’t create MP4 video, you get a WEBM file instead.

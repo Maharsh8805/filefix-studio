@@ -172,6 +172,85 @@ test.describe('with browser codecs', () => {
     expect(info.duration).toBeGreaterThan(5.9);
   });
 
+  test('converts a video to WEBM', async ({ page }) => {
+    // Firefox makes VP9 video in software, at about half the speed it plays.
+    test.setTimeout(100_000);
+    await choose(page, '/video/convert', CLIP);
+    await page.getByLabel('Save as').selectOption('WEBM (for websites)');
+    await start(page, READY, 75_000);
+    const { bytes } = await download(page, 'Download clip.webm');
+    expect(await probe(bytes)).toMatchObject({
+      format: 'WebM',
+      video: { codec: 'vp9', height: 360 },
+      audio: { codec: 'opus' },
+    });
+  });
+
+  test('resizes a video', async ({ page }) => {
+    await choose(page, '/video/resize', CLIP);
+    await page.getByLabel('New resolution').selectOption('Custom');
+    await page.getByLabel('Shorter side').fill('180');
+    await start(page, READY);
+    const info = await probe((await download(page, 'Download clip-180p.mp4')).bytes);
+    expect(info).toMatchObject({ video: { codec: 'avc', height: 180 }, audio: { codec: 'aac' } });
+    expect(info.duration).toBeGreaterThan(5.9);
+  });
+
+  for (const [speed, seconds] of [
+    ['2', 3],
+    ['0.5', 12],
+  ] as const) {
+    test(`plays a video at ${speed}x with its sound`, async ({ page }) => {
+      await choose(page, '/video/speed', CLIP);
+      await page.getByLabel('Speed').selectOption(speed);
+      await start(page, READY);
+      const { bytes } = await download(page, `Download clip-${speed}x.mp4`);
+      const info = await probe(bytes);
+      expect(info).toMatchObject({ video: { codec: 'avc' }, audio: { codec: 'aac' } });
+      expect(Math.abs(info.duration - seconds)).toBeLessThan(0.2);
+      const input = new Input({
+        source: new BlobSource(new Blob([new Uint8Array(bytes)])),
+        formats: ALL_FORMATS,
+      });
+      for (const track of await input.getTracks()) {
+        expect(Math.abs((await track.computeDuration()) - seconds)).toBeLessThan(0.2);
+      }
+    });
+  }
+
+  test('makes a looping GIF that plays at the right speed', async ({ page }) => {
+    await choose(page, '/video/to-gif', CLIP);
+    await page.getByLabel('Start (seconds)').fill('1');
+    await page.getByLabel('End (seconds)').fill('3');
+    await page.getByLabel('Width').selectOption('320 px');
+    await page.getByLabel('Frames a second').selectOption('15');
+    await start(page, READY);
+    const { bytes } = await download(page, 'Download clip.gif');
+    expect(bytes.subarray(0, 6).toString()).toBe('GIF89a');
+    const frames = await page.evaluate(
+      async (data) => {
+        if (!('ImageDecoder' in window)) return null;
+        const decoder = new ImageDecoder({ type: 'image/gif', data: Uint8Array.from(data) });
+        await decoder.tracks.ready;
+        await decoder.completed;
+        const track = decoder.tracks.selectedTrack!;
+        let length = 0;
+        let width = 0;
+        for (let i = 0; i < track.frameCount; i++) {
+          const { image } = await decoder.decode({ frameIndex: i });
+          length += image.duration!;
+          width = image.displayWidth;
+          image.close();
+        }
+        return { count: track.frameCount, length, width, loops: track.repetitionCount };
+      },
+      [...bytes],
+    );
+    if (frames) {
+      expect(frames).toEqual({ count: 30, length: 2_000_000, width: 320, loops: Infinity });
+    }
+  });
+
   test('converts to OGG', async ({ page }) => {
     await choose(page, '/audio/convert', toneFile('tone.wav', 2));
     await page.getByLabel('Save as').selectOption('OGG (Opus)');
@@ -204,6 +283,49 @@ test.describe('with browser codecs', () => {
     const info = await probe((await download(page, 'Download clip.mp3')).bytes);
     expect(info.duration).toBeGreaterThan(5.9);
   });
+});
+
+test('moves an MP4 across without re-encoding, in every browser', async ({ page }) => {
+  await choose(page, '/video/convert', CLIP);
+  await start(page, READY);
+  await expect(page.getByText('copied across without re-encoding')).toBeVisible();
+  const info = await probe((await download(page, 'Download clip.mp4')).bytes);
+  expect(info).toMatchObject({ video: { codec: 'avc' }, audio: { codec: 'aac' } });
+});
+
+test('compresses audio under a size limit in every browser', async ({ page }) => {
+  await choose(page, '/audio/compress', toneFile('song.wav', 20));
+  await page.getByLabel('Maximum size').fill('0.25');
+  await start(page, READY);
+  await expect(page.getByText('Yes, under 0.25 MB')).toBeVisible();
+  const { bytes } = await download(page, 'Download song-compressed.mp3');
+  expect(bytes.length).toBeLessThanOrEqual(250_000);
+  expect(bytes.length).toBeGreaterThan(200_000);
+  expect((await probe(bytes)).audio?.codec).toBe('mp3');
+});
+
+test('changes audio speed in every browser', async ({ page }) => {
+  await choose(page, '/audio/speed', toneFile('talk.wav', 6));
+  await page.getByLabel('Speed').selectOption('1.5');
+  await start(page, READY);
+  const { bytes } = await download(page, 'Download talk-1.5x.mp3');
+  expect(Math.abs((await probe(bytes)).duration - 4)).toBeLessThan(0.15);
+});
+
+test('removes background noise in every browser', async ({ page }) => {
+  const rate = 44_100;
+  const hiss = Float32Array.from({ length: rate * 4 }, () => (Math.random() - 0.5) * 0.2);
+  const buffer = Buffer.from(encodeWav([hiss], rate));
+  await choose(page, '/audio/remove-noise', { name: 'hiss.wav', mimeType: 'audio/wav', buffer });
+  await page.getByLabel('Save as').selectOption('WAV (no quality loss, large)');
+  await start(page, READY);
+  const { bytes } = await download(page, 'Download hiss-clean.wav');
+  const power = (file: Buffer) => {
+    const samples = new Int16Array(new Uint8Array(file.subarray(-200_000)).buffer);
+    return Math.sqrt(samples.reduce((total, value) => total + value * value, 0) / samples.length);
+  };
+  expect(power(bytes)).toBeLessThan(power(buffer) / 10);
+  expect(Math.abs((await probe(bytes)).duration - 4)).toBeLessThan(0.03);
 });
 
 test('leaves a video alone when it already fits', async ({ page }) => {

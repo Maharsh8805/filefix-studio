@@ -9,6 +9,13 @@ import { videoCompress } from './video-compress';
 import { videoTrim } from './video-trim';
 import { audioTrim } from './audio-trim';
 import { audioConvert } from './audio-convert';
+import { videoConvert } from './video-convert';
+import { videoResize } from './video-resize';
+import { videoSpeed } from './video-speed';
+import { videoToGif } from './video-to-gif';
+import { audioCompress } from './audio-compress';
+import { audioSpeed } from './audio-speed';
+import { audioDenoise } from './audio-denoise';
 import { pdfCompress } from './pdf-compress';
 import { pdfMerge } from './pdf-merge';
 import { pdfSplit } from './pdf-split';
@@ -33,8 +40,15 @@ export const definitions: ToolDefinition[] = [
   videoToMp3,
   videoCompress,
   videoTrim,
+  videoConvert,
+  videoResize,
+  videoSpeed,
+  videoToGif,
   audioTrim,
   audioConvert,
+  audioCompress,
+  audioSpeed,
+  audioDenoise,
   pdfCompress,
   pdfMerge,
   pdfSplit,

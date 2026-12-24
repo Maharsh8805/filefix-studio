@@ -12,6 +12,7 @@ export type ErrorCode =
   | 'no-audio'
   | 'no-video'
   | 'empty-range'
+  | 'gif-too-long'
   | 'target-too-small'
   | 'unsupported-browser'
   | 'download-failed'
@@ -54,8 +55,10 @@ const MESSAGES: Record<ErrorCode, string> = {
   'no-video': 'This file has no picture in it, only sound. Try the audio tools instead.',
   'empty-range':
     'Nothing is left between the start and the end. Check both times against the length of the file.',
+  'gif-too-long':
+    'That would make an enormous GIF. Choose a shorter part, a smaller width or fewer frames a second.',
   'target-too-small':
-    'This video is too long to fit in that size and still be watchable. Choose a larger size, or trim it first.',
+    'This file is too long to fit in that size at a usable quality. Choose a larger size, or trim it first.',
   'unsupported-browser':
     'Your browser is missing a feature this tool needs. Update it, or try the latest Chrome, Edge, Firefox or Safari.',
   'download-failed': 'Part of the tool didn’t load. Check your connection and try again.',

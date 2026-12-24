@@ -24,7 +24,7 @@ import type {
 
 const MAX_ATTEMPTS = 3;
 
-async function openVideo(file: Blob) {
+export async function openVideo(file: Blob) {
   const input = await openMedia(file);
   const info = await describe(input);
   const track = await input.getPrimaryVideoTrack();
@@ -33,7 +33,7 @@ async function openVideo(file: Blob) {
 }
 
 /** The real length and dimensions of a finished file. */
-async function inspectResult(result: {
+export async function inspectResult(result: {
   bytes: ArrayBuffer;
   mime: string;
   extension: string;
@@ -47,7 +47,7 @@ async function inspectResult(result: {
 }
 
 /** Re-encodes the sound if possible. Otherwise it is copied, which some older browsers need. */
-async function audioOptions(
+export async function audioOptions(
   input: Input,
   codec: 'aac' | 'opus',
   bitrate: number,

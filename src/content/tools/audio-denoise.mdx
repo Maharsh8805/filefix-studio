@@ -1,0 +1,40 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'What kinds of noise can it remove?',
+    answer:
+      'Steady noise works best: fans, air conditioning, traffic, hiss and hum. Sudden sounds such as a door or a bark are softened but may still be heard.',
+  },
+  {
+    question: 'Can it remove music behind a voice?',
+    answer:
+      'Not reliably. It’s trained to tell speech from noise, and music sits somewhere between the two.',
+  },
+  {
+    question: 'Should I use it on a song?',
+    answer:
+      'No. It treats instruments as noise and will damage them. It’s made for recordings of people talking.',
+  },
+  {
+    question: 'Is my recording sent to an AI service?',
+    answer:
+      'No. A speech model of about 3 MB is downloaded once and runs inside your browser, and the recording stays on your device.',
+  },
+];
+
+## How to remove background noise
+
+1. Choose a voice recording.
+2. Leave noise removal on **Full**, or choose **Natural** to keep a little of the room.
+3. Select **Start**, compare the result with the original, and download it.
+
+## Getting the best result
+
+The tool uses RNNoise, an open-source model that listens to 10 milliseconds at a time and decides how much of each band of sound is speech. It handles constant noise very well, even when that noise is almost as loud as the voice.
+
+If the voice sounds thin or watery, the noise was probably mixed too closely with it. Try **Natural**, which leaves about 15% of the original sound in. That often sounds more pleasant than complete silence between words.
+
+Nothing repairs a recording as well as making a better one. Move the phone closer to the speaker, turn off fans, and avoid bare rooms that echo. Echo isn’t noise to this model, so it stays.
+
+For a video, take the sound out with Video to MP3 first, then clean it here.

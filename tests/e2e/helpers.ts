@@ -11,9 +11,9 @@ export async function choose(page: Page, path: string, files: Upload | Upload[])
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 }
 
-export async function start(page: Page, result: string | RegExp) {
+export async function start(page: Page, result: string | RegExp, timeout = 25_000) {
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page.getByRole('heading', { name: result })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole('heading', { name: result })).toBeVisible({ timeout });
 }
 
 export async function download(page: Page, button: string | RegExp) {

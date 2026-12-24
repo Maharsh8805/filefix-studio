@@ -1,0 +1,39 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Will converting reduce the quality?',
+    answer:
+      'Often not at all. Many MOV and MKV files already hold the same kind of picture as an MP4, so it’s copied across untouched. The result tells you when that happened. Otherwise the picture is re-encoded at high quality.',
+  },
+  {
+    question: 'Why won’t my iPhone video play on another device?',
+    answer:
+      'Recent iPhones record in HEVC, which some older computers and websites can’t open. Converting to MP4 here changes it to H.264, which nearly everything plays.',
+  },
+  {
+    question: 'Should I choose MP4 or WEBM?',
+    answer:
+      'Choose MP4 for sharing, editing and uploads. WEBM suits a video on your own website, where its smaller files help pages load.',
+  },
+  {
+    question: 'Can I convert AVI or WMV files?',
+    answer: 'No. Browsers can’t read those older formats. This tool opens MP4, MOV, MKV and WEBM.',
+  },
+];
+
+## How to convert a video
+
+1. Choose one or more videos from your device.
+2. Pick **MP4** or **WEBM**.
+3. Select **Start**, then download each file or save them all as a ZIP.
+
+## Copying and re-encoding
+
+A video file is a box. Inside it, the picture and the sound are stored separately, each with its own format. When only the box needs to change, as with most MOV files from a camera, the tool moves the contents into a new one. That takes seconds and loses nothing.
+
+When the contents don’t suit the new format, every frame has to be opened and saved again. This takes roughly as long as the video on a phone, and less on a recent computer. Your browser’s own video encoder does the work, so the speed depends on your device and not on your connection.
+
+Some browsers can open HEVC video only when the device has the right hardware. If yours can’t, you’ll see a message straight away, and another browser on the same computer may still manage it.
+
+Subtitles and extra soundtracks aren’t carried over. The first picture and the first sound track are kept.

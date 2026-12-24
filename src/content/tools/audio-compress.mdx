@@ -1,0 +1,38 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'How much smaller can an audio file get?',
+    answer:
+      'A WAV recording can shrink to around a tenth of its size and still sound good. An MP3 that’s already at 128 kbps has much less to give.',
+  },
+  {
+    question: 'What bitrate will I get?',
+    answer:
+      'The highest one that fits your limit, and never more than the original used. The result shows the number.',
+  },
+  {
+    question: 'Why did my file become mono?',
+    answer:
+      'At very low bitrates, one clear channel sounds better than two rough ones. It happens only when the limit is tight for the length.',
+  },
+  {
+    question: 'Is M4A better than MP3?',
+    answer:
+      'At the same size, M4A usually sounds a little better. MP3 plays on more old devices, such as car stereos.',
+  },
+];
+
+## How to compress an audio file
+
+1. Choose one or more recordings.
+2. Type the largest size you can accept in MB, and choose MP3 or M4A.
+3. Select **Start**. The badge confirms whether each file is under your limit.
+
+## What fits in a given size
+
+The size of a compressed file depends on its length and bitrate, not on what’s in it. In 5 MB you can fit about 5 minutes at 128 kbps, which is good for music, or about 10 minutes at 64 kbps, which is clear for speech.
+
+For an interview, a lecture or a voice note, a low bitrate is fine. For music, try to stay at 128 kbps or more. If the limit pushes you below that, trimming silence from the start and end first will win back some quality.
+
+If your file is already under the limit in the format you chose, you get it back untouched. Compressing a compressed file again loses a little quality each time, so keep the original if you can.

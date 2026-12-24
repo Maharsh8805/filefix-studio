@@ -1,6 +1,6 @@
 import { MEDIA_LIMITS, deviceClass } from '@/config/limits';
 import { convertAudio } from '@/engines/media/client';
-import type { AudioFormat, AudioJob } from '@/engines/media/types';
+import type { AudioFormat, AudioJob, MediaInfo } from '@/engines/media/types';
 import { formatTime } from '@/lib/format';
 import { stem } from './pdf-shared';
 import type { RunContext, ToolResult } from './types';
@@ -67,6 +67,24 @@ export const RANGE_FIELDS = [
     optional: true,
   },
 ] as const;
+
+export const describeVideo = ({ duration, video }: MediaInfo, extension: string) => [
+  formatTime(duration),
+  ...(video ? [`${video.width} × ${video.height}`] : []),
+  extension.toUpperCase(),
+];
+
+const SPEEDS = ['0.25', '0.5', '0.75', '1.25', '1.5', '1.75', '2', '3', '4'] as const;
+export const speed = z.enum(SPEEDS);
+export const SPEED_FIELD = {
+  key: 'speed',
+  label: 'Speed',
+  control: 'select',
+  options: SPEEDS.map((value) => ({
+    value,
+    label: `${value}× ${Number(value) < 1 ? 'slower' : 'faster'}`,
+  })),
+} as const;
 
 export async function audioResults(
   files: File[],

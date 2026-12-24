@@ -10,6 +10,36 @@ export type AudioJob = {
   /** In seconds. */
   fadeIn?: number;
   fadeOut?: number;
+  /** 2 plays twice as fast, at the same pitch. */
+  speed?: number;
+  /** How much background noise to remove, from 0 to 1. */
+  denoise?: number;
+  mono?: boolean;
+};
+
+export type CompressAudioJob = { format: AudioFormat; maxBytes: number };
+
+export type CompressAudioOutcome = MediaOutcome & {
+  unchanged: boolean;
+  fit: 'met' | 'too-big';
+  /** 0 when the file is unchanged. */
+  kbps: number;
+};
+
+export type EditVideoJob = {
+  /** auto: MP4, or WEBM if the browser can't make MP4. */
+  format: 'mp4' | 'webm' | 'auto';
+  /** The new shorter side, such as 720. */
+  side?: number;
+  speed?: number;
+  mute?: boolean;
+};
+
+export type GifJob = {
+  range: TimeRange;
+  fps: number;
+  /** Never enlarged beyond the video. */
+  width: number;
 };
 
 export type CompressVideoJob = {
@@ -30,6 +60,12 @@ export type MediaOutcome = MediaInfo & {
   bytes: ArrayBuffer;
   mime: string;
   extension: string;
+};
+
+export type EditVideoOutcome = MediaOutcome & {
+  /** The picture was copied, so it lost no quality. */
+  copied: boolean;
+  source: { width: number; height: number };
 };
 
 export type TrimVideoOutcome = MediaOutcome & {

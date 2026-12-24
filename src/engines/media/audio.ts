@@ -14,8 +14,17 @@ import {
 import { ToolError } from '../shared/errors';
 import type { ReportStage } from '../shared/worker-client';
 import { convert, describe, openMedia } from './convert';
+import { effectProcessor } from './effects';
 import { ensureEncoder } from './encoders';
-import type { AudioFormat, AudioJob, MediaOutcome, TimeRange } from './types';
+import { createStretcher } from './stretch';
+import type {
+  AudioFormat,
+  AudioJob,
+  CompressAudioJob,
+  CompressAudioOutcome,
+  MediaOutcome,
+  TimeRange,
+} from './types';
 
 const FORMATS: Record<
   AudioFormat,
@@ -92,36 +101,83 @@ export async function extractAudio(
     const range = clampRange(job.range, duration);
     const { codec, output, mime, rates } = FORMATS[job.format];
     const rate = await track.getSampleRate();
-    const sampleRate = rates.length === 0 || rates.includes(rate) ? rate : rates.at(-1)!;
+    const { fadeIn = 0, fadeOut = 0, speed = 1, denoise = 0 } = job;
+    // The noise remover works at 48 kHz only.
+    const keepRate = !denoise && (rates.length === 0 || rates.includes(rate));
+    const sampleRate = keepRate ? rate : (rates.at(-1) ?? 48_000);
     // No format here gains from surround sound, and several can't store it.
-    const numberOfChannels = Math.min(2, await track.getNumberOfChannels());
+    const numberOfChannels = job.mono ? 1 : Math.min(2, await track.getNumberOfChannels());
     const bitrate = KEEPS_EVERYTHING.includes(job.format) ? undefined : job.kbps * 1000;
     report(0.02, 'Loading engine');
     await ensureEncoder(codec, { sampleRate, numberOfChannels, bitrate });
 
-    const { fadeIn = 0, fadeOut = 0 } = job;
     const length = range.end - range.start;
+    const sourceLength = Math.min(length, (await track.computeDuration()) - range.start);
+    let process: ConversionAudioOptions['process'];
+    if (denoise) {
+      report(0.02, 'Downloading noise remover (≈3 MB)');
+      const { createDenoiser, loadDenoiser } = await import('./denoise');
+      const cleaner = createDenoiser(await loadDenoiser(), numberOfChannels, denoise);
+      process = effectProcessor(cleaner, sourceLength);
+    } else if (speed !== 1) {
+      process = effectProcessor(createStretcher(numberOfChannels, sampleRate, speed), sourceLength);
+    } else if (fadeIn || fadeOut) {
+      process = (sample) => applyFade(sample, (time) => fadeGain(time, length, fadeIn, fadeOut));
+    }
     const audio: ConversionAudioOptions = {
       codec,
       forceTranscode: true,
       sampleRate,
       numberOfChannels,
       quality: bitrate ? new Quality({ bitrate }) : undefined,
-      process:
-        fadeIn || fadeOut
-          ? (sample) => applyFade(sample, (time) => fadeGain(time, length, fadeIn, fadeOut))
-          : undefined,
+      process,
     };
     const result = await convert(
       input,
       output(),
       { audio, video: { discard: true }, trim: range },
-      report,
-      'Converting audio',
+      // Progress is measured in the new time.
+      (ratio, stage) => report(Math.min(1, ratio * speed), stage),
+      denoise ? 'Removing noise' : 'Converting audio',
     );
-    return { ...result, mime, extension: job.format, duration: length, hasAudio: true };
+    return { ...result, mime, extension: job.format, duration: length / speed, hasAudio: true };
   } finally {
     input.dispose();
+  }
+}
+
+const STEPS = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+/** Below this, one clear channel sounds better than two rough ones. */
+const MONO_BELOW = 56;
+const SAFETY = 0.98;
+
+/** Uses the highest bitrate that fits, without going above what the source already had. */
+export async function compressAudio(
+  file: File,
+  { format, maxBytes }: CompressAudioJob,
+  report: ReportStage,
+): Promise<CompressAudioOutcome> {
+  const input = await openMedia(file);
+  const info = await describe(input).finally(() => input.dispose());
+  if (!info.hasAudio) throw new ToolError('no-audio');
+  if (file.size <= maxBytes && file.name.toLowerCase().endsWith(`.${format}`)) {
+    const bytes = await file.arrayBuffer();
+    const { mime } = FORMATS[format];
+    return { ...info, bytes, mime, extension: format, unchanged: true, fit: 'met', kbps: 0 };
+  }
+  const fits = (maxBytes * 8 * SAFETY) / info.duration / 1000;
+  const original = (file.size * 8) / info.duration / 1000;
+  const ceiling = STEPS.find((step) => step >= original * 0.95) ?? STEPS.at(-1)!;
+  let choice = STEPS.findLastIndex((step) => step <= Math.min(fits, ceiling));
+  if (choice < 0) throw new ToolError('target-too-small');
+  for (;;) {
+    const kbps = STEPS[choice]!;
+    const result = await extractAudio(file, { format, kbps, mono: kbps < MONO_BELOW }, report);
+    const met = result.bytes.byteLength <= maxBytes;
+    if (met || choice === 0) {
+      return { ...result, unchanged: false, fit: met ? 'met' : 'too-big', kbps };
+    }
+    choice--;
   }
 }
 

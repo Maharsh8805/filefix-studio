@@ -54,6 +54,7 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'video-to-gif': () => load(import('./video-to-gif.mdx')),
   'audio-compress': () => load(import('./audio-compress.mdx')),
   'audio-speed': () => load(import('./audio-speed.mdx')),
+  'audio-enhance': () => load(import('./audio-enhance.mdx')),
   'audio-denoise': () => load(import('./audio-denoise.mdx')),
   'image-enlarge': () => load(import('./image-enlarge.mdx')),
   'image-background': () => load(import('./image-background.mdx')),

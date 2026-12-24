@@ -1,0 +1,47 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'How is this different from the noise remover?',
+    answer:
+      'The noise remover does one job. This tool also takes out low rumble, makes speech clearer and sets the volume, so a quiet recording becomes comfortable to listen to.',
+  },
+  {
+    question: 'How loud will the result be?',
+    answer:
+      'It aims for −16 LUFS in stereo, a level many podcasts use. A recording with one channel is set to sound just as loud. Very quiet recordings are raised by 30 dB at most, because more would mainly bring up hiss.',
+  },
+  {
+    question: 'Will loud moments distort?',
+    answer:
+      'No new distortion is added. Peaks such as laughter are turned down just before they would be too loud. Crackle that is already in the recording stays.',
+  },
+  {
+    question: 'Can it even out two people at different volumes?',
+    answer:
+      'Not fully. The whole recording is raised or lowered together, so someone far from the microphone stays quieter than someone close to it.',
+  },
+  {
+    question: 'Is my voice sent anywhere?',
+    answer:
+      'No. Everything runs in your browser. Noise removal downloads a speech model of about 3 MB once, and your recording stays on your device.',
+  },
+];
+
+## How to improve a voice recording
+
+1. Choose one or more recordings of people talking.
+2. Leave the settings as they are, or change how much noise is removed.
+3. Select **Start**, compare the result with the original, and download it.
+
+## What it does, in order
+
+First it lowers steady background noise. **Natural** keeps a little of the room, which most people find easier to listen to than total silence between words. Choose **Full** for a loud fan or traffic, or **Off** if the recording is already clean.
+
+Then it removes rumble from below the range of a voice, such as a bumped table or wind. **Clearer speech** goes further: it thins out the boomy sound of a small room and lifts the range where consonants are, which helps people follow the words on a phone speaker.
+
+Finally it measures how loud the voice is and sets the volume. Recordings over two minutes are measured from samples spread evenly through them. Pauses don't count, so a lecture with long silences isn't made too loud.
+
+Removing noise takes most of the time, especially on a phone. If the recording is already quiet in the background, choose **Off** and it finishes much sooner.
+
+Echo stays, because it's made of the same voice. A smaller room with curtains and furniture does more for echo than any tool. For music, use the [audio converter](/audio/convert) instead, since noise removal damages instruments.

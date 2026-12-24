@@ -16,6 +16,7 @@ import { videoToGif } from './video-to-gif';
 import { audioCompress } from './audio-compress';
 import { audioSpeed } from './audio-speed';
 import { audioDenoise } from './audio-denoise';
+import { audioEnhance } from './audio-enhance';
 import { pdfCompress } from './pdf-compress';
 import { pdfMerge } from './pdf-merge';
 import { pdfSplit } from './pdf-split';
@@ -56,6 +57,7 @@ export const definitions: ToolDefinition[] = [
   audioCompress,
   audioSpeed,
   audioDenoise,
+  audioEnhance,
   pdfCompress,
   pdfMerge,
   pdfSplit,

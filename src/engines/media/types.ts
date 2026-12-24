@@ -15,9 +15,16 @@ export type AudioJob = {
   /** How much background noise to remove, from 0 to 1. */
   denoise?: number;
   mono?: boolean;
+  /** Clears up a voice and brings it to a standard loudness. */
+  enhance?: { clarity: boolean };
 };
 
 export type CompressAudioJob = { format: AudioFormat; maxBytes: number };
+
+export type AudioOutcome = MediaOutcome & {
+  /** Decibels added to an enhanced recording. Null when it held only silence. */
+  gain?: number | null;
+};
 
 export type CompressAudioOutcome = MediaOutcome & {
   unchanged: boolean;

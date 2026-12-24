@@ -59,7 +59,31 @@
   to the FormReady presets.
 - Hindi versions of the FormReady home page and five tools, including the interface.
 
-## Next: M7, only when the product owner asks
+## Done: M7, phase 3
+
+- Voice Enhancer: noise removal, clearer speech and a standard volume.
+- Video Enhancer: tested, failed and not built. See below.
+- Pro plan: a [proposal](PRO-PLAN.md) only. Nothing is built.
+
+### Video Enhancer feasibility test
+
+Run on 24 December 2026 in Chrome with WebGPU, on an Intel Core Ultra 5 225H with its built-in graphics. The pass mark was
+set before the test: at most 10 minutes of work for each minute of 30 fps video at 480p, or 333 ms a frame.
+
+| Model                                | One 848 × 480 frame at 2× | One minute of video |
+| ------------------------------------ | ------------------------- | ------------------- |
+| Real-ESRGAN general-x4v3 (34 layers) | About 3,400 ms            | About 1 h 40 min    |
+| The same, cut to 18 layers           | About 1,900 ms            | About 57 min        |
+| The same, cut to 8 layers            | About 950 ms              | About 29 min        |
+| The same, cut to 4 layers            | About 410 ms              | About 12 min        |
+
+The cut-down models only show speed; their pictures are useless without new training. Decoding and encoding would add more
+time, and browsers without WebGPU are far slower. Half-precision numbers were not tried, but wouldn't close a gap of ten times.
+Test again when browsers can use the AI chips in newer computers.
+
+## Next: nothing is planned
+
+The Pro plan waits for the answers in [PRO-PLAN.md](PRO-PLAN.md).
 
 ## Optimizer values to verify
 
@@ -85,7 +109,7 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
 - Review of the five drafts in `src/content/guides/`.
 - Google Analytics id, if wanted, and an AdSense application once the site is live.
-- Review of the 47 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
+- Review of the 48 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
   with `reviewed: false`.
 - A Hindi speaker's review of `src/content/hi/`. These pages are live and in the sitemap.
 - The optimizer values above.
@@ -132,6 +156,9 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 - The WebKit test build has no media codecs, so video compression has never run in real Safari.
 - The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
   is noindex too, until one preset is verified.
+- Removing noise takes about 5 seconds for each minute of single-channel sound on the development PC, and twice that in
+  stereo. Phones will be slower.
+- The Voice Enhancer sets one volume for the whole recording, so it doesn't even out two speakers.
 - Enlarging without WebGPU takes over a minute per megapixel, so only small pictures are accepted there.
 - The WebKit test build loses cached files between pages, so "downloaded once" is untested in Safari.
 - The optimizer doesn't change a video's shape for Instagram.

@@ -6,6 +6,14 @@ import { createDenoiser, loadDenoiser } from '@/engines/media/denoise';
 import { retime, sizeForSide } from '@/engines/media/edit-video';
 import { joinChunks, type Effect } from '@/engines/media/effects';
 import { dither, markUnchanged } from '@/engines/media/gif';
+import {
+  chain,
+  createLeveller,
+  createMeter,
+  createSampler,
+  createTone,
+  gainFor,
+} from '@/engines/media/enhance';
 import { createStretcher } from '@/engines/media/stretch';
 import { encodeWav } from '@/engines/media/wav';
 
@@ -102,6 +110,87 @@ describe('noise removal', async () => {
   it('lines the original up when it is mixed back in', () => {
     const [mixed] = runEffect(createDenoiser(rnnoise, 1, 0), [noise]);
     expect(mixed).toEqual(noise);
+  });
+});
+
+describe('voice enhancement', () => {
+  const measure = (...channels: Float32Array[]) => {
+    const meter = createMeter(channels.length);
+    meter.listen(channels);
+    return meter.loudness();
+  };
+
+  it('measures loudness as the standard defines it', () => {
+    // BS.1770: a full-scale 997 Hz tone in one of two channels is -3.01 LUFS.
+    const tone = sine(3, 997, 1);
+    expect(measure(tone, new Float32Array(tone.length))).toBeCloseTo(-3.01, 1);
+    expect(measure(tone)).toBeCloseTo(0, 1);
+    // Silence doesn't count, whether it is in the recording or all of it.
+    expect(measure(joinChunks([tone, new Float32Array(RATE * 6)]))).toBeGreaterThan(-0.5);
+    expect(measure(new Float32Array(RATE))).toBeNull();
+    expect(gainFor(null)).toBe(0);
+    expect(gainFor(-65)).toBe(30);
+  });
+
+  it('never exceeds the ceiling, keeps the length and keeps the channels together', () => {
+    const left = sine(1, 300, 0.05);
+    for (let i = 40_000; i < 40_400; i++) left[i] = i % 7 < 3 ? 0.9 : -0.9;
+    left[0] = -1;
+    left[left.length - 1] = 1;
+    const right = left.map((value) => value / 2);
+    const [a, b] = runEffect(createLeveller(2, 12), [left, right]);
+    expect(a).toHaveLength(left.length);
+    expect(a!.reduce((most, value) => Math.max(most, Math.abs(value)), 0)).toBeLessThan(0.8415);
+    expect(b![40_200]! * 2).toBeCloseTo(a![40_200]!, 5);
+    // Quiet parts away from the peak get the whole increase.
+    expect(
+      loudness(a!.subarray(30_000, 39_000)) / loudness(left.subarray(30_000, 39_000)),
+    ).toBeCloseTo(10 ** (12 / 20), 1);
+  });
+
+  it('measures long recordings from windows spread through them', () => {
+    const kept = (seconds: number) => {
+      const position = Float32Array.from({ length: seconds * 480 }, (_, i) => i);
+      // A hundredth of the sound, to keep the test quick: each value stands for 100 samples.
+      const sound = new Float32Array(seconds * RATE);
+      for (let i = 0; i < sound.length; i++) sound[i] = position[Math.floor(i / 100)]! / 480;
+      return runEffect(createSampler(1, seconds), [sound], 48_111)[0]!;
+    };
+    expect(kept(30)).toHaveLength(30 * RATE);
+    const long = kept(240);
+    expect(Math.abs(long.length - 120 * RATE)).toBeLessThan(50);
+    // Ten seconds from the start, then from twenty seconds in, and so on.
+    expect(long[11 * RATE]).toBeCloseTo(21, 1);
+    expect(long.at(-1)).toBeCloseTo(230, 1);
+  });
+
+  it('removes rumble and lifts speech', () => {
+    const change = (hertz: number, clarity: boolean) => {
+      const tone = sine(1, hertz);
+      const [out] = runEffect(createTone(1, clarity), [tone]);
+      return 20 * Math.log10(loudness(out!.subarray(RATE / 2)) / loudness(tone));
+    };
+    expect(change(30, false)).toBeLessThan(-15);
+    expect(change(1000, false)).toBeCloseTo(0, 1);
+    expect(change(3500, true)).toBeCloseTo(3, 0);
+    expect(change(250, true)).toBeCloseTo(-2, 0);
+  });
+
+  it('passes on everything when effects hold sound back', () => {
+    const sound = sine(0.5);
+    const [out] = runEffect(chain(createLeveller(1, 0), createLeveller(1, 0)), [sound]);
+    expect(out).toHaveLength(sound.length);
+    expect(out![12_345]).toBeCloseTo(sound[12_345]!, 5);
+  });
+
+  it('brings a quiet file to the target without changing its length', async () => {
+    const file = new File([encodeWav([sine(3, 997, 0.01)], RATE)], 'quiet.wav');
+    const job = { format: 'wav', kbps: 192, enhance: { clarity: false } } as const;
+    const { bytes, gain } = await extractAudio(file, job, noReport);
+    expect(gain).toBeCloseTo(24, 0);
+    const samples = Float32Array.from(new Int16Array(bytes, 44), (value) => value / 32_768);
+    expect(samples).toHaveLength(3 * RATE);
+    expect(measure(samples)).toBeCloseTo(-16, 0);
   });
 });
 

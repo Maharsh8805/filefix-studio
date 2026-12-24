@@ -86,6 +86,16 @@ export const SPEED_FIELD = {
   })),
 } as const;
 
+/** Says how the volume changed, when a voice was enhanced. */
+export function gainNote(gain: number | null | undefined): string[] {
+  if (gain === undefined) return [];
+  if (gain === null)
+    return ['Nothing could be heard in this recording, so its volume is the same.'];
+  const decibels = Math.round(Math.abs(gain));
+  if (decibels === 0) return ['The volume was already right.'];
+  return [`The voice is now ${decibels} dB ${gain > 0 ? 'louder' : 'quieter'}.`];
+}
+
 export async function audioResults(
   files: File[],
   job: AudioJob,
@@ -99,7 +109,7 @@ export async function audioResults(
       blob: new Blob([outcome.bytes], { type: outcome.mime }),
       fileName: `${stem(file)}${suffix}.${outcome.extension}`,
       details: [formatTime(outcome.duration), outcome.extension.toUpperCase()],
-      notes: [],
+      notes: gainNote(outcome.gain),
     });
   }
   return results;

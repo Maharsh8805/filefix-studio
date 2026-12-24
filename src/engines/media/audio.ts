@@ -14,15 +14,15 @@ import {
 import { ToolError } from '../shared/errors';
 import type { ReportStage } from '../shared/worker-client';
 import { convert, describe, openMedia } from './convert';
-import { effectProcessor } from './effects';
+import { effectProcessor, type Effect } from './effects';
 import { ensureEncoder } from './encoders';
 import { createStretcher } from './stretch';
 import type {
   AudioFormat,
   AudioJob,
   CompressAudioJob,
+  AudioOutcome,
   CompressAudioOutcome,
-  MediaOutcome,
   TimeRange,
 } from './types';
 
@@ -90,7 +90,7 @@ export async function extractAudio(
   file: Blob,
   job: AudioJob,
   report: ReportStage,
-): Promise<MediaOutcome> {
+): Promise<AudioOutcome> {
   report(0.01, 'Opening file');
   const input = await openMedia(file);
   try {
@@ -101,9 +101,9 @@ export async function extractAudio(
     const range = clampRange(job.range, duration);
     const { codec, output, mime, rates } = FORMATS[job.format];
     const rate = await track.getSampleRate();
-    const { fadeIn = 0, fadeOut = 0, speed = 1, denoise = 0 } = job;
-    // The noise remover works at 48 kHz only.
-    const keepRate = !denoise && (rates.length === 0 || rates.includes(rate));
+    const { fadeIn = 0, fadeOut = 0, speed = 1, denoise = 0, enhance } = job;
+    // The noise remover and the voice enhancer work at 48 kHz only.
+    const keepRate = !denoise && !enhance && (rates.length === 0 || rates.includes(rate));
     const sampleRate = keepRate ? rate : (rates.at(-1) ?? 48_000);
     // No format here gains from surround sound, and several can't store it.
     const numberOfChannels = job.mono ? 1 : Math.min(2, await track.getNumberOfChannels());
@@ -114,11 +114,63 @@ export async function extractAudio(
     const length = range.end - range.start;
     const sourceLength = Math.min(length, (await track.computeDuration()) - range.start);
     let process: ConversionAudioOptions['process'];
+    let gain: number | null | undefined;
+    /** Share of the time spent measuring a voice. */
+    let listening = 0;
+    let makeCleaner: (() => Effect) | undefined;
     if (denoise) {
       report(0.02, 'Downloading noise remover (≈3 MB)');
       const { createDenoiser, loadDenoiser } = await import('./denoise');
-      const cleaner = createDenoiser(await loadDenoiser(), numberOfChannels, denoise);
-      process = effectProcessor(cleaner, sourceLength);
+      const library = await loadDenoiser();
+      makeCleaner = () => createDenoiser(library, numberOfChannels, denoise);
+    }
+    if (enhance) {
+      const kit = await import('./enhance');
+      const { chain } = kit;
+      const improve = () => {
+        const tone = kit.createTone(numberOfChannels, enhance.clarity);
+        return makeCleaner ? chain(makeCleaner(), tone) : tone;
+      };
+      // The right volume is known only at the end, so the recording is heard twice.
+      const meter = kit.createMeter(numberOfChannels);
+      const measured = kit.measuredLength(sourceLength);
+      listening = measured / (measured + sourceLength);
+      let heard = 0;
+      const listener: Effect = {
+        push(channels) {
+          meter.listen(channels);
+          heard += channels[0]!.length;
+          report((listening * heard) / sampleRate / measured, 'Listening to the recording');
+          return channels;
+        },
+        end: () => Array.from({ length: numberOfChannels }, () => new Float32Array(0)),
+      };
+      await convert(
+        input,
+        new WavOutputFormat(),
+        {
+          audio: {
+            codec: 'pcm-s16',
+            forceTranscode: true,
+            sampleRate,
+            numberOfChannels,
+            process: effectProcessor(
+              chain(kit.createSampler(numberOfChannels, sourceLength), improve(), listener),
+              sourceLength,
+            ),
+          },
+          video: { discard: true },
+          trim: range,
+        },
+        () => {},
+        '',
+      );
+      const loudness = meter.loudness();
+      gain = loudness === null ? null : kit.gainFor(loudness);
+      const leveller = kit.createLeveller(numberOfChannels, gain ?? 0);
+      process = effectProcessor(chain(improve(), leveller), sourceLength);
+    } else if (makeCleaner) {
+      process = effectProcessor(makeCleaner(), sourceLength);
     } else if (speed !== 1) {
       process = effectProcessor(createStretcher(numberOfChannels, sampleRate, speed), sourceLength);
     } else if (fadeIn || fadeOut) {
@@ -137,10 +189,18 @@ export async function extractAudio(
       output(),
       { audio, video: { discard: true }, trim: range },
       // Progress is measured in the new time.
-      (ratio, stage) => report(Math.min(1, ratio * speed), stage),
-      denoise ? 'Removing noise' : 'Converting audio',
+      (ratio, stage) =>
+        report(enhance ? listening + ratio * (1 - listening) : Math.min(1, ratio * speed), stage),
+      enhance ? 'Improving the voice' : denoise ? 'Removing noise' : 'Converting audio',
     );
-    return { ...result, mime, extension: job.format, duration: length / speed, hasAudio: true };
+    return {
+      ...result,
+      gain,
+      mime,
+      extension: job.format,
+      duration: length / speed,
+      hasAudio: true,
+    };
   } finally {
     input.dispose();
   }

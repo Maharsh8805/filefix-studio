@@ -45,6 +45,8 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 
 - [ ] Convert, resize and speed up a phone video. The voice keeps its normal pitch.
 - [ ] Remove noise from a voice recording made near a fan.
+- [ ] Enhance a quiet voice recording. Listen for a natural voice, with no pumping or crackle.
+- [ ] Enhance a ten-minute recording on a phone, and note how long it takes.
 
 ## AI tools and scanner
 

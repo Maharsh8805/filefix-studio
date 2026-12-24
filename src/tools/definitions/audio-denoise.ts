@@ -17,6 +17,6 @@ export const audioDenoise: ToolDefinition = {
       'Clean fan, traffic and room noise out of a voice recording in your browser. Your recording never leaves your device.',
     keywords: ['remove background noise', 'noise remover'],
   },
-  related: ['audio-trim', 'audio-compress', 'audio-convert', 'formready-checker'],
+  related: ['audio-enhance', 'audio-trim', 'audio-convert', 'formready-checker'],
   status: 'live',
 };

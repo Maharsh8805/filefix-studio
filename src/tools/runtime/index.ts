@@ -24,6 +24,7 @@ export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
   'video-to-gif': () => import('./video-to-gif').then((m) => m.runtime),
   'audio-compress': () => import('./audio-compress').then((m) => m.runtime),
   'audio-speed': () => import('./audio-speed').then((m) => m.runtime),
+  'audio-enhance': () => import('./audio-enhance').then((m) => m.runtime),
   'audio-denoise': () => import('./audio-denoise').then((m) => m.runtime),
   'formready-photo-size': () => import('./formready-photo-size').then((m) => m.runtime),
   'formready-signature': () => import('./formready-signature').then((m) => m.runtime),

@@ -10,10 +10,10 @@ const CLIP = 'tests/fixtures/clip.mp4';
 const needsCodecs = () =>
   test.skip(({ browserName }) => browserName === 'webkit', 'This build has no WebCodecs');
 
-function toneFile(name: string, seconds: number, rate = 44_100) {
+function toneFile(name: string, seconds: number, rate = 44_100, gain = 0.5) {
   const wave = Float32Array.from(
     { length: seconds * rate },
-    (_, i) => 0.5 * Math.sin((2 * Math.PI * 440 * i) / rate),
+    (_, i) => gain * Math.sin((2 * Math.PI * 440 * i) / rate),
   );
   const buffer = Buffer.from(encodeWav([wave, wave], rate));
   return { name, mimeType: 'audio/wav', buffer };
@@ -326,6 +326,16 @@ test('removes background noise in every browser', async ({ page }) => {
   };
   expect(power(bytes)).toBeLessThan(power(buffer) / 10);
   expect(Math.abs((await probe(bytes)).duration - 4)).toBeLessThan(0.03);
+});
+
+test('makes a quiet recording louder in every browser', async ({ page }) => {
+  await choose(page, '/audio/enhance-voice', toneFile('quiet.wav', 3, 44_100, 0.02));
+  await page.getByLabel('Noise removal').selectOption('Off');
+  await page.getByLabel('Save as').selectOption('WAV (no quality loss, large)');
+  await start(page, READY);
+  await expect(page.getByText(/The voice is now 1\d dB louder\./)).toBeVisible();
+  const { bytes } = await download(page, 'Download quiet-enhanced.wav');
+  expect(Math.abs((await probe(bytes)).duration - 3)).toBeLessThan(0.03);
 });
 
 test('leaves a video alone when it already fits', async ({ page }) => {

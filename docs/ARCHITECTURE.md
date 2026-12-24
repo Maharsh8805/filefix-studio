@@ -84,6 +84,9 @@ in the media worker. There is no ffmpeg core: the standard one is GPL, and nothi
 - A conversion fails rather than leaving out the sound or picture without saying so.
 
 - **Speed changes** keep the pitch with our own time-stretching code in `stretch.ts`.
+- **Voice enhancement** (`enhance.ts`) measures loudness by the BS.1770 standard, then runs noise removal, tone and volume
+  on the whole recording. Recordings over two minutes are measured from samples, because noise removal is slow. A limiter
+  that looks 5 ms ahead keeps peaks from distorting.
 - **GIFs** use one palette for the whole clip, and leave unchanged pixels out of each frame.
 
 ### AI tools

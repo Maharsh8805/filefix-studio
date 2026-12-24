@@ -6,9 +6,15 @@ import { READY, choose, download, start } from './helpers';
 
 const CLIP = 'tests/fixtures/clip.mp4';
 
-/** The WebKit test build has no WebCodecs or Web Audio. Safari itself has had video codecs since 16.4. */
+/**
+ * The WebKit test build has no codecs on Windows, and Linux ones on Linux. Neither matches Safari, which
+ * has had its own video codecs since 16.4.
+ */
 const needsCodecs = () =>
-  test.skip(({ browserName }) => browserName === 'webkit', 'This build has no WebCodecs');
+  test.skip(
+    ({ browserName }) => browserName === 'webkit',
+    'This build doesn’t have Safari’s codecs',
+  );
 
 function toneFile(name: string, seconds: number, rate = 44_100, gain = 0.5) {
   const wave = Float32Array.from(
@@ -285,6 +291,27 @@ test.describe('with browser codecs', () => {
   });
 });
 
+for (const [label, extension] of [
+  ['MP3', 'mp3'],
+  ['FLAC (no quality loss)', 'flac'],
+] as const) {
+  test(`doesn’t trust a browser’s own ${extension} encoder`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium lets a test change worker scripts');
+    // Some Linux browsers say they can do this, then cut the end off or never finish.
+    await page.route('**/_next/static/**/*.js', async (route) => {
+      const response = await route.fetch();
+      const patch = `if(typeof window==='undefined'&&self.AudioEncoder){
+        self.AudioEncoder.isConfigSupported=async(config)=>({supported:true,config})}\n`;
+      await route.fulfill({ response, body: patch + (await response.text()) });
+    });
+    await choose(page, '/audio/convert', toneFile('tone.wav', 2));
+    await page.getByLabel('Save as').selectOption(label);
+    await start(page, READY);
+    const { bytes } = await download(page, `Download tone.${extension}`);
+    expect((await probe(bytes)).duration).toBeGreaterThan(1.99);
+  });
+}
+
 test('moves an MP4 across without re-encoding, in every browser', async ({ page }) => {
   await choose(page, '/video/convert', CLIP);
   await start(page, READY);
@@ -345,9 +372,9 @@ test('leaves a video alone when it already fits', async ({ page }) => {
   await expect(page.getByText('already fits, so it’s unchanged')).toBeVisible();
 });
 
-test('says so when the browser has no codecs', async ({ page, browserName }) => {
-  test.skip(browserName !== 'webkit', 'Other test browsers have codecs');
+test('says so when the browser has no codecs', async ({ page }) => {
   await choose(page, '/video/to-mp3', CLIP);
+  test.skip(await page.evaluate(() => 'AudioDecoder' in window), 'This browser has codecs');
   await start(page, 'This file couldn’t be processed');
   await expect(page.getByText('can’t read the format used inside this file')).toBeVisible();
 });

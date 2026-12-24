@@ -36,8 +36,10 @@ async function loadEncoder(encoder: Encoder): Promise<void> {
 type Settings = { sampleRate: number; numberOfChannels: number; bitrate?: number };
 
 /**
- * Downloads an encoder if the browser can't handle these exact settings itself. Checking the codec
- * alone isn't enough: on Windows, Chrome's AAC encoder accepts only a few bitrates.
+ * Loads our MP3 and FLAC encoders in every browser, because the only built-in ones we have seen, in WebKit
+ * on Linux, cut the end off or never finish. AAC is downloaded only if the browser can't handle these exact
+ * settings itself. Checking the codec alone isn't enough: on Windows, Chrome's AAC encoder accepts only a
+ * few bitrates.
  */
 export async function ensureEncoder(
   codec: Mediabunny.AudioCodec,
@@ -46,7 +48,9 @@ export async function ensureEncoder(
   if (codec !== 'mp3' && codec !== 'aac' && codec !== 'flac') return;
   if (!loaded.has(codec)) {
     const quality = bitrate ? new Mediabunny.Quality({ bitrate }) : undefined;
-    if (await Mediabunny.canEncodeAudio(codec, { ...settings, quality })) return;
+    if (codec === 'aac' && (await Mediabunny.canEncodeAudio(codec, { ...settings, quality }))) {
+      return;
+    }
     // One at a time, because they share a global.
     const loading = queue.then(() => loadEncoder(codec));
     queue = loading.catch(() => loaded.delete(codec));

@@ -101,8 +101,6 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 
 ## Waiting on the product owner
 
-- The first CI result: open the Actions tab of [the repository](https://github.com/Maharsh8805/filefix-studio). A fresh copy
-  from GitHub passes format, lint, types, unit tests, build and page size on Windows.
 - Cloudflare Pages project. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
@@ -154,7 +152,10 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
   browser that can decode HEVC.
 - A fast MP4 cut keeps the part between the last keyframe and the chosen start hidden in the file. The
   result says so.
-- The WebKit test build has no media codecs, so video compression has never run in real Safari.
+- The WebKit test build doesn't have Safari's media codecs, so video compression has never run in real Safari.
+- On Windows, Firefox briefly reserves about 4 GB when the MP3 encoder starts and 8 GB for AAC, while using about
+  130 MB. If that much isn't free, the tab can crash or say "out of memory". It happens as the encoder library starts,
+  before any encoding. Reading its script, compiling it and Firefox's own codecs were each ruled out.
 - The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
   is noindex too, until one preset is verified.
 - Removing noise takes about 5 seconds for each minute of single-channel sound on the development PC, and twice that in

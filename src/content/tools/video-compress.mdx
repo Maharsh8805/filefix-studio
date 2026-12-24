@@ -1,0 +1,40 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'How is the quality decided?',
+    answer:
+      'The size you choose is divided by the length of the video. A longer video gets less data for each second, so it looks rougher at the same size.',
+  },
+  {
+    question: 'Why did the resolution change?',
+    answer:
+      'A sharp 480p video looks better than a blocky 1080p one. When the size is tight, the tool lowers the resolution to keep the picture clean.',
+  },
+  {
+    question: 'How long does it take?',
+    answer:
+      'It depends on the length, the resolution and your device. Keep the tab open and in front, because browsers slow down tabs in the background.',
+  },
+  {
+    question: 'Can I compress a video on my phone?',
+    answer:
+      'Yes, in a recent browser. Long or 4K videos may be too much for a phone’s memory, so use a computer for those.',
+  },
+];
+
+## How to compress a video
+
+1. Choose your video and enter the largest size you can use, in MB.
+2. Leave the resolution on automatic, or set a limit.
+3. Select **Start**, play the result, and download it.
+
+## Getting the best picture for the size
+
+Length matters more than anything else. Cutting ten seconds of nothing from each end gives the rest of the video more data to work with, so trim first and compress second.
+
+Movement matters next. A person talking in front of a wall compresses well. Confetti, water, leaves and shaky handheld footage don't, and they turn blocky sooner.
+
+The finished file is normally an MP4, which plays on phones, computers and televisions. A few browsers can't create MP4 video, and there you get a WEBM file instead.
+
+If a video already fits, you get it back untouched, because compressing it again would only lower the quality. If the size you ask for is too small for the length, the tool says so instead of producing something unwatchable.

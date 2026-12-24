@@ -19,3 +19,10 @@ export function uniqueNames(names: string[]): string[] {
     return candidate;
   });
 }
+
+/** Minutes and seconds with one decimal, such as 1:02.5. */
+export function formatTime(seconds: number): string {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  return `${minutes}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
+}

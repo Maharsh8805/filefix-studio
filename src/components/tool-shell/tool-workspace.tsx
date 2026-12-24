@@ -114,7 +114,8 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       </button>
       <p>or drop {multiple ? 'them' : 'it'} here, or paste from the clipboard</p>
       <p className="text-sm text-muted-foreground">
-        {formats}. Up to {maxFileMB} MB each, or less on phones.
+        {formats}. Up to {maxFileMB >= 1000 ? `${maxFileMB / 1000} GB` : `${maxFileMB} MB`} each, or
+        less on phones.
       </p>
       {failed && (
         <div role="alert" className="font-medium">

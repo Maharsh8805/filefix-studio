@@ -18,5 +18,5 @@ export const audioTrim: ToolDefinition = {
     keywords: ['audio trimmer', 'ringtone maker'],
   },
   related: ['audio-convert', 'video-to-mp3', 'video-trim', 'formready-checker'],
-  status: 'hidden',
+  status: 'live',
 };

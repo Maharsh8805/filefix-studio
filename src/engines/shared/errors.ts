@@ -6,6 +6,12 @@ export type ErrorCode =
   | 'wrong-type'
   | 'corrupt-file'
   | 'password-protected'
+  | 'unsupported-codec'
+  | 'unsupported-output'
+  | 'no-audio'
+  | 'no-video'
+  | 'empty-range'
+  | 'target-too-small'
   | 'unsupported-browser'
   | 'download-failed'
   | 'engine-failed'
@@ -38,6 +44,16 @@ const MESSAGES: Record<ErrorCode, string> = {
   'corrupt-file': 'This file looks damaged or incomplete. Try another copy of it.',
   'password-protected':
     'This PDF is locked with a password. Open it in a PDF reader, save a copy without the password, and use that copy.',
+  'unsupported-codec':
+    'Your browser can’t read the format used inside this file. Try the latest Chrome, Edge or Safari on a computer.',
+  'unsupported-output':
+    'Your browser can’t create this format. Choose another one, or use the latest Chrome or Edge.',
+  'no-audio': 'This file has no sound in it.',
+  'no-video': 'This file has no picture in it, only sound. Try the audio tools instead.',
+  'empty-range':
+    'Nothing is left between the start and the end. Check both times against the length of the file.',
+  'target-too-small':
+    'This video is too long to fit in that size and still be watchable. Choose a larger size, or trim it first.',
   'unsupported-browser':
     'Your browser is missing a feature this tool needs. Update it, or try the latest Chrome, Edge, Firefox or Safari.',
   'download-failed': 'Part of the tool didn’t load. Check your connection and try again.',

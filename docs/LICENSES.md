@@ -22,6 +22,7 @@ Direct runtime dependencies. Update this file and `src/content/legal/open-source
 | comlink                  | 4.4.2   | Apache-2.0 |
 | fflate                   | 0.8.4   | MIT        |
 | libheif-js               | 1.23.7  | LGPL-3.0   |
+| mediabunny               | 1.66.8  | MPL-2.0    |
 | pdfjs-dist               | 6.5.438 | Apache-2.0 |
 | react-dropzone           | 20.2.3  | MIT        |
 | zod                      | 4.6.7   | MIT        |
@@ -52,6 +53,28 @@ LGPL terms this way:
 - `scripts/copy-vendor.mjs` copies the unmodified file and its licence to `/vendor/libheif-<version>/`.
 - The worker loads it at run time as a separate file. It is never bundled, so anyone can replace it.
 - The open-source page credits it and links to the source.
+
+### Audio encoders
+
+These come from Mediabunny's official packages, version 1.66.8. The packages are MPL-2.0. Inside them:
+
+| File                             | Contains                                   | Licence      |
+| -------------------------------- | ------------------------------------------ | ------------ |
+| `mediabunny-mp3-encoder.min.js`  | [LAME](https://lame.sourceforge.io/) 3.100 | LGPL         |
+| `mediabunny-aac-encoder.min.js`  | FFmpeg's AAC encoder                       | LGPL-2.1     |
+| `mediabunny-flac-encoder.min.js` | libFLAC                                    | BSD-3-Clause |
+
+The LGPL terms are met in the same way as for libheif: `scripts/copy-vendor.mjs` copies the unmodified files
+and their licences to `/vendor/encoders-<version>/`, the worker loads them at run time, and they are never
+bundled. The open-source page credits them and links to the source. Mediabunny itself is bundled
+unmodified, which MPL-2.0 allows.
+
+The standard ffmpeg.wasm core is **not** used, because it is GPL.
+
+### Patents
+
+H.264 and AAC are patented in some countries too. Browsers normally supply H.264 and AAC themselves, but
+we supply an AAC encoder where they don't.
 
 HEIC uses HEVC, which is covered by patents in some countries. That is separate from the software
 licence and worth raising with a lawyer before launch.

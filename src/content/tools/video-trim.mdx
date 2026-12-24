@@ -1,0 +1,38 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Does trimming reduce quality?',
+    answer:
+      'A fast cut doesn’t, because the video is copied as it is. An exact cut re-encodes the picture, with a small loss you’re unlikely to notice.',
+  },
+  {
+    question: 'Does a fast cut really remove what came before?',
+    answer:
+      'Not always. A few seconds from before your start can stay in the file, and the result tells you when that happens. If that part is private, use the exact cut, which leaves it out.',
+  },
+  {
+    question: 'Can I cut out the middle of a video?',
+    answer:
+      'Not in one step. This tool keeps a single section. Save the two parts you want separately.',
+  },
+  {
+    question: 'What format do I get?',
+    answer:
+      'The same type as the original for MP4, WEBM and MKV files. MOV files from an iPhone become MP4.',
+  },
+];
+
+## How to trim a video
+
+1. Choose the video, then drag the two handles on the timeline.
+2. Select **Play selection** to check the section.
+3. Choose a fast or exact cut, select **Start**, and download the clip.
+
+## Fast or exact?
+
+A fast cut copies the original data. It finishes in moments, even for a long video, and the quality is identical. The catch is that a copy has to begin at a keyframe, a complete frame that a video stores only now and then, so the part between the last keyframe and your chosen start stays in the file. An MP4 clip still plays from the moment you chose, because players are told to skip the extra part. A WEBM or MKV clip starts early instead.
+
+An exact cut starts on the frame you chose and drops everything before it. It has to rebuild the picture, so it takes longer and works harder on a phone. Use it when the earlier part shows something you want to keep private, such as a name or a previous slide.
+
+For fine control, pause the player at the right moment and use the **Start at** and **End at** buttons, or type the times in seconds.

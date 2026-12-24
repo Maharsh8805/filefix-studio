@@ -61,6 +61,25 @@ If a browser has no OffscreenCanvas (Safari before 16.4), the PDF engine runs on
 worker. Long loops call `letPageRespond()` so that Cancel and progress still work there, although the page
 responds slowly.
 
+### Video and audio
+
+Mediabunny reads and writes the files, and the browser's own codecs (WebCodecs) do the encoding. Both run
+in the media worker. There is no ffmpeg core: the standard one is GPL, and nothing here needs it.
+
+- **Encoders.** Browsers can't create MP3 or FLAC, and many can't create AAC. `encoders.ts` downloads
+  the missing encoder from `/vendor/encoders-<version>/` (85 to 295 KB compressed). The versioned path is
+  cached for good. It checks the exact settings, because Chrome's AAC encoder on Windows accepts only
+  a few bitrates.
+- **Compressing.** `plan.ts` works out the bitrate, dimensions and frame rate from the target size and
+  length. If the result is too big, it tries again with a smaller budget, up to three times in all. A target
+  that would be unwatchable is refused.
+- **Fast cuts** copy the data, which has to begin at a keyframe. MP4 clips tell players to skip to the
+  chosen start, but the earlier part is still in the file. WEBM and MKV clips start early. The result tells
+  the user in both cases, because the earlier part may be private. Exact cuts re-encode.
+- **Older Safari.** Before version 26 it can't decode audio in a worker, so `client.ts` decodes it on
+  the page and passes the worker a WAV file.
+- A conversion fails rather than leaving out the sound or picture without saying so.
+
 ### Form requirements
 
 `src/lib/requirements.ts` is the only place that decides whether a file meets a form's limits. The
@@ -79,4 +98,31 @@ when 1 KB is counted one way is reported as risky.
   static site can't generate a nonce per request.
 - [AdSense doesn't support domain allowlists](https://support.google.com/adsense/answer/16283098).
   The script and frame rules must be relaxed before ads go on.
-- Cross-origin isolation is off. The test of `COEP: credentialless` with ads is part of M4.
+- Cross-origin isolation is off, and should stay off on pages with ads.
+
+### Isolation and ads: test results
+
+Run on 24 December 2026 with `node scripts/coep-ads-test.mjs`, using Playwright's browsers. The ad was
+Google's public Ad Manager sample, because there is no AdSense account yet.
+
+| Browser  | Policy         | Isolated | Google's sample ad | Ordinary cross-origin frame |
+| -------- | -------------- | -------- | ------------------ | --------------------------- |
+| Chromium | credentialless | Yes      | Shown              | **Blocked**                 |
+| Chromium | require-corp   | Yes      | Shown              | **Blocked**                 |
+| Firefox  | credentialless | Yes      | Shown              | **Blocked**                 |
+| Firefox  | require-corp   | Yes      | Shown              | **Blocked**                 |
+| WebKit   | credentialless | No       | Shown              | Shown                       |
+| WebKit   | require-corp   | Yes      | Shown              | **Blocked**                 |
+
+- The sample ad is drawn inside the page, so it survives. In Chromium and Firefox, Google's own
+  cross-origin frames (SafeFrame and ad quality) were blocked on the same page.
+- Any ad delivered in a cross-origin frame without the right headers would therefore be blank. Google's
+  events still report such pages as loaded, so check with your eyes.
+- Only Chromium shows frames that have the `credentialless` attribute, and ad scripts create their own
+  frames.
+- WebKit ignores `credentialless`, so Safari would gain nothing from it.
+
+**Decision:** leave isolation off. No engine uses `SharedArrayBuffer`, so nothing is lost.
+
+**Not tested:** a real AdSense unit, or real Safari. After approval, repeat with `--client` and `--slot`,
+or use `--serve` to open the pages in another browser.

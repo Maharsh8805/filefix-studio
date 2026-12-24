@@ -18,5 +18,5 @@ export const audioConvert: ToolDefinition = {
     keywords: ['audio converter', 'wav to mp3'],
   },
   related: ['audio-trim', 'video-to-mp3', 'video-compress', 'formready-checker'],
-  status: 'hidden',
+  status: 'live',
 };

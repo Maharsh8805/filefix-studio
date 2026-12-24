@@ -12,6 +12,13 @@ export const PDF_LIMITS: Record<DeviceClass, { maxFileMB: number }> = {
   high: { maxFileMB: 150 },
 };
 
+/** The source is read in pieces, so it's mainly the result that has to fit in memory. */
+export const MEDIA_LIMITS: Record<DeviceClass, { maxFileMB: number }> = {
+  low: { maxFileMB: 200 },
+  mid: { maxFileMB: 500 },
+  high: { maxFileMB: 1000 },
+};
+
 /** Safari and Firefox don't report memory, so they are judged by whether they look like a phone. */
 export function classifyDevice(memoryGB: number | undefined, touchFirst: boolean): DeviceClass {
   if (memoryGB === undefined) return touchFirst ? 'mid' : 'high';

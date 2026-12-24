@@ -8,6 +8,7 @@ import type { ToolResult } from '@/tools/runtime/types';
 import { BeforeAfter } from './before-after';
 import { BlobImage } from './blob-image';
 import { CheckReport } from './check-report';
+import { MediaPlayer } from './media-player';
 import { PdfPreview } from './pdf-preview';
 import type { Outcome } from './tool-app';
 
@@ -87,7 +88,11 @@ function Failure({ name, message }: { name: string; message: string }) {
 
 function Preview({ blob, source }: { blob: Blob; source?: File }) {
   if (blob.type === 'application/pdf') return <PdfPreview blob={blob} />;
-  if (!blob.type.startsWith('image/')) return null;
+  const kind = blob.type.split('/')[0];
+  if (kind === 'video' || kind === 'audio') {
+    return <MediaPlayer blob={blob} kind={kind} label="Result" />;
+  }
+  if (kind !== 'image') return null;
   if (source) {
     return <BeforeAfter before={source} after={blob} />;
   }

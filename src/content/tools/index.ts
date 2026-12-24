@@ -36,4 +36,13 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'formready-pdf-size': () => load(import('./formready-pdf-size.mdx')),
   'formready-images-to-pdf': () => load(import('./formready-images-to-pdf.mdx')),
   'formready-checker': () => load(import('./formready-checker.mdx')),
+  'video-to-mp3': () => load(import('./video-to-mp3.mdx')),
+  'video-compress': () => load(import('./video-compress.mdx')),
+  'video-compress/compress-to-10mb': () => load(import('./video-compress-10mb.mdx')),
+  'video-compress/compress-to-25mb': () => load(import('./video-compress-25mb.mdx')),
+  'video-compress/compress-to-50mb': () => load(import('./video-compress-50mb.mdx')),
+  'video-compress/compress-to-100mb': () => load(import('./video-compress-100mb.mdx')),
+  'video-trim': () => load(import('./video-trim.mdx')),
+  'audio-trim': () => load(import('./audio-trim.mdx')),
+  'audio-convert': () => load(import('./audio-convert.mdx')),
 };

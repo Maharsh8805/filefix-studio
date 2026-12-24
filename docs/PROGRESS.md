@@ -31,7 +31,14 @@
 - Every FormReady result except the KB compressor's shows a pass or fail report on the finished file.
 - Results suggest a tool from the other mode.
 
-## Next: M4, video and audio basics
+## Done: M4, video and audio basics
+
+- Live: Video to MP3, Video Compressor (with 10, 25, 50 and 100 MB pages), Video Trimmer, Audio Trimmer and
+  Ringtone Maker, and Audio Converter.
+- One media engine in a worker, with progress and cancel. Encoders download only when needed and are cached.
+- Ads and cross-origin isolation tested. Isolation stays off. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Next: M5, launch readiness
 
 ## Waiting on the product owner
 
@@ -41,16 +48,17 @@
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
   banner and let search engines index it.
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
-- Review of the 23 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
+- Review of the 32 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
-- Asset domain. `https://assets.filefix.studio` is a placeholder until M4.
+- Asset domain. `https://assets.filefix.studio` is a placeholder. Nothing needs it until the AI models in M6.
 
 ## Agreed changes to the specification
 
 | Section | Change                                                                                         |
 | ------- | ---------------------------------------------------------------------------------------------- |
 | 2       | `@cantoo/pdf-lib` replaces `pdf-lib`; `mediabunny` is added for video and audio                |
-| 2, 15   | No standard ffmpeg core, because it is GPL. WebCodecs first, then our own LGPL build (M4)      |
+| 2, 15   | No ffmpeg core, because it is GPL. WebCodecs plus small LGPL and BSD encoders replace it       |
+| 6       | No size shown before an encoder downloads, because the largest is about 0.3 MB (M4)            |
 | 5       | Settings schemas and `run()` load on demand from `src/tools/runtime`, not from the registry    |
 | 10      | PDF compression keeps text where it can and turns pages into images only as a last resort (M2) |
 | 11      | The CSP allowlist will be relaxed when ads go on, because AdSense doesn't support allowlists   |
@@ -71,6 +79,12 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 - A 10-page scan took about 30 seconds to compress to 500 KB on the development PC.
 - Animated images keep only their first frame. HEIC is opened but not created.
 - Colours outside sRGB are converted to sRGB, except in Safari before 16.4, where they may shift.
+- Video compression needs WebCodecs: Safari 16.4 or later, and current Chrome, Edge and Firefox.
+- iPhone HEVC videos can be trimmed with a fast cut anywhere. Compressing or cutting them exactly needs a
+  browser that can decode HEVC.
+- A fast MP4 cut keeps the part between the last keyframe and the chosen start hidden in the file. The
+  result says so.
+- The WebKit test build has no media codecs, so video compression has never run in real Safari.
 - The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
   is noindex too, until one preset is verified.
 - FormReady can't change a photo's background until M6, so the report asks the user to check it.

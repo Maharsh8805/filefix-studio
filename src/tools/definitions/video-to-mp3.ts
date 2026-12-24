@@ -18,5 +18,5 @@ export const videoToMp3: ToolDefinition = {
     keywords: ['video to mp3', 'extract audio from video'],
   },
   related: ['video-trim', 'video-compress', 'audio-trim', 'formready-checker'],
-  status: 'hidden',
+  status: 'live',
 };

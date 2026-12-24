@@ -16,6 +16,9 @@ const PAGES = [
   '/pdf',
   '/pdf/compress',
   '/pdf/merge',
+  '/video',
+  '/video/compress',
+  '/audio/trim',
   '/formready/photo-size-adjuster',
   '/formready/checker',
   '/formready/presets',
@@ -101,7 +104,7 @@ test('sitemap and robots list only finished pages', async ({ request }) => {
   expect(sitemap).toContain('<loc>https://filefix.studio/image/compress-to-50kb</loc>');
   expect(sitemap).toContain('<loc>https://filefix.studio/formready/checker</loc>');
   expect(sitemap).not.toContain('/formready/presets');
-  expect(sitemap).not.toContain('/video');
+  expect(sitemap).toContain('<loc>https://filefix.studio/video/compress-to-25mb</loc>');
   expect(sitemap).not.toContain('/privacy');
   expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
 });

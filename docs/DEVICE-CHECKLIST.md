@@ -23,6 +23,18 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 - [ ] Turn five camera photos into one PDF. Each is the right way up.
 - [ ] Open each result in the phone's own PDF viewer and in Adobe Acrobat.
 
+## Video and audio tools
+
+- [ ] Compress a one-minute phone video to 10 MB. The sound matches the picture and it is the right way up.
+- [ ] Keep the phone's screen on during a long compression. Note how long it takes.
+- [ ] Trim an iPhone video both ways. Play each result on the phone and on a computer.
+- [ ] Trim by dragging the handles with a finger.
+- [ ] Convert a video to MP3 in desktop Safari and on an iPhone.
+- [ ] Make a ringtone and play the M4R file on an iPhone.
+- [ ] Convert a song to every format and play each one.
+- [ ] Cancel part-way through a compression, then start again.
+- [ ] Try a video that is over the limit shown. The message says what to do.
+
 ## FormReady
 
 Use your own test files, and don't save any of them in the project.

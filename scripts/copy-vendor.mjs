@@ -47,3 +47,14 @@ for (const [from, to] of [
   cpSync(join(arimo, from, `Arimo_${from}.ttf`), join(pdfjs, 'fonts', `LiberationSans-${to}.ttf`));
 }
 cpSync(join(arimo, 'LICENSE_FONT'), join(pdfjs, 'fonts/LICENSE_ARIMO'));
+
+// MP3 (LAME) and AAC (from FFmpeg) are LGPL, so they stay unmodified, separate files.
+const encoders = join(vendor, `encoders-${versionOf('@mediabunny/mp3-encoder')}`);
+mkdirSync(encoders, { recursive: true });
+for (const codec of ['mp3', 'aac', 'flac']) {
+  const source = join(modules, `@mediabunny/${codec}-encoder`);
+  const file = `mediabunny-${codec}-encoder.min.js`;
+  cpSync(join(source, 'dist/bundles', file), join(encoders, file));
+  cpSync(join(source, 'LICENSE'), join(encoders, `licenses/${codec}/LICENSE`));
+  cpSync(join(source, 'licenses'), join(encoders, `licenses/${codec}`), { recursive: true });
+}

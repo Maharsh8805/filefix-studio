@@ -18,5 +18,5 @@ export const videoTrim: ToolDefinition = {
     keywords: ['video trimmer', 'cut video online'],
   },
   related: ['video-compress', 'video-to-mp3', 'audio-trim', 'formready-checker'],
-  status: 'hidden',
+  status: 'live',
 };

@@ -1,15 +1,49 @@
 // Copies libraries that must stay separate files (see src/config/vendor.ts) into public/vendor.
-import { cpSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const source = join(root, 'node_modules/libheif-js');
-const { version } = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
+const modules = join(root, 'node_modules');
 const vendor = join(root, 'public/vendor');
-const target = join(vendor, `libheif-${version}`);
+const versionOf = (name) =>
+  JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8')).version;
 
 rmSync(vendor, { recursive: true, force: true });
-mkdirSync(target, { recursive: true });
+
 // Renamed to .js because not every host serves .mjs with a type that browsers accept.
-cpSync(join(source, 'libheif-wasm/libheif-bundle.mjs'), join(target, 'libheif-bundle.js'));
-cpSync(join(source, 'libheif-wasm/LICENSE'), join(target, 'LICENSE'));
+const libheif = join(vendor, `libheif-${versionOf('libheif-js')}`);
+mkdirSync(libheif, { recursive: true });
+cpSync(
+  join(modules, 'libheif-js/libheif-wasm/libheif-bundle.mjs'),
+  join(libheif, 'libheif-bundle.js'),
+);
+cpSync(join(modules, 'libheif-js/libheif-wasm/LICENSE'), join(libheif, 'LICENSE'));
+
+const pdfjsSource = join(modules, 'pdfjs-dist');
+const pdfjs = join(vendor, `pdfjs-${versionOf('pdfjs-dist')}`);
+for (const folder of ['cmaps', 'iccs']) {
+  cpSync(join(pdfjsSource, folder), join(pdfjs, folder), { recursive: true });
+}
+// QuickJS runs scripts inside PDFs, which we never do.
+mkdirSync(join(pdfjs, 'wasm'), { recursive: true });
+for (const file of readdirSync(join(pdfjsSource, 'wasm')).filter((f) => !/quickjs/i.test(f))) {
+  cpSync(join(pdfjsSource, 'wasm', file), join(pdfjs, 'wasm', file));
+}
+
+// PDF.js ships Liberation Sans under GPL 2, which this project doesn't allow. Arimo has the same
+// letter widths and an open licence, so it is served under the file names PDF.js asks for.
+mkdirSync(join(pdfjs, 'fonts'), { recursive: true });
+for (const file of readdirSync(join(pdfjsSource, 'standard_fonts'))) {
+  if (/foxit/i.test(file))
+    cpSync(join(pdfjsSource, 'standard_fonts', file), join(pdfjs, 'fonts', file));
+}
+const arimo = join(modules, '@expo-google-fonts/arimo');
+for (const [from, to] of [
+  ['400Regular', 'Regular'],
+  ['400Regular_Italic', 'Italic'],
+  ['700Bold', 'Bold'],
+  ['700Bold_Italic', 'BoldItalic'],
+]) {
+  cpSync(join(arimo, from, `Arimo_${from}.ttf`), join(pdfjs, 'fonts', `LiberationSans-${to}.ttf`));
+}
+cpSync(join(arimo, 'LICENSE_FONT'), join(pdfjs, 'fonts/LICENSE_ARIMO'));

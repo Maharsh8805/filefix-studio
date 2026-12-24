@@ -6,7 +6,8 @@
       "url": [
         "http://127.0.0.1:4174/",
         "http://127.0.0.1:4174/formready",
-        "http://127.0.0.1:4174/image/compress"
+        "http://127.0.0.1:4174/image/compress",
+        "http://127.0.0.1:4174/pdf/compress"
       ],
       "numberOfRuns": 3
     },

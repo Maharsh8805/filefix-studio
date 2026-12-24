@@ -11,7 +11,15 @@ export type FileItem = {
   id: number;
   file: File;
   status: 'waiting' | 'working' | 'done' | 'failed';
-  result?: ToolResult;
+};
+
+/** What came from one file, or from all of them when a tool combines files. */
+export type Outcome = {
+  id: number;
+  name: string;
+  /** Set when there is a single original to compare with. */
+  source?: File;
+  results: ToolResult[];
   error?: string;
 };
 
@@ -41,11 +49,14 @@ export function ToolApp({
   const [settings, setSettings] = useState<Record<string, SettingValue>>(
     () => ({ ...runtime.defaults, ...presetSettings }) as Record<string, SettingValue>,
   );
+  const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<Phase>('settings');
   const [progress, setProgress] = useState<Progress>({ index: 0, ratio: 0, stage: '' });
   const controller = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const { together } = runtime;
+  const tooFew = together !== undefined && items.length < together.minFiles;
 
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => heading.current?.focus(), [phase]);
@@ -55,8 +66,17 @@ export function ToolApp({
     setErrors({});
   }
 
-  function updateItem(id: number, changes: Partial<FileItem>) {
-    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+  function setStatus(group: FileItem[], status: FileItem['status']) {
+    const ids = new Set(group.map((item) => item.id));
+    setItems((current) => current.map((item) => (ids.has(item.id) ? { ...item, status } : item)));
+  }
+
+  function move(from: number, to: number) {
+    setItems((current) => {
+      const next = [...current];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    });
   }
 
   async function start() {
@@ -68,33 +88,51 @@ export function ToolApp({
       return;
     }
     const { signal } = (controller.current = new AbortController());
-    const queue = items;
-    setItems(queue.map(({ id, file }) => ({ id, file, status: 'waiting' })));
+    const groups = together ? [items] : items.map((item) => [item]);
+    const finished: Outcome[] = [];
+    setStatus(items, 'waiting');
     setPhase('working');
 
-    for (const [index, { id, file }] of queue.entries()) {
+    for (const [index, group] of groups.entries()) {
+      const files = group.map((item) => item.file);
+      const [first] = group;
+      if (!first) continue;
+      const base = {
+        id: first.id,
+        name: first.file.name,
+        source: together ? undefined : first.file,
+      };
       const show = (ratio: number, stage: string) => {
         if (!signal.aborted) setProgress({ index, ratio, stage });
       };
       show(0, 'Loading engine');
-      updateItem(id, { status: 'working' });
+      setStatus(group, 'working');
       try {
-        if (file.size === 0) throw new ToolError('empty-file');
-        if (file.size > runtime.maxFileMB() * 1024 * 1024) throw new ToolError('file-too-large');
-        const [result] = await runtime.run([file], parsed.data, { onProgress: show, signal });
-        updateItem(id, { status: 'done', result });
+        for (const file of files) {
+          const at = together ? file.name : undefined;
+          if (file.size === 0) throw new ToolError('empty-file', at);
+          if (file.size > runtime.maxFileMB() * 1024 * 1024) {
+            throw new ToolError('file-too-large', at);
+          }
+        }
+        const results = await runtime.run(files, parsed.data, { onProgress: show, signal });
+        finished.push({ ...base, results });
+        setStatus(group, 'done');
       } catch (error) {
         // Cancelling already returned to the settings.
         if (signal.aborted) return;
-        updateItem(id, { status: 'failed', error: errorMessage(toErrorCode(error)) });
+        const name = (error instanceof ToolError && error.fileName) || base.name;
+        finished.push({ ...base, name, results: [], error: errorMessage(toErrorCode(error)) });
+        setStatus(group, 'failed');
       }
     }
-    if (!signal.aborted) setPhase('results');
+    setOutcomes(finished);
+    setPhase('results');
   }
 
   function backToSettings() {
     controller.current?.abort();
-    setItems((current) => current.map(({ id, file }) => ({ id, file, status: 'waiting' })));
+    setStatus(items, 'waiting');
     setPhase('settings');
   }
 
@@ -108,8 +146,8 @@ export function ToolApp({
   if (phase === 'results') {
     return (
       <section className={box}>
-        <h2 {...headingProps}>{summarise(items)}</h2>
-        <ResultView items={items} />
+        <h2 {...headingProps}>{summarise(outcomes)}</h2>
+        <ResultView outcomes={outcomes} />
         <div className="mt-6 flex flex-wrap gap-3 border-t pt-5">
           <Button variant="outline" onClick={backToSettings}>
             Change settings
@@ -123,7 +161,7 @@ export function ToolApp({
   }
 
   if (phase === 'working') {
-    const total = items.length;
+    const total = together ? 1 : items.length;
     const percent = Math.round(((progress.index + progress.ratio) / total) * 100);
     return (
       <section className={box}>
@@ -140,7 +178,7 @@ export function ToolApp({
           <p role="status">{progress.stage}…</p>
           <p>{percent}%</p>
         </div>
-        {total > 1 && <FileList items={items} />}
+        {total > 1 && <FileList items={items} showStatus />}
         <Button variant="outline" onClick={backToSettings} className="mt-5">
           Cancel
         </Button>
@@ -169,6 +207,8 @@ export function ToolApp({
         />
         <FileList
           items={items}
+          label={together?.label}
+          onMove={together ? move : undefined}
           onRemove={
             items.length > 1
               ? (id) => setItems((current) => current.filter((item) => item.id !== id))
@@ -179,21 +219,29 @@ export function ToolApp({
           }
         />
         <div className="flex flex-wrap gap-3">
-          <Button onClick={start} className="h-12 px-8 text-base">
+          <Button onClick={start} disabled={tooFew} className="h-12 px-8 text-base">
             Start
           </Button>
           <Button variant="outline" onClick={onReset} className="h-12">
             Start over
           </Button>
         </div>
+        {tooFew && <p>Add at least {together.minFiles} files to continue.</p>}
       </div>
     </section>
   );
 }
 
-function summarise(items: FileItem[]): string {
-  const done = items.filter((item) => item.status === 'done').length;
-  if (items.length === 1) return done ? 'Your file is ready' : 'This file couldn’t be processed';
-  if (done === items.length) return `All ${done} files are ready`;
-  return `${done} of ${items.length} files are ready`;
+function summarise(outcomes: Outcome[]): string {
+  const done = outcomes.filter((outcome) => !outcome.error);
+  const [only] = outcomes;
+  if (outcomes.length > 1) {
+    return done.length === outcomes.length
+      ? `All ${done.length} files are ready`
+      : `${done.length} of ${outcomes.length} files are ready`;
+  }
+  if (!only || only.error) return 'This file couldn’t be processed';
+  return only.results.length > 1
+    ? `Your ${only.results.length} files are ready`
+    : 'Your file is ready';
 }

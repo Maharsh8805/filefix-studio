@@ -1,11 +1,12 @@
 import { ToolError } from '../shared/errors';
 import type { FileKind } from '../shared/file-type';
+import type { ReportStage } from '../shared/worker-client';
 import { fitToSize, rangeFromKB } from '../shared/fit-size';
 import { targetDimensions } from './dimensions';
 import { withDpi } from './dpi';
 import { QUALITY_RANGE, encodeImage, resizeImage } from './encode';
 import { cropPixels, flattenOnWhite, hasTransparency, orientPixels } from './pixels';
-import type { ImageFormat, ImageJob, ImageOutcome, ReportStage } from './types';
+import type { ImageFormat, ImageJob, ImageOutcome } from './types';
 
 const MIN_EDGE = 32;
 const FORMAT_NAMES: Record<ImageFormat, string> = {

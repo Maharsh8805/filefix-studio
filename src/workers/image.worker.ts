@@ -3,22 +3,8 @@ import { decodeImage } from '@/engines/image/decode';
 import { targetDimensions } from '@/engines/image/dimensions';
 import { resizeImage } from '@/engines/image/encode';
 import { transformImage } from '@/engines/image/transform';
-import type {
-  ImageJob,
-  ImageOutcome,
-  ImagePreview,
-  ReportStage,
-  WorkerReply,
-} from '@/engines/image/types';
-import { toErrorCode } from '@/engines/shared/errors';
-
-async function reply<T>(task: () => Promise<T>): Promise<WorkerReply<T>> {
-  try {
-    return { ok: true, value: await task() };
-  } catch (error) {
-    return { ok: false, code: toErrorCode(error) };
-  }
-}
+import type { ImageJob, ImageOutcome, ImagePreview } from '@/engines/image/types';
+import { toReply, type ReportStage, type WorkerReply } from '@/engines/shared/worker-client';
 
 const api = {
   async process(
@@ -26,7 +12,7 @@ const api = {
     job: ImageJob,
     report: ReportStage,
   ): Promise<WorkerReply<ImageOutcome>> {
-    const result = await reply(async () => {
+    const result = await toReply(async () => {
       report(0.05, 'Opening image');
       return transformImage(await decodeImage(file, job.maxMegapixels), job, report);
     });
@@ -39,7 +25,7 @@ const api = {
     maxEdge: number,
     maxMegapixels: number,
   ): Promise<WorkerReply<ImagePreview>> {
-    const result = await reply(async () => {
+    const result = await toReply(async () => {
       const { image } = await decodeImage(file, maxMegapixels);
       const { width, height } = image;
       const box = { kind: 'box', width: maxEdge, height: maxEdge, keepAspect: true } as const;

@@ -16,7 +16,14 @@
 - Live: Image Compressor (with 20, 50, 100 and 200 KB pages), Resizer, Cropper, Converter and Bulk
   Converter.
 
-## Next: M2, PDF engine
+## Done: M2, PDF engine
+
+- PDF engine in a worker: merges, draws pages, builds PDFs from images and compresses to a size.
+- Live: PDF Compressor (with 100, 200 and 500 KB and 1 MB pages), Merger, PDF to JPG and JPG to PDF.
+- The shared interface now handles many files into one result, one file into many, reordering and page
+  previews.
+
+## Next: M3, FormReady MVP
 
 ## Waiting on the product owner
 
@@ -25,7 +32,8 @@
 - Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
   banner and let search engines index it.
-- Review of the nine drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
+- Approval of the Arimo font licence (SIL OFL 1.1). See [LICENSES.md](LICENSES.md).
+- Review of the 17 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 - Asset domain. `https://assets.filefix.studio` is a placeholder until M4.
 
@@ -50,6 +58,9 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 
 - Initial JavaScript on tool pages is about 147 KB of the 150 KB budget, and about 131 KB of that is
   Next.js and React.
+- Merged PDFs lose bookmarks, and fillable fields may stop working.
+- PDFs locked with a password are refused, with instructions.
+- A 10-page scan took about 30 seconds to compress to 500 KB on the development PC.
 - Animated images keep only their first frame. HEIC is opened but not created.
 - Colours outside sRGB are converted to sRGB, except in Safari before 16.4, where they may shift.
 - While every tool is hidden, the build creates unlinked, noindex `__none` pages because static

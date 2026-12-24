@@ -18,5 +18,5 @@ export const pdfMerge: ToolDefinition = {
     keywords: ['merge pdf', 'combine pdf files'],
   },
   related: ['pdf-compress', 'jpg-to-pdf', 'pdf-to-jpg', 'formready-images-to-pdf'],
-  status: 'hidden',
+  status: 'live',
 };

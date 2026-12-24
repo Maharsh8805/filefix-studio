@@ -1,5 +1,3 @@
-import type { ErrorCode } from '../shared/errors';
-
 export type ImageFormat = 'jpg' | 'png' | 'webp' | 'avif';
 export type Rotation = 0 | 90 | 180 | 270;
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -45,8 +43,3 @@ export type ImageOutcome = {
 };
 
 export type ImagePreview = { bitmap: ImageBitmap; width: number; height: number };
-
-/** Errors cross the worker boundary as plain codes, because class instances don't survive it. */
-export type WorkerReply<T> = { ok: true; value: T } | { ok: false; code: ErrorCode };
-
-export type ReportStage = (ratio: number, stage: string) => void;

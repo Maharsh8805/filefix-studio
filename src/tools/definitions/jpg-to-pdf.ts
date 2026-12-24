@@ -18,5 +18,5 @@ export const jpgToPdf: ToolDefinition = {
     keywords: ['jpg to pdf', 'multiple images to pdf'],
   },
   related: ['pdf-merge', 'pdf-compress', 'pdf-to-jpg', 'formready-images-to-pdf'],
-  status: 'hidden',
+  status: 'live',
 };

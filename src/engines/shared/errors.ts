@@ -5,13 +5,18 @@ export type ErrorCode =
   | 'output-too-large'
   | 'wrong-type'
   | 'corrupt-file'
+  | 'password-protected'
   | 'unsupported-browser'
   | 'download-failed'
   | 'engine-failed'
   | 'cancelled';
 
 export class ToolError extends Error {
-  constructor(readonly code: ErrorCode) {
+  constructor(
+    readonly code: ErrorCode,
+    /** Set when several files are handled together, to say which one is at fault. */
+    readonly fileName?: string,
+  ) {
     super(code);
     this.name = 'ToolError';
   }
@@ -31,6 +36,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   'output-too-large': 'That output size is too large. Choose smaller dimensions.',
   'wrong-type': 'This tool can’t open that type of file. Check the list of accepted formats.',
   'corrupt-file': 'This file looks damaged or incomplete. Try another copy of it.',
+  'password-protected':
+    'This PDF is locked with a password. Open it in a PDF reader, save a copy without the password, and use that copy.',
   'unsupported-browser':
     'Your browser is missing a feature this tool needs. Update it, or try the latest Chrome, Edge, Firefox or Safari.',
   'download-failed': 'Part of the tool didn’t load. Check your connection and try again.',

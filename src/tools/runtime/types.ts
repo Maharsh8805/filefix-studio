@@ -56,7 +56,8 @@ export type ToolRuntime<Settings extends object = Record<string, SettingValue>> 
   fields: Field<Settings>[];
   /** Largest accepted file on this device. */
   maxFileMB: () => number;
-  /** The interface passes one file at a time, so one bad file can't stop a batch. */
+  /** All files make one result, as when merging. Otherwise files are passed one at a time. */
+  together?: { minFiles: number; label: string };
   run: (files: File[], settings: Settings, context: RunContext) => Promise<ToolResult[]>;
   /** Extra controls that need to see the file, such as a crop area. */
   Editor?: ComponentType<EditorProps<Settings>>;

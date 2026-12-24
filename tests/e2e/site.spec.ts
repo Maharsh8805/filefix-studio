@@ -13,6 +13,9 @@ const PAGES = [
   '/image',
   '/image/compress',
   '/image/compress-to-20kb',
+  '/pdf',
+  '/pdf/compress',
+  '/pdf/merge',
 ];
 
 /** Collects console errors, including Content-Security-Policy violations. */

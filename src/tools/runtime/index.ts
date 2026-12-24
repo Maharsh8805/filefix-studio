@@ -7,4 +7,8 @@ export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
   'image-crop': () => import('./image-crop').then((m) => m.runtime),
   'image-convert': () => import('./image-convert').then((m) => m.runtime),
   'image-bulk-convert': () => import('./image-convert').then((m) => m.runtime),
+  'pdf-compress': () => import('./pdf-compress').then((m) => m.runtime),
+  'pdf-merge': () => import('./pdf-merge').then((m) => m.runtime),
+  'pdf-to-jpg': () => import('./pdf-to-jpg').then((m) => m.runtime),
+  'jpg-to-pdf': () => import('./jpg-to-pdf').then((m) => m.runtime),
 };

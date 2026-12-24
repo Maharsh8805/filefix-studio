@@ -6,7 +6,8 @@
 3. Check it with `pnpm dev`, which shows hidden tools.
 4. Add its schema, defaults, fields and `run()` in `src/tools/runtime`, and list it in `index.ts`. Reuse
    an existing engine if possible. The settings panel is built from `fields`; add an `Editor` only if the
-   user has to work on the file itself, as in the cropper. Import `z` from `./zod`.
+   user has to work on the file itself, as in the cropper. Import `z` from `./zod`. Set
+   `together` if all files make one result, as in the PDF merger.
 5. Add its MDX copy to `src/content/tools`, and list it in `index.ts`. Each variant needs its own copy.
 6. Add unit tests for the engine and a browser test from upload to download.
 7. Set `status: 'live'`. The page, menus, hub and sitemap update themselves.

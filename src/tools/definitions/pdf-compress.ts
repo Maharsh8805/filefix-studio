@@ -21,7 +21,9 @@ export const pdfCompress: ToolDefinition = {
     {
       slug: 'compress-to-100kb',
       presetSettings: {
-        targetKB: 100,
+        mode: 'size',
+        target: 100,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress PDF to 100KB',
@@ -34,7 +36,9 @@ export const pdfCompress: ToolDefinition = {
     {
       slug: 'compress-to-200kb',
       presetSettings: {
-        targetKB: 200,
+        mode: 'size',
+        target: 200,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress PDF to 200KB',
@@ -47,7 +51,9 @@ export const pdfCompress: ToolDefinition = {
     {
       slug: 'compress-to-500kb',
       presetSettings: {
-        targetKB: 500,
+        mode: 'size',
+        target: 500,
+        unit: 'KB',
       },
       seo: {
         title: 'Compress PDF to 500KB',
@@ -60,7 +66,9 @@ export const pdfCompress: ToolDefinition = {
     {
       slug: 'compress-to-1mb',
       presetSettings: {
-        targetKB: 1024,
+        mode: 'size',
+        target: 1,
+        unit: 'MB',
       },
       seo: {
         title: 'Compress PDF to 1MB',
@@ -72,5 +80,5 @@ export const pdfCompress: ToolDefinition = {
     },
   ],
   related: ['pdf-merge', 'pdf-to-jpg', 'jpg-to-pdf', 'formready-pdf-size'],
-  status: 'hidden',
+  status: 'live',
 };

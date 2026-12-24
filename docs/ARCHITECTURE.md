@@ -44,6 +44,23 @@ as 1,024, so a result passes whichever way a website counts.
 Import AVIF and OxiPNG from their single-threaded files, as `encode.ts` does. The packages' main entry
 points include multi-threaded builds that hang Turbopack.
 
+### PDFs
+
+pdf-lib edits files and PDF.js draws pages. Both run in the PDF worker. PDF.js would normally start its
+own worker, so `render.ts` loads that code directly and supplies canvas classes that need no page.
+
+Compression stops at the first step that reaches the target:
+
+1. Remove unused data and compress plain streams. Nothing visible changes.
+2. Re-encode pictures. Unusual kinds (CMYK, palettes, 1-bit scans) are left alone.
+3. If allowed, redraw each page as a picture. The result tells the user what they lost.
+
+The limits in `compress.ts` (75 DPI, quality 40) are where small print stops being readable.
+
+If a browser has no OffscreenCanvas (Safari before 16.4), the PDF engine runs on the page instead of in a
+worker. Long loops call `letPageRespond()` so that Cancel and progress still work there, although the page
+responds slowly.
+
 ## Security headers
 
 `public/_headers` is applied by Cloudflare Pages and by `pnpm start`, so the browser tests cover it.

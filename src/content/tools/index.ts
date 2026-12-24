@@ -22,4 +22,12 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'image-crop': () => load(import('./image-crop.mdx')),
   'image-convert': () => load(import('./image-convert.mdx')),
   'image-bulk-convert': () => load(import('./image-bulk-convert.mdx')),
+  'pdf-compress': () => load(import('./pdf-compress.mdx')),
+  'pdf-compress/compress-to-100kb': () => load(import('./pdf-compress-100kb.mdx')),
+  'pdf-compress/compress-to-200kb': () => load(import('./pdf-compress-200kb.mdx')),
+  'pdf-compress/compress-to-500kb': () => load(import('./pdf-compress-500kb.mdx')),
+  'pdf-compress/compress-to-1mb': () => load(import('./pdf-compress-1mb.mdx')),
+  'pdf-merge': () => load(import('./pdf-merge.mdx')),
+  'pdf-to-jpg': () => load(import('./pdf-to-jpg.mdx')),
+  'jpg-to-pdf': () => load(import('./jpg-to-pdf.mdx')),
 };

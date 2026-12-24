@@ -18,6 +18,9 @@ export type FitOptions = {
   lossless?: boolean;
   encode: (scale: number, quality: number) => Promise<ArrayBuffer>;
   onAttempt?: (attempt: number) => void;
+  maxSteps?: number;
+  /** Stop searching once a result uses this much of the allowance. */
+  closeEnough?: number;
 };
 
 export type FitResult = {
@@ -27,16 +30,13 @@ export type FitResult = {
   outcome: 'met' | 'too-big' | 'too-small';
 };
 
-const MAX_SEARCH_STEPS = 8;
-/** Stop searching once a result uses this much of the allowance. */
-const CLOSE_ENOUGH = 0.97;
-
 /**
  * Finds the best-looking encoding that fits the range: a binary search on quality, reducing the
  * dimensions only when the lowest acceptable quality is still too big.
  */
 export async function fitToSize(options: FitOptions): Promise<FitResult> {
   const { range, minQuality, maxQuality, minScale, lossless = false } = options;
+  const { maxSteps = 8, closeEnough = 0.97 } = options;
   let attempts = 0;
   const attempt = async (scale: number, quality: number) => {
     options.onAttempt?.(++attempts);
@@ -63,8 +63,8 @@ export async function fitToSize(options: FitOptions): Promise<FitResult> {
 
   let low = minQuality;
   let high = maxQuality;
-  for (let step = 0; step < MAX_SEARCH_STEPS && high - low > 1; step++) {
-    if (best.bytes.byteLength >= range.maxBytes * CLOSE_ENOUGH) break;
+  for (let step = 0; step < maxSteps && high - low > 1; step++) {
+    if (best.bytes.byteLength >= range.maxBytes * closeEnough) break;
     const middle = Math.round((low + high) / 2);
     const candidate = await attempt(scale, middle);
     if (candidate.bytes.byteLength <= range.maxBytes) {

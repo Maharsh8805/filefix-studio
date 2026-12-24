@@ -6,6 +6,12 @@ export const IMAGE_LIMITS: Record<DeviceClass, { maxFileMB: number; maxMegapixel
   high: { maxFileMB: 100, maxMegapixels: 100 },
 };
 
+export const PDF_LIMITS: Record<DeviceClass, { maxFileMB: number }> = {
+  low: { maxFileMB: 25 },
+  mid: { maxFileMB: 50 },
+  high: { maxFileMB: 150 },
+};
+
 /** Safari and Firefox don't report memory, so they are judged by whether they look like a phone. */
 export function classifyDevice(memoryGB: number | undefined, touchFirst: boolean): DeviceClass {
   if (memoryGB === undefined) return touchFirst ? 'mid' : 'high';

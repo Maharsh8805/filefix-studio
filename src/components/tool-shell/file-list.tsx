@@ -1,34 +1,113 @@
-import { X } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { formatBytes } from '@/lib/format';
 import type { FileItem } from './tool-app';
 
 const STATUS = { waiting: 'Waiting', working: 'Working', done: 'Done', failed: 'Failed' };
+const ICON_BUTTON = 'hover:bg-surface rounded-md p-2.5 disabled:opacity-30 [&_svg]:size-4';
 
 type Props = {
   items: FileItem[];
+  /** Shows each file's status instead of its size. */
+  showStatus?: boolean;
+  label?: string;
   onRemove?: (id: number) => void;
   onAdd?: (files: File[]) => void;
+  onMove?: (from: number, to: number) => void;
 };
 
-export function FileList({ items, onRemove, onAdd }: Props) {
-  const progress = !onAdd && !onRemove;
+export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: Props) {
+  const [dragging, setDragging] = useState<number | null>(null);
+  const sortable = onMove && items.length > 1;
+
+  // Listens on the window because moving the held row in the page would end a pointer capture.
+  useEffect(() => {
+    if (dragging === null) return;
+    const continueDrag = (event: PointerEvent) => {
+      const row = document
+        .elementFromPoint(event.clientX, event.clientY)
+        ?.closest<HTMLElement>('[data-file-id]');
+      const over = Number(row?.dataset.fileId);
+      const from = items.findIndex((item) => item.id === dragging);
+      const to = items.findIndex((item) => item.id === over);
+      if (from === -1 || to === -1 || from === to) return;
+      // Redraw now. Otherwise the next event would repeat this move using the old positions.
+      flushSync(() => onMove?.(from, to));
+    };
+    const endDrag = () => setDragging(null);
+    window.addEventListener('pointermove', continueDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    return () => {
+      window.removeEventListener('pointermove', continueDrag);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+    };
+  }, [dragging, items, onMove]);
+
   return (
     <div className="mt-4">
-      <ul aria-label="Files" className="max-h-72 divide-y overflow-y-auto rounded-lg border">
-        {items.map(({ id, file, status }) => (
-          <li key={id} className="flex min-h-12 items-center gap-3 px-4 py-1 text-sm">
-            <span className="min-w-0 flex-1 truncate">{file.name}</span>
-            <span className="whitespace-nowrap text-muted-foreground">
-              {progress && items.length > 1 ? STATUS[status] : formatBytes(file.size)}
+      {sortable && label && <p className="mb-2 font-medium">{label}</p>}
+      <ul aria-label="Files" className="max-h-96 divide-y overflow-y-auto rounded-lg border">
+        {items.map(({ id, file, status }, index) => (
+          <li
+            key={id}
+            data-file-id={id}
+            className={`flex min-h-12 items-center gap-1 px-4 py-1 text-sm ${
+              dragging === id ? 'bg-primary-soft' : ''
+            }`}
+          >
+            {sortable && (
+              // Dragging is a shortcut. The arrow buttons do the same job for everyone.
+              <span
+                aria-hidden
+                data-testid="drag-handle"
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  setDragging(id);
+                }}
+                className="-ml-3 cursor-grab touch-none p-2.5 text-muted-foreground"
+              >
+                <GripVertical className="size-4" />
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
+              <span className="line-clamp-2 min-w-0 flex-1 break-all">{file.name}</span>
+              <span className="whitespace-nowrap text-muted-foreground">
+                {showStatus ? STATUS[status] : formatBytes(file.size)}
+              </span>
             </span>
+            {sortable && (
+              <>
+                <button
+                  type="button"
+                  disabled={index === 0}
+                  onClick={() => onMove(index, index - 1)}
+                  aria-label={`Move ${file.name} up`}
+                  className={ICON_BUTTON}
+                >
+                  <ArrowUp aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  disabled={index === items.length - 1}
+                  onClick={() => onMove(index, index + 1)}
+                  aria-label={`Move ${file.name} down`}
+                  className={ICON_BUTTON}
+                >
+                  <ArrowDown aria-hidden />
+                </button>
+              </>
+            )}
             {onRemove && (
               <button
                 type="button"
                 onClick={() => onRemove(id)}
                 aria-label={`Remove ${file.name}`}
-                className="-mr-2 rounded-md p-2.5 hover:bg-surface"
+                className={`-mr-2 ${ICON_BUTTON}`}
               >
-                <X aria-hidden className="size-4" />
+                <X aria-hidden />
               </button>
             )}
           </li>

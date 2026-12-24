@@ -1,0 +1,49 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Will the text stay sharp?',
+    answer:
+      'Yes, unless the result says that pages were turned into pictures. Until that last step, only pictures are compressed, and text stays sharp, searchable and selectable.',
+  },
+  {
+    question: 'Why did my PDF hardly shrink?',
+    answer:
+      'It probably contains mostly text, which is already small, or pictures that were compressed before. Choose a target size to let the tool go further.',
+  },
+  {
+    question: 'What does “Turn pages into pictures if needed” do?',
+    answer:
+      'If compressing the pictures isn’t enough, each page is redrawn as one image. That can reach much smaller sizes, but you can no longer select the text, use links or fill in form fields.',
+  },
+  {
+    question: 'Can I compress a password-protected PDF?',
+    answer:
+      'Not directly. Open it in your PDF reader with the password, save a copy without one, and compress that copy.',
+  },
+  {
+    question: 'What happens to a digital signature?',
+    answer:
+      'Any change to a signed PDF makes its signature invalid. Keep the signed original and send the smaller copy only where a valid signature isn’t needed.',
+  },
+];
+
+## How to compress a PDF
+
+1. Choose one or more PDF files.
+2. Enter a maximum size, or pick a compression level.
+3. Select **Start**, look through the page previews and download.
+
+## How the tool makes a PDF smaller
+
+It works in stages and stops as soon as your target is reached.
+
+First it removes data that nothing uses, such as old versions of pages that an editing program left behind. This changes nothing you can see.
+
+Next it compresses the pictures. Scans and photos usually take up most of a large PDF, so this is where the big savings come from. Text and line drawings aren't touched.
+
+Only if that isn't enough, and you allow it, does it turn whole pages into pictures. The result tells you when this has happened. If you need the text to stay searchable, turn the option off and accept a slightly larger file.
+
+Without a strict limit, use **Compression level** instead. **Balanced** suits documents read on a screen. **Light** is better if someone will print them, and **Strong** suits quick sharing.
+
+Always check small print, stamps and signatures in the result, because those suffer first. Keep the original too, since compression can't be undone.

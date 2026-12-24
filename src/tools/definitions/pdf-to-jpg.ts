@@ -18,5 +18,5 @@ export const pdfToJpg: ToolDefinition = {
     keywords: ['pdf to jpg', 'pdf to image'],
   },
   related: ['jpg-to-pdf', 'pdf-compress', 'pdf-merge', 'formready-photo-size'],
-  status: 'hidden',
+  status: 'live',
 };

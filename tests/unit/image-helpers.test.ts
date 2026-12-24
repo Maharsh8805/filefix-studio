@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { classifyDevice } from '@/config/limits';
-import { LIBHEIF_VERSION } from '@/config/vendor';
+import { LIBHEIF_VERSION, PDFJS_VERSION } from '@/config/vendor';
 import { centredRect, dragCorner, editRect, moveRect } from '@/engines/image/crop-rect';
 import { cropPixels, flattenOnWhite, hasTransparency, orientPixels } from '@/engines/image/pixels';
 import { sniffFileKind } from '@/engines/shared/file-type';
@@ -175,9 +175,12 @@ describe('configuration', () => {
     expect(classifyDevice(undefined, true)).toBe('mid');
   });
 
-  it('points to the installed libheif version', () => {
-    const { version } = JSON.parse(readFileSync('node_modules/libheif-js/package.json', 'utf8'));
-    expect(LIBHEIF_VERSION).toBe(version);
+  it.each([
+    ['libheif-js', LIBHEIF_VERSION],
+    ['pdfjs-dist', PDFJS_VERSION],
+  ])('points to the installed version of %s', (name, expected) => {
+    const { version } = JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8'));
+    expect(expected).toBe(version);
   });
 
   it.each(allTools.filter((tool) => toolRuntimes[tool.id]).map((tool) => [tool.id, tool] as const))(

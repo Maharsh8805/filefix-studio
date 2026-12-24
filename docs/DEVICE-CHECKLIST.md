@@ -13,3 +13,12 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 - [ ] Paste a screenshot into the upload area.
 - [ ] On Firefox, download a WEBP result. It may open in a tab; check that you can save it.
 - [ ] In the browser's Network panel, no request contains your file.
+
+## PDF tools
+
+- [ ] Compress a scan of several pages to 500 KB. The small print is readable.
+- [ ] Compress a CV. You can still select its text.
+- [ ] Merge three PDFs after dragging them into a new order with a finger.
+- [ ] Convert a PDF with Hindi or other non-Latin text to JPG. The letters are right.
+- [ ] Turn five camera photos into one PDF. Each is the right way up.
+- [ ] Open each result in the phone's own PDF viewer and in Adobe Acrobat.

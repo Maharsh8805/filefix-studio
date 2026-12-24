@@ -18,5 +18,5 @@ export const formreadyChecker: ToolDefinition = {
     keywords: ['application document checker', 'check photo size for form'],
   },
   related: ['formready-photo-size', 'formready-signature', 'formready-pdf-size', 'image-compress'],
-  status: 'hidden',
+  status: 'live',
 };

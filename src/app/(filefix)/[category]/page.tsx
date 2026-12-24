@@ -6,15 +6,13 @@ import { ToolList } from '@/components/tool-shell/tool-list';
 import { MODES } from '@/config/site';
 import { buildMetadata } from '@/lib/metadata';
 import { CATEGORIES, CATEGORY_IDS, isCategory, toolsInCategory } from '@/tools/registry';
-import { EMPTY_SEGMENT, orPlaceholder } from '@/tools/static-params';
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return orPlaceholder(
-    CATEGORY_IDS.filter((id) => toolsInCategory(id).length > 0).map((category) => ({ category })),
-    { category: EMPTY_SEGMENT },
-  );
+  return CATEGORY_IDS.filter((id) => toolsInCategory(id).length > 0).map((category) => ({
+    category,
+  }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/[category]'>): Promise<Metadata> {

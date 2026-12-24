@@ -1,0 +1,31 @@
+{
+  "id": "example-exam",
+  "name": "Example Exam",
+  "category": "exam",
+  "documents": [
+    {
+      "type": "photo",
+      "label": "Photo",
+      "format": ["jpg", "jpeg"],
+      "minKB": 11,
+      "maxKB": 99,
+      "widthPx": 333,
+      "heightPx": 444,
+      "background": "white",
+      "notes": "Made-up values, to show how a preset works."
+    },
+    {
+      "type": "signature",
+      "label": "Signature",
+      "format": ["jpg", "jpeg"],
+      "minKB": 5,
+      "maxKB": 33,
+      "widthPx": 444,
+      "heightPx": 111,
+      "notes": "Made-up values, to show how a preset works."
+    }
+  ],
+  "sourceUrl": "https://example.com/not-a-real-notice",
+  "lastVerified": "2000-01-01",
+  "verified": false
+}

@@ -1,9 +1,11 @@
 import * as Comlink from 'comlink';
 import { decodeImage } from '@/engines/image/decode';
+import { readDpi } from '@/engines/image/dpi';
 import { targetDimensions } from '@/engines/image/dimensions';
 import { resizeImage } from '@/engines/image/encode';
+import { readJpegInfo } from '@/engines/image/jpeg-info';
 import { transformImage } from '@/engines/image/transform';
-import type { ImageJob, ImageOutcome, ImagePreview } from '@/engines/image/types';
+import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from '@/engines/image/types';
 import { toReply, type ReportStage, type WorkerReply } from '@/engines/shared/worker-client';
 
 const api = {
@@ -17,6 +19,17 @@ const api = {
       return transformImage(await decodeImage(file, job.maxMegapixels), job, report);
     });
     return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
+  },
+
+  /** Opens the whole image, so a damaged file is reported rather than passed. */
+  inspect(file: Blob, maxMegapixels: number): Promise<WorkerReply<ImageFacts>> {
+    return toReply(async () => {
+      const { image, kind, bytes } = await decodeImage(file, maxMegapixels);
+      const data = new Uint8Array(bytes);
+      const orientation = kind === 'jpg' ? (readJpegInfo(data)?.orientation ?? 1) : 1;
+      const { width, height } = image;
+      return { kind, width, height, dpi: readDpi(data, kind), sideways: orientation !== 1 };
+    });
   },
 
   /** A small upright copy for on-screen editing. It also covers HEIC, which browsers can't show. */

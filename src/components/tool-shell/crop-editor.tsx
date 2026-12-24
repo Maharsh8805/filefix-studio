@@ -1,9 +1,10 @@
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { previewImage } from '@/engines/image/client';
 import {
   centredRect,
+  cropAtRatio,
   dragCorner,
   editRect,
   moveRect,
@@ -37,7 +38,49 @@ const SIDES: { key: keyof Rect; label: string }[] = [
   { key: 'height', label: 'Height' },
 ];
 
+export type CropValue = Pick<CropSettings, 'rotate' | 'flipX' | 'flipY' | 'crop'>;
+
+type CropAreaProps = {
+  file: File;
+  settings: CropValue;
+  /** Width divided by height, or null for any shape. */
+  ratio: number | null;
+  onChange: (changes: Partial<CropValue>) => void;
+  /** Shows where a face should go. */
+  faceGuide?: boolean;
+  /** Extra controls, given the size of the image after turning it. */
+  children?: (image: { width: number; height: number }) => ReactNode;
+};
+
 export function CropEditor({ file, settings, onChange }: EditorProps<CropSettings>) {
+  const ratioOf = (value: CropSettings['ratio']) =>
+    RATIOS.find((option) => option.value === value)?.ratio ?? null;
+  return (
+    <CropArea file={file} settings={settings} ratio={ratioOf(settings.ratio)} onChange={onChange}>
+      {(image) => (
+        <label className="col-span-2 font-medium sm:col-span-1">
+          Shape
+          <select
+            value={settings.ratio}
+            onChange={(event) => {
+              const value = event.target.value as CropSettings['ratio'];
+              onChange({ ratio: value, crop: centredRect(image, ratioOf(value)) });
+            }}
+            className={`${INPUT_CLASS} mt-1.5`}
+          >
+            {RATIOS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </CropArea>
+  );
+}
+
+export function CropArea({ file, settings, ratio, onChange, faceGuide, children }: CropAreaProps) {
   const [preview, setPreview] = useState<ImagePreview | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -81,10 +124,7 @@ export function CropEditor({ file, settings, onChange }: EditorProps<CropSetting
       ? { width: preview.width, height: preview.height }
       : { width: preview.height, height: preview.width };
   const image = sized(rotate);
-  const ratioOf = (value: CropSettings['ratio']) =>
-    RATIOS.find((option) => option.value === value)?.ratio ?? null;
-  const ratio = ratioOf(settings.ratio);
-  const rect = settings.crop ?? centredRect(image, ratio);
+  const rect = cropAtRatio(settings.crop, ratio) ?? centredRect(image, ratio);
   const percent = (value: number, total: number) => `${(value / total) * 100}%`;
 
   function turn(by: 90 | 270) {
@@ -147,6 +187,26 @@ export function CropEditor({ file, settings, onChange }: EditorProps<CropSetting
               height: percent(rect.height, image.height),
             }}
           >
+            {faceGuide && (
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 size-full"
+              >
+                <ellipse
+                  cx="50"
+                  cy="46"
+                  rx="28"
+                  ry="34"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="2"
+                  strokeDasharray="6 5"
+                  vectorEffect="non-scaling-stroke"
+                  className="drop-shadow-[0_0_1px_black]"
+                />
+              </svg>
+            )}
             {(Object.keys(CORNERS) as Corner[]).map((corner) => (
               <span
                 key={corner}
@@ -174,23 +234,7 @@ export function CropEditor({ file, settings, onChange }: EditorProps<CropSetting
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-        <label className="col-span-2 font-medium sm:col-span-1">
-          Shape
-          <select
-            value={settings.ratio}
-            onChange={(event) => {
-              const value = event.target.value as CropSettings['ratio'];
-              onChange({ ratio: value, crop: centredRect(image, ratioOf(value)) });
-            }}
-            className={`${INPUT_CLASS} mt-1.5`}
-          >
-            {RATIOS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {children?.(image)}
         {SIDES.map(({ key, label }) => (
           <label key={key} className="font-medium">
             {label} (px)

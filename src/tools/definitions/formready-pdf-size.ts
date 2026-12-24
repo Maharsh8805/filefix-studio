@@ -18,5 +18,5 @@ export const formreadyPdfSize: ToolDefinition = {
     keywords: ['pdf size reducer', 'reduce pdf size for online application'],
   },
   related: ['formready-images-to-pdf', 'formready-checker', 'formready-exact-kb', 'pdf-compress'],
-  status: 'hidden',
+  status: 'live',
 };

@@ -18,5 +18,5 @@ export const formreadySignature: ToolDefinition = {
     keywords: ['signature resizer', 'resize signature for online form'],
   },
   related: ['formready-photo-size', 'formready-exact-kb', 'formready-checker', 'image-crop'],
-  status: 'hidden',
+  status: 'live',
 };

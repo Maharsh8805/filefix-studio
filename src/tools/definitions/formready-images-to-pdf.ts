@@ -18,5 +18,5 @@ export const formreadyImagesToPdf: ToolDefinition = {
     keywords: ['certificate images to pdf', 'marksheet photo to pdf'],
   },
   related: ['formready-pdf-size', 'formready-checker', 'formready-photo-size', 'jpg-to-pdf'],
-  status: 'hidden',
+  status: 'live',
 };

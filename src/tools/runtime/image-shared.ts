@@ -3,7 +3,7 @@ import { processImage } from '@/engines/image/client';
 import type { ImageJob, ImageOutcome } from '@/engines/image/types';
 import type { RunContext, ToolResult } from './types';
 
-const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
+export const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
 
 export const imageLimits = () => IMAGE_LIMITS[deviceClass()];
 export const maxFileMB = () => imageLimits().maxFileMB;
@@ -16,7 +16,7 @@ export const QUALITY_FIELD = {
   max: 100,
 } as const;
 
-function notesFor(outcome: ImageOutcome): string[] {
+export function notesFor(outcome: ImageOutcome): string[] {
   const notes: string[] = [];
   const { width, height } = outcome;
   if (outcome.unchanged)
@@ -25,6 +25,17 @@ function notesFor(outcome: ImageOutcome): string[] {
     notes.push(`Reduced to ${width} × ${height} pixels to reach the target size.`);
   if (outcome.flattened)
     notes.push('Transparent areas are now white, because JPG has no transparency.');
+  if (outcome.enlarged) {
+    notes.push('The selected area was smaller than this, so it was enlarged and may look soft.');
+  }
+  if (outcome.padded) {
+    notes.push(
+      'The picture alone was below the minimum, so blank data was added. It looks the same.',
+    );
+  }
+  if (outcome.fit === 'too-small') {
+    notes.push('This is the largest version this format allows. Try a lower minimum.');
+  }
   if (outcome.fit === 'too-big') {
     notes.push('This is the smallest usable version. Try a larger target, or choose JPG or WEBP.');
   }

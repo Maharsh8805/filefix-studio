@@ -1,0 +1,37 @@
+{
+  "id": "example-job-form",
+  "name": "Example Job Form",
+  "category": "job",
+  "documents": [
+    {
+      "type": "photo",
+      "label": "Photo",
+      "format": ["jpg", "png"],
+      "maxKB": 111,
+      "widthCm": 3.3,
+      "heightCm": 4.4,
+      "dpi": 222,
+      "background": "light",
+      "notes": "Made-up values, to show how a preset works."
+    },
+    {
+      "type": "thumb-impression",
+      "label": "Thumb impression",
+      "format": ["jpg"],
+      "maxKB": 44,
+      "widthPx": 222,
+      "heightPx": 222,
+      "notes": "Made-up values, to show how a preset works."
+    },
+    {
+      "type": "pdf-document",
+      "label": "Certificate",
+      "format": ["pdf"],
+      "maxKB": 555,
+      "notes": "Made-up values, to show how a preset works."
+    }
+  ],
+  "sourceUrl": "https://example.com/not-a-real-notice",
+  "lastVerified": "2000-01-01",
+  "verified": false
+}

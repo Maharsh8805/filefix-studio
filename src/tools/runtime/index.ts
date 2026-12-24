@@ -10,5 +10,11 @@ export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
   'pdf-compress': () => import('./pdf-compress').then((m) => m.runtime),
   'pdf-merge': () => import('./pdf-merge').then((m) => m.runtime),
   'pdf-to-jpg': () => import('./pdf-to-jpg').then((m) => m.runtime),
+  'formready-photo-size': () => import('./formready-photo-size').then((m) => m.runtime),
+  'formready-signature': () => import('./formready-signature').then((m) => m.runtime),
+  'formready-exact-kb': () => import('./formready-exact-kb').then((m) => m.runtime),
+  'formready-pdf-size': () => import('./formready-pdf-size').then((m) => m.runtime),
+  'formready-images-to-pdf': () => import('./formready-images-to-pdf').then((m) => m.runtime),
+  'formready-checker': () => import('./formready-checker').then((m) => m.runtime),
   'jpg-to-pdf': () => import('./jpg-to-pdf').then((m) => m.runtime),
 };

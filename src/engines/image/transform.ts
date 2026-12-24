@@ -2,13 +2,18 @@ import { ToolError } from '../shared/errors';
 import type { FileKind } from '../shared/file-type';
 import type { ReportStage } from '../shared/worker-client';
 import { fitToSize, rangeFromKB } from '../shared/fit-size';
+import { centredRect } from './crop-rect';
 import { targetDimensions } from './dimensions';
 import { withDpi } from './dpi';
 import { QUALITY_RANGE, encodeImage, resizeImage } from './encode';
-import { cropPixels, flattenOnWhite, hasTransparency, orientPixels } from './pixels';
-import type { ImageFormat, ImageJob, ImageOutcome } from './types';
+import { padToSize } from './pad';
+import { cropPixels, flattenOnWhite, hasTransparency, orientPixels, placeOnWhite } from './pixels';
+import { cleanPaper, findInk } from './signature';
+import type { ImageFormat, ImageJob, ImageOutcome, ResizeJob } from './types';
 
 const MIN_EDGE = 32;
+/** With fixed dimensions, quality is the only thing left to lower, so it may go further down. */
+const FIXED_SIZE_MIN_QUALITY = 20;
 const FORMAT_NAMES: Record<ImageFormat, string> = {
   jpg: 'JPG',
   png: 'PNG',
@@ -29,6 +34,26 @@ function chooseFormat(job: ImageJob, source: Source, transparent: boolean): Imag
   return transparent ? 'png' : 'jpg';
 }
 
+async function resizeTo(image: ImageData, job: ResizeJob, maxMegapixels: number) {
+  const exact = job.kind === 'frame';
+  const size = job.kind === 'frame' ? job : targetDimensions(image, job);
+  if ((size.width * size.height) / 1e6 > maxMegapixels) throw new ToolError('output-too-large');
+  if (job.kind === 'frame' && job.fit === 'cover') {
+    image = cropPixels(image, centredRect(image, job.width / job.height));
+  }
+  const inner =
+    job.kind === 'frame' && job.fit === 'contain'
+      ? targetDimensions(image, { ...job, kind: 'box', keepAspect: true })
+      : size;
+  const enlarged = exact && (inner.width > image.width || inner.height > image.height);
+  image = await resizeImage(image, inner.width, inner.height);
+  if (job.kind === 'frame' && job.fit === 'contain') {
+    if (hasTransparency(image)) image = flattenOnWhite(image);
+    image = placeOnWhite(image, job.width, job.height);
+  }
+  return { image, enlarged };
+}
+
 /** Everything after decoding. It needs no browser APIs beyond ImageData, so it is unit-tested. */
 export async function transformImage(
   source: Source,
@@ -37,12 +62,20 @@ export async function transformImage(
 ): Promise<ImageOutcome> {
   let image = orientPixels(source.image, job.rotate ?? 0, !!job.flipX, !!job.flipY);
   if (job.crop) image = cropPixels(image, job.crop);
+  let noInk = false;
+  if (job.signature) {
+    report(0.2, 'Cleaning the background');
+    if (hasTransparency(image)) image = flattenOnWhite(image);
+    const cleaned = cleanPaper(image);
+    const ink = findInk(cleaned);
+    noInk = !ink;
+    if (job.signature.clean) image = cleaned;
+    if (job.signature.trim && ink) image = cropPixels(image, ink);
+  }
+  let enlarged = false;
   if (job.resize) {
-    const size = targetDimensions(image, job.resize);
-    if ((size.width * size.height) / 1e6 > job.maxMegapixels)
-      throw new ToolError('output-too-large');
     report(0.3, 'Resizing');
-    image = await resizeImage(image, size.width, size.height);
+    ({ image, enlarged } = await resizeTo(image, job.resize, job.maxMegapixels));
   }
 
   const transparent = hasTransparency(image);
@@ -55,6 +88,9 @@ export async function transformImage(
     sourceWidth: source.image.width,
     sourceHeight: source.image.height,
     flattened,
+    enlarged,
+    noInk,
+    padded: false,
   };
   const unedited = image === source.image && !job.dpi;
   const range = job.target && rangeFromKB(job.target.maxKB, job.target.minKB);
@@ -92,10 +128,10 @@ export async function transformImage(
   let scaled = { scale: 1, image };
   const fit = await fitToSize({
     range,
-    minQuality: QUALITY_RANGE[format].min,
-    maxQuality: QUALITY_RANGE[format].max,
+    minQuality: job.keepSize ? FIXED_SIZE_MIN_QUALITY : QUALITY_RANGE[format].min,
+    maxQuality: range.minBytes > 0 ? 100 : QUALITY_RANGE[format].max,
     lossless: format === 'png',
-    minScale: Math.min(1, MIN_EDGE / Math.min(image.width, image.height)),
+    minScale: job.keepSize ? 1 : Math.min(1, MIN_EDGE / Math.min(image.width, image.height)),
     onAttempt: (attempt) => report(0.4 + 0.55 * (1 - 0.8 ** attempt), 'Finding the best quality'),
     encode: async (scale, quality) => {
       if (scaled.scale !== scale) {
@@ -105,12 +141,16 @@ export async function transformImage(
       return finish(await encodeImage(scaled.image, format, quality, job.optimisePng));
     },
   });
+  const bytes =
+    fit.outcome === 'too-small' ? padToSize(fit.bytes, format, range.minBytes) : fit.bytes;
+  const padded = bytes !== fit.bytes && bytes.byteLength <= range.maxBytes;
   return {
     ...base,
-    bytes: fit.bytes,
+    bytes: padded ? bytes : fit.bytes,
+    padded,
     width: scaled.image.width,
     height: scaled.image.height,
-    fit: fit.outcome,
+    fit: padded ? 'met' : fit.outcome,
     shrunk: fit.scale < 1,
     unchanged: false,
   };

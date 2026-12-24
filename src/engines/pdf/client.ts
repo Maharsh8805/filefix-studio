@@ -8,6 +8,9 @@ const call = createEngineClient<PdfApi>({
   loadLocally: () => import('./api').then((module) => module.pdfApi),
 });
 
+export const countPdfPages = (file: File, signal: AbortSignal) =>
+  call(signal, (api) => api.countPages(file));
+
 export const compressPdfFile = (
   file: File,
   job: CompressJob,

@@ -4,6 +4,8 @@ import type { ToolDefinition } from '@/tools/types';
 
 export type NavLink = { label: string; href: string };
 
+export const PRESETS_PATH = '/formready/presets';
+
 const FORMREADY_MENU = [
   { id: 'formready-photo-size', label: 'Photo' },
   { id: 'formready-signature', label: 'Signature' },
@@ -11,7 +13,7 @@ const FORMREADY_MENU = [
   { id: 'formready-checker', label: 'Checker' },
 ];
 
-/** Links appear only once they lead somewhere. Presets join in M3 and Optimizer in M6. */
+/** Links appear only once they lead somewhere. The Optimizer joins in M6. */
 export function getNavLinks(
   mode: ModeId,
   tools: readonly ToolDefinition[] = visibleTools,
@@ -22,10 +24,11 @@ export function getNavLinks(
       href: `/${id}`,
     }));
   }
-  return FORMREADY_MENU.flatMap(({ id, label }) => {
+  const links = FORMREADY_MENU.flatMap(({ id, label }) => {
     const tool = tools.find((candidate) => candidate.id === id);
     return tool ? [{ label, href: toolPath(tool) }] : [];
   });
+  return [{ label: 'Presets', href: PRESETS_PATH }, ...links];
 }
 
 export const FOOTER_LINKS: NavLink[] = [

@@ -18,5 +18,5 @@ export const formreadyPhotoSize: ToolDefinition = {
     keywords: ['photo resizer for forms', 'photo size in kb and cm'],
   },
   related: ['formready-signature', 'formready-exact-kb', 'formready-checker', 'image-resize'],
-  status: 'hidden',
+  status: 'live',
 };

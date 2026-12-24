@@ -61,6 +61,16 @@ If a browser has no OffscreenCanvas (Safari before 16.4), the PDF engine runs on
 worker. Long loops call `letPageRespond()` so that Cancel and progress still work there, although the page
 responds slowly.
 
+### Form requirements
+
+`src/lib/requirements.ts` is the only place that decides whether a file meets a form's limits. The
+presets, the FormReady tools and the checker all use it, so they can't disagree. A size that passes only
+when 1 KB is counted one way is reported as risky.
+
+- With exact dimensions, compression lowers the quality and never the dimensions.
+- A file below a minimum gets a higher quality first, then an empty comment that doesn't alter the picture.
+- The checker returns a tool and its settings with a failed report. "Fix it" reopens the same file there.
+
 ## Security headers
 
 `public/_headers` is applied by Cloudflare Pages and by `pnpm start`, so the browser tests cover it.

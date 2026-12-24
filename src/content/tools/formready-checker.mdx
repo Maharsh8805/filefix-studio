@@ -1,0 +1,39 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Does a pass mean my file will be accepted?',
+    answer:
+      'It means the file meets the limits you entered or chose. A person or the portal may still judge things this can’t, such as lighting, the background or whether the photo is recent.',
+  },
+  {
+    question: 'What does “Risky” mean?',
+    answer:
+      'The file could pass or fail depending on the website. For example, it may sit right on the KB limit, which websites count in two ways, or it may not record a DPI.',
+  },
+  {
+    question: 'What does “Fix it” do?',
+    answer:
+      'It opens your original in the right tool with the same limits filled in and starts it. You can change the settings and run it again, for example to move the crop.',
+  },
+  {
+    question: 'Is my document sent anywhere to be checked?',
+    answer: 'No. The check runs in your browser, and the file stays on your device.',
+  },
+];
+
+## How to check a file
+
+1. Choose a photo, signature or PDF.
+2. Pick a preset, or enter the limits from your notice.
+3. Select **Start** and read the report. If something fails, select **Fix it**.
+
+## What gets checked
+
+The checker opens the file and looks at what's really inside, not just its name. A PNG that someone renamed to .jpg looks fine in a folder, but a portal may reject it with a vague message. Here it shows up as the wrong format.
+
+For images, it compares the file size, dimensions, shape and DPI. The shape row is worth reading: if it fails, the image has to be cropped, because resizing alone would stretch the face or signature. It also warns you when a photo is stored sideways, which some websites show turned.
+
+For PDFs, it checks the format and size, and makes sure that the document opens. A PDF locked with a password can't be read here and is likely to be refused by a portal too.
+
+Only fill in what your form mentions. Empty boxes are skipped.

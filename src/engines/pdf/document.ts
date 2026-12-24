@@ -12,11 +12,7 @@ import {
 } from '@cantoo/pdf-lib';
 import { zlibSync } from 'fflate';
 import { ToolError } from '../shared/errors';
-
-/** Some programs write other data before the PDF starts, and readers allow for it. */
-export function looksLikePdf(bytes: Uint8Array): boolean {
-  return new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-');
-}
+import { looksLikePdf } from '../shared/file-type';
 
 export async function readPdfBytes(file: Blob): Promise<Uint8Array<ArrayBuffer>> {
   const bytes = new Uint8Array(await file.arrayBuffer());

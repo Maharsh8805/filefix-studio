@@ -1,0 +1,40 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Why do forms have a minimum size?',
+    answer:
+      'A very small file is often a blurred or tiny photo, so some forms refuse anything below a limit. Your file has to fall between the two numbers.',
+  },
+  {
+    question: 'My photo is already below the minimum. What happens?',
+    answer:
+      'It’s saved at a higher quality first. If that isn’t enough, blank data is added to reach the minimum, and the result tells you. The picture looks the same.',
+  },
+  {
+    question: 'Does it change the dimensions?',
+    answer:
+      'Only if the maximum can’t be reached by lowering quality. The result shows the new dimensions when that happens. Use the photo size adjuster if your form needs exact ones.',
+  },
+  {
+    question: 'Can I do my photo and signature together?',
+    answer:
+      'Yes, if they share the same limits. Each file is handled separately and you can download them all as a ZIP.',
+  },
+];
+
+## How to get a file between two sizes
+
+1. Choose one or more images.
+2. Enter the minimum and maximum KB from your form.
+3. Select **Start** and look for the green badge.
+
+## Why a range is harder than a limit
+
+Most compressors only aim below a number. That fails when a form also has a minimum, because a heavily compressed photo can drop out of the bottom of the range. This tool looks for the best quality that still fits under the maximum, which normally puts the file near the top of your range.
+
+It also allows for the two ways of counting. Some websites treat 1 KB as 1,000 bytes and others as 1,024. The result is checked against the stricter reading at each end, so it should pass whichever one your form uses.
+
+The range of 20 to 50 KB shown at the start is only an example. Leave the minimum empty if your form doesn't have one.
+
+JPG suits photos. PNG keeps every pixel, so it usually has to lose dimensions to get this small. Choose it only if the form insists.

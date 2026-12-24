@@ -14,6 +14,12 @@ export function centredRect(image: Size, ratio: number | null): Rect {
   return { x: (image.width - width) / 2, y: (image.height - height) / 2, width, height };
 }
 
+/** Drops a crop made for a different shape, so the caller starts again from the centre. */
+export function cropAtRatio(crop: Rect | null, ratio: number | null): Rect | null {
+  if (!crop || !ratio) return crop;
+  return Math.abs(crop.width / crop.height / ratio - 1) < 0.01 ? crop : null;
+}
+
 export function moveRect(rect: Rect, dx: number, dy: number, image: Size): Rect {
   return {
     ...rect,

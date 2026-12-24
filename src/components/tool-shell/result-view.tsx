@@ -1,15 +1,23 @@
-import { Check, CircleAlert, Download } from 'lucide-react';
+import { Check, CircleAlert, Download, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { downloadBlob, downloadZip } from '@/lib/download';
 import { formatBytes } from '@/lib/format';
+import type { ToolSetup } from '@/lib/requirements';
 import type { ToolResult } from '@/tools/runtime/types';
 import { BeforeAfter } from './before-after';
 import { BlobImage } from './blob-image';
+import { CheckReport } from './check-report';
 import { PdfPreview } from './pdf-preview';
 import type { Outcome } from './tool-app';
 
-export function ResultView({ outcomes }: { outcomes: Outcome[] }) {
+type Props = {
+  outcomes: Outcome[];
+  reportOnly?: boolean;
+  onFix: (file: File, setup: ToolSetup) => void;
+};
+
+export function ResultView({ outcomes, reportOnly, onFix }: Props) {
   const [zipping, setZipping] = useState(false);
   const [zipFailed, setZipFailed] = useState(false);
   const results = outcomes.flatMap((outcome) => outcome.results);
@@ -54,6 +62,8 @@ export function ResultView({ outcomes }: { outcomes: Outcome[] }) {
                     result={result}
                     source={outcome.results.length === 1 ? outcome.source : undefined}
                     single={single}
+                    reportOnly={reportOnly}
+                    onFix={onFix}
                   />
                 </li>
               )),
@@ -84,10 +94,15 @@ function Preview({ blob, source }: { blob: Blob; source?: File }) {
   return <BlobImage blob={blob} alt="Result" className="mx-auto max-h-[60vh] max-w-full border" />;
 }
 
-type ResultProps = { result: ToolResult; source?: File; single: boolean };
+type ResultProps = Omit<Props, 'outcomes'> & {
+  result: ToolResult;
+  source?: File;
+  single: boolean;
+};
 
-function Result({ result, source, single }: ResultProps) {
-  const { blob, fileName, details, target, notes } = result;
+function Result({ result, source: original, single, reportOnly, onFix }: ResultProps) {
+  const { blob, fileName, details, target, notes, checks, fix } = result;
+  const source = reportOnly ? undefined : original;
   const sameKind = source && (blob.type === 'application/pdf') === /\.pdf$/i.test(source.name);
   const change = sameKind ? Math.round((1 - blob.size / source.size) * 100) : 0;
   return (
@@ -135,15 +150,23 @@ function Result({ result, source, single }: ResultProps) {
             )}
           </div>
         </div>
-        <Button
-          variant={single ? 'default' : 'outline'}
-          onClick={() => downloadBlob(blob, fileName)}
-          aria-label={`Download ${fileName}`}
-          className={single ? 'h-12 px-6 text-base' : ''}
-        >
-          <Download aria-hidden /> Download
-        </Button>
+        {!reportOnly && (
+          <Button
+            variant={single ? 'default' : 'outline'}
+            onClick={() => downloadBlob(blob, fileName)}
+            aria-label={`Download ${fileName}`}
+            className={single ? 'h-12 px-6 text-base' : ''}
+          >
+            <Download aria-hidden /> Download
+          </Button>
+        )}
+        {fix && original && (
+          <Button onClick={() => onFix(original, fix)} className="h-12 px-6 text-base">
+            <Wrench aria-hidden /> Fix it
+          </Button>
+        )}
       </div>
+      {checks && <CheckReport checks={checks} />}
       {notes.map((note) => (
         <p key={note} className="max-w-prose text-sm">
           {note}

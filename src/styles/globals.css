@@ -16,6 +16,13 @@
   --primary-soft: #e8effe;
 }
 
+/* Repeated so that one mode can appear inside the other, as in the suggested tool card. */
+[data-mode='filefix'] {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #e8effe;
+}
+
 [data-mode='formready'] {
   --primary: #15713a;
   --primary-hover: #115c2f;
@@ -29,6 +36,13 @@
   --surface: #141c2a;
   --muted-foreground: #a9b6c9;
   --border: #2a3547;
+  --primary: #9cbcff;
+  --primary-hover: #bad0ff;
+  --primary-foreground: #0b1530;
+  --primary-soft: #1a2a4b;
+}
+
+.dark [data-mode='filefix'] {
   --primary: #9cbcff;
   --primary-hover: #bad0ff;
   --primary-foreground: #0b1530;

@@ -18,5 +18,5 @@ export const formreadyExactKb: ToolDefinition = {
     keywords: ['exact kb compressor', 'photo between 20kb and 50kb'],
   },
   related: ['formready-photo-size', 'formready-signature', 'formready-checker', 'image-compress'],
-  status: 'hidden',
+  status: 'live',
 };

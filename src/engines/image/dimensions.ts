@@ -1,10 +1,10 @@
-import type { ResizeJob } from './types';
+import type { ScaleJob } from './types';
 
 export type Size = { width: number; height: number };
 
 const whole = (value: number) => Math.max(1, Math.round(value));
 
-export function targetDimensions(source: Size, job: ResizeJob): Size {
+export function targetDimensions(source: Size, job: ScaleJob): Size {
   if (job.kind === 'percent') {
     return {
       width: whole((source.width * job.percent) / 100),

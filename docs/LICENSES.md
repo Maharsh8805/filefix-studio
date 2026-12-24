@@ -35,7 +35,7 @@ PDF.js data is copied to `/vendor/pdfjs-<version>/` with its licence files: Adob
 (BSD-3-Clause), a CMYK colour profile (CC0), Foxit fonts (BSD-3-Clause), and WASM decoders for JPEG 2000,
 JBIG2 and colour (permissive; each licence is beside the file).
 
-**Needs the product owner's approval:** Arimo (@expo-google-fonts/arimo 0.4.3) is under the SIL Open Font
+**Approved by the product owner on 24 December 2026:** Arimo (@expo-google-fonts/arimo 0.4.3) is under the SIL Open Font
 License 1.1. It is free for commercial use, but section 15 of the specification doesn't list it. It
 replaces PDF.js's Liberation Sans, which is GPL 2 with exceptions and is **not** copied. Without either,
 Arial and Helvetica text can't be drawn when a PDF doesn't include its fonts.

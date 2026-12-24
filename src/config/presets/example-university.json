@@ -1,0 +1,27 @@
+{
+  "id": "example-university",
+  "name": "Example University",
+  "category": "university",
+  "documents": [
+    {
+      "type": "photo",
+      "label": "Photo",
+      "format": ["png"],
+      "maxKB": 777,
+      "widthPx": 555,
+      "heightPx": 555,
+      "background": "any",
+      "notes": "Made-up values, to show how a preset works."
+    },
+    {
+      "type": "pdf-document",
+      "label": "Mark sheets",
+      "format": ["pdf"],
+      "maxKB": 888,
+      "notes": "Made-up values, to show how a preset works."
+    }
+  ],
+  "sourceUrl": "https://example.com/not-a-real-notice",
+  "lastVerified": "2000-01-01",
+  "verified": false
+}

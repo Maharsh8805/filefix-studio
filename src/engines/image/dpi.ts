@@ -1,6 +1,8 @@
+import type { FileKind } from '../shared/file-type';
+import { readJpegInfo } from './jpeg-info';
 import type { ImageFormat } from './types';
 
-function crc32(bytes: Uint8Array): number {
+export function crc32(bytes: Uint8Array): number {
   let crc = ~0;
   for (const byte of bytes) {
     crc ^= byte;
@@ -9,7 +11,12 @@ function crc32(bytes: Uint8Array): number {
   return ~crc >>> 0;
 }
 
-function insert(source: Uint8Array, at: number, remove: number, extra: Uint8Array): ArrayBuffer {
+export function insert(
+  source: Uint8Array,
+  at: number,
+  remove: number,
+  extra: Uint8Array,
+): ArrayBuffer {
   const output = new Uint8Array(source.length - remove + extra.length);
   output.set(source.subarray(0, at));
   output.set(extra, at);
@@ -58,4 +65,20 @@ export function withDpi(buffer: ArrayBuffer, format: ImageFormat, dpi: number): 
     return insert(bytes, 33, 0, chunk);
   }
   return buffer;
+}
+
+/** The print resolution a JPG or PNG records, if any. */
+export function readDpi(bytes: Uint8Array, kind: FileKind): number | undefined {
+  if (kind === 'jpg') return readJpegInfo(bytes)?.dpi;
+  if (kind !== 'png') return undefined;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  for (let at = 8; at + 21 <= bytes.length; at += 12 + view.getUint32(at)) {
+    const type = view.getUint32(at + 4);
+    // pHYs, with a unit of 1 for metres. It always comes before IDAT.
+    if (type === 0x70485973) {
+      return bytes[at + 16] === 1 ? Math.round(view.getUint32(at + 8) * 0.0254) : undefined;
+    }
+    if (type === 0x49444154) return undefined;
+  }
+  return undefined;
 }

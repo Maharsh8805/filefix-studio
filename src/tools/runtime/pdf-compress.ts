@@ -1,7 +1,7 @@
 import { compressPdfFile } from '@/engines/pdf/client';
-import type { CompressOutcome } from '@/engines/pdf/types';
+import type { CompressJob, CompressOutcome } from '@/engines/pdf/types';
 import { maxPdfMB, pageCount, pdfBlob, stem } from './pdf-shared';
-import { defineRuntime, type ToolResult } from './types';
+import { defineRuntime, type RunContext, type ToolResult } from './types';
 import { z } from './zod';
 
 const schema = z.object({
@@ -16,6 +16,21 @@ const schema = z.object({
 });
 
 const bySize = (settings: { mode: string }) => settings.mode === 'size';
+
+export async function compressToResult(
+  file: File,
+  job: CompressJob,
+  { onProgress, signal }: RunContext,
+): Promise<{ result: ToolResult; outcome: CompressOutcome }> {
+  const outcome = await compressPdfFile(file, job, signal, onProgress);
+  const result = {
+    blob: pdfBlob(outcome.bytes),
+    fileName: `${stem(file)}-compressed.pdf`,
+    details: [pageCount(outcome.pages), 'PDF'],
+    notes: notesFor(outcome, job.allowRaster),
+  };
+  return { result, outcome };
+}
 
 function notesFor(outcome: CompressOutcome, allowRaster: boolean): string[] {
   const notes: string[] = [];
@@ -95,19 +110,16 @@ export const runtime = defineRuntime<z.infer<typeof schema>>({
       when: bySize,
     },
   ],
-  run: async (files, settings, { onProgress, signal }) => {
+  run: async (files, settings, context) => {
     const results: ToolResult[] = [];
     const { target, unit, level, allowRaster } = settings;
     const maxKB = unit === 'MB' ? target * 1000 : target;
     for (const file of files) {
       const job = { target: bySize(settings) ? { maxKB } : undefined, level, allowRaster };
-      const outcome = await compressPdfFile(file, job, signal, onProgress);
+      const { result, outcome } = await compressToResult(file, job, context);
       results.push({
-        blob: pdfBlob(outcome.bytes),
-        fileName: `${stem(file)}-compressed.pdf`,
-        details: [pageCount(outcome.pages), 'PDF'],
+        ...result,
         target: outcome.fit && { met: outcome.fit === 'met', label: `under ${target} ${unit}` },
-        notes: notesFor(outcome, allowRaster),
       });
     }
     return results;

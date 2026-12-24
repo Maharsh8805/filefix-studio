@@ -93,7 +93,7 @@ describe('exact-size compression', () => {
   it('says so when an image can’t fill a minimum size', async () => {
     const result = await transformImage(
       source(photo(40, 40)),
-      job({ target: { maxKB: 200, minKB: 100 } }),
+      job({ format: 'webp', target: { maxKB: 200, minKB: 100 } }),
     );
     expect(result.fit).toBe('too-small');
   });

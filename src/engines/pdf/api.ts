@@ -4,7 +4,7 @@ import { encodeImage } from '../image/encode';
 import { toReply, type ReportStage } from '../shared/worker-client';
 import { letPageRespond } from '../shared/yield';
 import { compressPdf } from './compress';
-import { readPdfBytes } from './document';
+import { openPdf, readPdfBytes } from './document';
 import { imagesToPdf } from './from-images';
 import { mergePdfs } from './merge';
 import { openRenderer } from './render';
@@ -13,6 +13,10 @@ import type { CompressJob, PageImage, PageLayout } from './types';
 const A4_WIDTH_INCHES = 8.27;
 
 export const pdfApi = {
+  countPages(file: Blob) {
+    return toReply(async () => (await openPdf(await readPdfBytes(file))).getPageCount());
+  },
+
   async compress(file: File, job: CompressJob, report: ReportStage) {
     const result = await toReply(async () => {
       report(0.05, 'Opening PDF');

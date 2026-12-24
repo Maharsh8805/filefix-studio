@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { Button } from '@/components/ui/button';
 import { ToolError, errorMessage, toErrorCode } from '@/engines/shared/errors';
+import { needsWork, type ToolSetup } from '@/lib/requirements';
 import type { SettingValue, ToolResult, ToolRuntime } from '@/tools/runtime/types';
+import { CrossModeCard, type CrossLink } from './cross-mode-card';
 import { FileList } from './file-list';
 import { ResultView } from './result-view';
 import { SettingsPanel } from './settings-panel';
@@ -28,6 +30,12 @@ export type ToolAppProps = {
   initialFiles: File[];
   multiple: boolean;
   presetSettings?: Record<string, unknown>;
+  /** A tool from the other mode, suggested once a file is ready. */
+  crossLink?: CrossLink;
+  /** Skip the settings, which another tool has already filled in. */
+  autoStart?: boolean;
+  /** Hands the file to another tool. */
+  onFix: (file: File, setup: ToolSetup) => void;
   onReset: () => void;
 };
 
@@ -43,6 +51,9 @@ export function ToolApp({
   initialFiles,
   multiple,
   presetSettings,
+  crossLink,
+  autoStart,
+  onFix,
   onReset,
 }: ToolAppProps) {
   const [items, setItems] = useState(() => toItems(initialFiles));
@@ -60,6 +71,13 @@ export function ToolApp({
 
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => heading.current?.focus(), [phase]);
+
+  const startNow = useEffectEvent(() => void start());
+  useEffect(() => {
+    if (!autoStart) return;
+    const timer = setTimeout(startNow, 0);
+    return () => clearTimeout(timer);
+  }, [autoStart]);
 
   function change(changes: Record<string, SettingValue>) {
     setSettings((current) => ({ ...current, ...changes }));
@@ -146,8 +164,8 @@ export function ToolApp({
   if (phase === 'results') {
     return (
       <section className={box}>
-        <h2 {...headingProps}>{summarise(outcomes)}</h2>
-        <ResultView outcomes={outcomes} />
+        <h2 {...headingProps}>{summarise(outcomes, runtime.reportOnly)}</h2>
+        <ResultView outcomes={outcomes} reportOnly={runtime.reportOnly} onFix={onFix} />
         <div className="mt-6 flex flex-wrap gap-3 border-t pt-5">
           <Button variant="outline" onClick={backToSettings}>
             Change settings
@@ -156,6 +174,9 @@ export function ToolApp({
             {multiple ? 'Process other files' : 'Process another file'}
           </Button>
         </div>
+        {crossLink && outcomes.some((outcome) => !outcome.error) && (
+          <CrossModeCard link={crossLink} />
+        )}
       </section>
     );
   }
@@ -232,7 +253,7 @@ export function ToolApp({
   );
 }
 
-function summarise(outcomes: Outcome[]): string {
+function summarise(outcomes: Outcome[], reportOnly = false): string {
   const done = outcomes.filter((outcome) => !outcome.error);
   const [only] = outcomes;
   if (outcomes.length > 1) {
@@ -241,6 +262,11 @@ function summarise(outcomes: Outcome[]): string {
       : `${done.length} of ${outcomes.length} files are ready`;
   }
   if (!only || only.error) return 'This file couldn’t be processed';
+  if (reportOnly) {
+    return needsWork(only.results[0]?.checks ?? [])
+      ? 'This file needs changes'
+      : 'This file meets the requirements';
+  }
   return only.results.length > 1
     ? `Your ${only.results.length} files are ready`
     : 'Your file is ready';

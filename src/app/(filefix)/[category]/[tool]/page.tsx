@@ -3,20 +3,16 @@ import { notFound } from 'next/navigation';
 import { ToolPage } from '@/components/tool-shell/tool-page';
 import { buildMetadata } from '@/lib/metadata';
 import { findToolPage, toolPages } from '@/tools/registry';
-import { EMPTY_SEGMENT, orPlaceholder } from '@/tools/static-params';
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return orPlaceholder(
-    toolPages()
-      .filter(({ tool }) => tool.mode === 'filefix')
-      .map(({ tool, variant }) => ({
-        category: tool.category as string,
-        tool: variant?.slug ?? tool.slug,
-      })),
-    { category: EMPTY_SEGMENT, tool: EMPTY_SEGMENT },
-  );
+  return toolPages()
+    .filter(({ tool }) => tool.mode === 'filefix')
+    .map(({ tool, variant }) => ({
+      category: tool.category as string,
+      tool: variant?.slug ?? tool.slug,
+    }));
 }
 
 export async function generateMetadata({

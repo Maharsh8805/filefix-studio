@@ -23,7 +23,15 @@
 - The shared interface now handles many files into one result, one file into many, reordering and page
   previews.
 
-## Next: M3, FormReady MVP
+## Done: M3, FormReady MVP
+
+- Live: Photo Size Adjuster, Signature Resizer, Exact KB Compressor, PDF Size Reducer, Images to PDF and
+  Document Checker, which hands failing files to the right tool.
+- Preset schema, directory and pages, with three fictional placeholders.
+- Every FormReady result except the KB compressor's shows a pass or fail report on the finished file.
+- Results suggest a tool from the other mode.
+
+## Next: M4, video and audio basics
 
 ## Waiting on the product owner
 
@@ -32,8 +40,8 @@
 - Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
   banner and let search engines index it.
-- Approval of the Arimo font licence (SIL OFL 1.1). See [LICENSES.md](LICENSES.md).
-- Review of the 17 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
+- Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
+- Review of the 23 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 - Asset domain. `https://assets.filefix.studio` is a placeholder until M4.
 
@@ -63,8 +71,10 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 - A 10-page scan took about 30 seconds to compress to 500 KB on the development PC.
 - Animated images keep only their first frame. HEIC is opened but not created.
 - Colours outside sRGB are converted to sRGB, except in Safari before 16.4, where they may shift.
-- While every tool is hidden, the build creates unlinked, noindex `__none` pages because static
-  export rejects empty dynamic routes. They disappear as tools go live.
+- The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
+  is noindex too, until one preset is verified.
+- FormReady can't change a photo's background until M6, so the report asks the user to check it.
+- The signature tool keeps ruled lines, because they are as dark as ink.
 - Next.js names prefetch files wrongly on Windows. `scripts/fix-windows-export.mjs` corrects them.
 - TypeScript, ESLint and jsdom are held below their latest major versions for compatibility.
 - The WebKit test build has no OffscreenCanvas, so it tests the fallback decoder, not Safari's usual path.

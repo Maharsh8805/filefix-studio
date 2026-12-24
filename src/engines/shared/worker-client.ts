@@ -24,10 +24,13 @@ type Options<Api> = {
   loadLocally?: () => Promise<Api>;
 };
 
-/** Runs calls in one worker. Cancelling or crashing ends it, and the next call starts a new one. */
+/**
+ * Runs calls in one worker. Cancelling or crashing ends it, and the next call starts a new one.
+ * A cancelled call leaves the worker alone while another call still needs it.
+ */
 export function createEngineClient<Api>({ spawn, loadLocally }: Options<Api>) {
   type Remote = Comlink.Remote<Api>;
-  let handle: { worker: Worker; api: Remote } | undefined;
+  let handle: { worker: Worker; api: Remote; calls: number } | undefined;
 
   return function call<T>(
     signal: AbortSignal,
@@ -38,18 +41,28 @@ export function createEngineClient<Api>({ spawn, loadLocally }: Options<Api>) {
       const local = loadLocally && typeof OffscreenCanvas === 'undefined';
       if (!local && !handle) {
         const worker = spawn();
-        handle = { worker, api: Comlink.wrap<Api>(worker) };
+        handle = { worker, api: Comlink.wrap<Api>(worker), calls: 0 };
       }
       const current = local ? undefined : handle;
+      if (current) current.calls++;
 
-      const stop = (error: ToolError) => {
+      const endWorker = () => {
         current?.worker.terminate();
         if (handle === current) handle = undefined;
-        settle(() => reject(error));
       };
-      const onAbort = () => stop(new ToolError('cancelled'));
-      const onError = () => stop(new ToolError('engine-failed'));
+      const onAbort = () => {
+        settle(() => reject(new ToolError('cancelled')));
+        if (current?.calls === 0) endWorker();
+      };
+      const onError = () => {
+        settle(() => reject(new ToolError('engine-failed')));
+        endWorker();
+      };
+      let settled = false;
       const settle = (finish: () => void) => {
+        if (settled) return;
+        settled = true;
+        if (current) current.calls--;
         signal.removeEventListener('abort', onAbort);
         current?.worker.removeEventListener('error', onError);
         finish();

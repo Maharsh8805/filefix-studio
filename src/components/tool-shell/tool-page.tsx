@@ -4,18 +4,12 @@ import { PrivacyLine } from '@/components/layout/privacy-line';
 import { FaqSection } from '@/components/seo/faq-section';
 import { JsonLd } from '@/components/seo/json-ld';
 import { RelatedTools } from '@/components/seo/related-tools';
-import { IMAGE_LIMITS, PDF_LIMITS } from '@/config/limits';
 import { MODES } from '@/config/site';
 import { toolContent } from '@/content/tools';
 import { webApplicationJsonLd, type Crumb } from '@/lib/json-ld';
 import { CATEGORIES, isCategory, toolPath, type ToolPageEntry } from '@/tools/registry';
 import { ToolWorkspace } from './tool-workspace';
-
-/** Shown in the upload area. */
-const UPLOAD_INFO = {
-  image: { formats: 'JPG, PNG, WEBP, AVIF or HEIC', maxFileMB: IMAGE_LIMITS.high.maxFileMB },
-  pdf: { formats: 'PDF', maxFileMB: PDF_LIMITS.high.maxFileMB },
-};
+import { workspaceProps } from './workspace-props';
 
 function crumbsFor({ tool, variant, path }: ToolPageEntry): Crumb[] {
   const crumbs: Crumb[] = [{ name: MODES[tool.mode].name, path: MODES[tool.mode].homeUrl }];
@@ -32,7 +26,6 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
   const seo = variant?.seo ?? tool.seo;
   const content = await toolContent[variant ? `${tool.id}/${variant.slug}` : tool.id]?.();
   const Copy = content?.default;
-  const upload = UPLOAD_INFO[tool.accepts.includes('application/pdf') ? 'pdf' : 'image'];
   const otherSizes = (tool.variants ?? []).filter((other) => other !== variant);
 
   return (
@@ -43,13 +36,7 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
       <div className="mt-8">
         {tool.status !== 'hidden' ? (
-          <ToolWorkspace
-            toolId={tool.id}
-            accepts={tool.accepts}
-            multiple={tool.multiple}
-            presetSettings={variant?.presetSettings}
-            {...upload}
-          />
+          <ToolWorkspace {...workspaceProps(tool, variant?.presetSettings)} />
         ) : (
           <p className="rounded-xl border bg-surface p-8 text-center font-medium">
             Preview only: this tool hasn&apos;t been built yet.

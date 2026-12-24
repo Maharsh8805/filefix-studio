@@ -3,17 +3,13 @@ import { notFound } from 'next/navigation';
 import { ToolPage } from '@/components/tool-shell/tool-page';
 import { buildMetadata } from '@/lib/metadata';
 import { findToolPage, toolPages } from '@/tools/registry';
-import { EMPTY_SEGMENT, orPlaceholder } from '@/tools/static-params';
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return orPlaceholder(
-    toolPages()
-      .filter(({ tool }) => tool.mode === 'formready')
-      .map(({ tool, variant }) => ({ tool: variant?.slug ?? tool.slug })),
-    { tool: EMPTY_SEGMENT },
-  );
+  return toolPages()
+    .filter(({ tool }) => tool.mode === 'formready')
+    .map(({ tool, variant }) => ({ tool: variant?.slug ?? tool.slug }));
 }
 
 export async function generateMetadata({

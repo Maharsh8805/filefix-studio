@@ -1,0 +1,40 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Will the text in my certificate stay readable?',
+    answer:
+      'Usually, yes. The tool stops before pages become unreadable and tells you if it couldn’t reach the limit. Always open the result and read the smallest print before you submit it.',
+  },
+  {
+    question: 'What if it can’t get below the limit?',
+    answer:
+      'Rescan in black and white or greyscale at 150 DPI, or remove pages the form doesn’t ask for. Colour scans of patterned certificates are the hardest to shrink.',
+  },
+  {
+    question: 'Will a digitally signed certificate stay valid?',
+    answer:
+      'No. Any change to a signed PDF breaks its signature. If the form checks digital signatures, upload the original file.',
+  },
+  {
+    question: 'Can I reduce several documents at once?',
+    answer:
+      'Yes. Each PDF is brought under the limit separately, which suits forms with one upload box per document.',
+  },
+];
+
+## How to reduce a PDF for an application
+
+1. Choose the PDFs you need to upload.
+2. Select the limit your form gives, or enter another size.
+3. Select **Start**, open the result to check it, and submit it.
+
+## Certificates and mark sheets
+
+Scanning apps often save each page as a large colour photo, so a single certificate can be several megabytes. The tool first removes unused data and then compresses those photos. Text that was typed, rather than scanned, stays sharp.
+
+If that isn't enough, each page is redrawn as one picture. This gets much smaller files, but you can no longer select the text. Turn the option off if your form asks for a searchable PDF.
+
+Check what you're about to upload with fresh eyes. Zoom in on roll numbers, dates, seals and signatures, since those are what someone will read. If they look rough, a cleaner scan will help more than a different setting.
+
+When a form wants all documents in one file, merge them first and reduce the merged PDF. The limit then applies to the total.

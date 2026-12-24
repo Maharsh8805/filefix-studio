@@ -5,7 +5,9 @@ export type SizeRange = { minBytes: number; maxBytes: number };
  * gives a file that passes either way.
  */
 export function rangeFromKB(maxKB: number, minKB = 0): SizeRange {
-  return { minBytes: Math.ceil(minKB * 1024), maxBytes: Math.floor(maxKB * 1000) };
+  const maxBytes = Math.floor(maxKB * 1000);
+  // In a very narrow range the two readings cross, so the maximum wins.
+  return { minBytes: Math.min(Math.ceil(minKB * 1024), maxBytes), maxBytes };
 }
 
 export type FitOptions = {

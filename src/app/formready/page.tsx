@@ -1,6 +1,9 @@
+import Link from 'next/link';
+import { PresetList } from '@/components/formready/preset-list';
 import { ToolList } from '@/components/tool-shell/tool-list';
 import { MODES } from '@/config/site';
 import { buildMetadata } from '@/lib/metadata';
+import { PRESETS_PATH } from '@/lib/navigation';
 import { toolsInCategory } from '@/tools/registry';
 
 export const metadata = buildMetadata({
@@ -49,11 +52,24 @@ export default function FormReadyHomePage() {
         <h2 id="tools" className="mb-4 text-2xl font-bold">
           Tools
         </h2>
-        {tools.length > 0 ? (
-          <ToolList tools={tools} />
-        ) : (
-          <p className="text-muted-foreground">The first FormReady tools are coming soon.</p>
-        )}
+        <ToolList tools={tools} />
+      </section>
+
+      <section aria-labelledby="presets" className="mt-12">
+        <h2 id="presets" className="text-2xl font-bold">
+          Presets
+        </h2>
+        <p className="mt-2 mb-4 max-w-prose text-muted-foreground">
+          A preset fills in every limit for one application. If yours isn’t here, type the limits
+          from its notice into any tool above.
+        </p>
+        <PresetList />
+        <Link
+          href={PRESETS_PATH}
+          className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline"
+        >
+          All presets
+        </Link>
       </section>
 
       <p className="mt-12 max-w-prose border-t pt-6">

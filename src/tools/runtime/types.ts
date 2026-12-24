@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { Check, ToolSetup } from '@/lib/requirements';
 
 export type ToolResult = {
   blob: Blob;
@@ -9,6 +10,10 @@ export type ToolResult = {
   target?: { met: boolean; label: string };
   /** Anything the user should know, such as reduced dimensions. */
   notes: string[];
+  /** The file compared with a form's requirements. */
+  checks?: Check[];
+  /** A tool that can put the original file right. */
+  fix?: ToolSetup;
 };
 
 export type RunContext = {
@@ -58,6 +63,8 @@ export type ToolRuntime<Settings extends object = Record<string, SettingValue>> 
   maxFileMB: () => number;
   /** All files make one result, as when merging. Otherwise files are passed one at a time. */
   together?: { minFiles: number; label: string };
+  /** Results describe the file the user chose, so there is nothing to download. */
+  reportOnly?: boolean;
   run: (files: File[], settings: Settings, context: RunContext) => Promise<ToolResult[]>;
   /** Extra controls that need to see the file, such as a crop area. */
   Editor?: ComponentType<EditorProps<Settings>>;

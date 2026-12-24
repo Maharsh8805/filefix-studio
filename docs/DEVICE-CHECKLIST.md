@@ -22,3 +22,12 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 - [ ] Convert a PDF with Hindi or other non-Latin text to JPG. The letters are right.
 - [ ] Turn five camera photos into one PDF. Each is the right way up.
 - [ ] Open each result in the phone's own PDF viewer and in Adobe Acrobat.
+
+## FormReady
+
+Use your own test files, and don't save any of them in the project.
+
+- [ ] Photograph a signature on paper with a shadow across it. The result is white with solid ink.
+- [ ] Drag and resize the photo crop with a finger. The oval guide stays in place.
+- [ ] Check a phone photo against a preset, then select Fix it. The new report passes.
+- [ ] Upload a fixed photo to a real portal's preview page. It is accepted.

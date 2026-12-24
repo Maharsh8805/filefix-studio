@@ -21,6 +21,20 @@ export function cropPixels(image: ImageData, rect: Rect): ImageData {
   return fromWords(output, width, height);
 }
 
+/** Centres the image on a white background of the given size. */
+export function placeOnWhite(image: ImageData, width: number, height: number): ImageData {
+  if (image.width === width && image.height === height) return image;
+  const output = new Uint32Array(width * height).fill(0xffffffff);
+  const source = words(image);
+  const x = Math.floor((width - image.width) / 2);
+  const y = Math.floor((height - image.height) / 2);
+  for (let row = 0; row < image.height; row++) {
+    const start = row * image.width;
+    output.set(source.subarray(start, start + image.width), (y + row) * width + x);
+  }
+  return fromWords(output, width, height);
+}
+
 /** Rotates clockwise, then flips. */
 export function orientPixels(
   image: ImageData,

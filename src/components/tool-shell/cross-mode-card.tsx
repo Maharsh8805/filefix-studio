@@ -1,0 +1,24 @@
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import type { ModeId } from '@/config/site';
+
+export type CrossLink = { mode: ModeId; question: string; name: string; href: string };
+
+/** Suggests a tool from the other mode, in that mode's colour. */
+export function CrossModeCard({ link }: { link: CrossLink }) {
+  return (
+    <aside
+      data-mode={link.mode}
+      aria-label="Suggested tool"
+      className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl bg-primary-soft p-5"
+    >
+      <p className="font-medium">{link.question}</p>
+      <Link
+        href={link.href}
+        className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline"
+      >
+        {link.name} <ArrowRight aria-hidden className="size-4" />
+      </Link>
+    </aside>
+  );
+}

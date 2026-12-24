@@ -1,11 +1,18 @@
+import type { FileKind } from '../shared/file-type';
+
 export type ImageFormat = 'jpg' | 'png' | 'webp' | 'avif';
 export type Rotation = 0 | 90 | 180 | 270;
 export type Rect = { x: number; y: number; width: number; height: number };
 
-export type ResizeJob =
+export type ScaleJob =
   | { kind: 'percent'; percent: number }
   /** With keepAspect the image is fitted inside the box. A missing side follows the other. */
   | { kind: 'box'; width?: number; height?: number; keepAspect: boolean };
+
+/** Gives exact dimensions without stretching: cover cuts the edges, contain adds white ones. */
+export type FrameJob = { kind: 'frame'; fit: 'cover' | 'contain'; width: number; height: number };
+
+export type ResizeJob = ScaleJob | FrameJob;
 
 export type ImageJob = {
   rotate?: Rotation;
@@ -13,6 +20,8 @@ export type ImageJob = {
   flipY?: boolean;
   /** In pixels, after rotating and flipping. */
   crop?: Rect;
+  /** For ink on paper: whiten the paper, and cut away the empty space around the ink. */
+  signature?: { clean: boolean; trim: boolean };
   resize?: ResizeJob;
   /** Stored in JPG and PNG files so that print sizes are right. */
   dpi?: number;
@@ -20,6 +29,8 @@ export type ImageJob = {
   format: ImageFormat | 'auto' | 'original';
   quality: number;
   target?: { maxKB: number; minKB?: number };
+  /** Never change the dimensions to reach the target, because the form asks for exact ones. */
+  keepSize?: boolean;
   /** Spend longer making PNG files smaller. */
   optimisePng?: boolean;
   /** Return the original file if it already fits, or if re-encoding wouldn't make it smaller. */
@@ -39,7 +50,22 @@ export type ImageOutcome = {
   /** True when dimensions were reduced to reach the target. */
   shrunk: boolean;
   flattened: boolean;
+  /** True when a small picture was stretched up to the requested dimensions. */
+  enlarged: boolean;
+  /** True when blank data was added to reach the minimum size. */
+  padded: boolean;
+  /** True when trimming was asked for but no ink was found. */
+  noInk: boolean;
   unchanged: boolean;
+};
+
+export type ImageFacts = {
+  kind: FileKind;
+  width: number;
+  height: number;
+  dpi?: number;
+  /** Stored sideways with a note to turn it, which some websites ignore. */
+  sideways: boolean;
 };
 
 export type ImagePreview = { bitmap: ImageBitmap; width: number; height: number };

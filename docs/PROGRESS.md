@@ -81,9 +81,9 @@ The cut-down models only show speed; their pictures are useless without new trai
 time, and browsers without WebGPU are far slower. Half-precision numbers were not tried, but wouldn't close a gap of ten times.
 Test again when browsers can use the AI chips in newer computers.
 
-## Next: nothing is planned
+## Next: put the site online
 
-The Pro plan waits for the answers in [PRO-PLAN.md](PRO-PLAN.md).
+This needs the Cloudflare Pages project below. The Pro plan waits for the answers in [PRO-PLAN.md](PRO-PLAN.md).
 
 ## Optimizer values to verify
 
@@ -142,6 +142,8 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 
 - Initial JavaScript on tool pages is up to 149.7 KB (with ads on) of the 150 KB budget, and about 131 KB of that is
   Next.js and React. Anything new must load on demand.
+- Copying or cutting a 300 MB video in Firefox on Windows used up to 2.9 GB for a moment. Files near the 1 GB limit
+  may still be too much for a PC with little free memory.
 - Merged PDFs lose bookmarks, and fillable fields may stop working.
 - PDFs locked with a password are refused, with instructions.
 - A 10-page scan took about 30 seconds to compress to 500 KB on the development PC.
@@ -153,9 +155,6 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 - A fast MP4 cut keeps the part between the last keyframe and the chosen start hidden in the file. The
   result says so.
 - The WebKit test build doesn't have Safari's media codecs, so video compression has never run in real Safari.
-- On Windows, Firefox briefly reserves about 4 GB when the MP3 encoder starts and 8 GB for AAC, while using about
-  130 MB. If that much isn't free, the tab can crash or say "out of memory". It happens as the encoder library starts,
-  before any encoding. Reading its script, compiling it and Firefox's own codecs were each ruled out.
 - The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
   is noindex too, until one preset is verified.
 - Removing noise takes about 5 seconds for each minute of single-channel sound on the development PC, and twice that in

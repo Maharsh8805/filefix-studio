@@ -1,5 +1,6 @@
 import * as Comlink from 'comlink';
 import { compressAudio, extractAudio, readPeaks } from '@/engines/media/audio';
+import { refuseHugeBuffers } from '@/engines/media/buffers';
 import { editVideo } from '@/engines/media/edit-video';
 import type {
   AudioJob,
@@ -12,6 +13,8 @@ import type {
 } from '@/engines/media/types';
 import { compressVideo, trimVideo } from '@/engines/media/video';
 import { toReply, type ReportStage } from '@/engines/shared/worker-client';
+
+refuseHugeBuffers(self, navigator.userAgent);
 
 async function send<T extends MediaOutcome>(task: () => Promise<T>) {
   const result = await toReply(task);

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENCODERS_VERSION } from '@/config/vendor';
 import { clampRange, extractAudio, fadeGain, readPeaks } from '@/engines/media/audio';
+import { refuseHugeBuffers } from '@/engines/media/buffers';
 import { planVideo } from '@/engines/media/plan';
 import { trimVideo } from '@/engines/media/video';
 import { encodeWav } from '@/engines/media/wav';
@@ -19,6 +20,54 @@ function tone(rate = 44_100) {
   );
   return new File([encodeWav([wave, wave], rate)], 'tone.wav');
 }
+
+describe('huge buffers', () => {
+  const FIREFOX =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0';
+  const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/150.0.0.0 Safari/537.36';
+
+  it('refuses them in Firefox only', () => {
+    const firefox = { ArrayBuffer };
+    refuseHugeBuffers(firefox, FIREFOX);
+    expect(() => new firefox.ArrayBuffer(8, { maxByteLength: 2 ** 32 })).toThrow(RangeError);
+    expect(new firefox.ArrayBuffer(8, { maxByteLength: 64 }).resizable).toBe(true);
+    expect(new ArrayBuffer(8)).toBeInstanceOf(firefox.ArrayBuffer);
+
+    const chrome = { ArrayBuffer };
+    refuseHugeBuffers(chrome, CHROME);
+    expect(chrome.ArrayBuffer).toBe(ArrayBuffer);
+  });
+
+  it('still writes the same files, and never asks for a huge buffer that would be granted', async () => {
+    const convert = async () => ({
+      wav: await extractAudio(tone(), { format: 'wav', kbps: 0 }, noReport),
+      mp4: await trimVideo(clip, { range: { start: 0, end: 3 }, exact: false }, noReport),
+    });
+    const normal = await convert();
+    const Original = ArrayBuffer;
+    const granted: number[] = [];
+    // Counts what reaches the real constructor.
+    const scope = {
+      ArrayBuffer: new Proxy(Original, {
+        construct(target, args: [number, { maxByteLength?: number }?]) {
+          granted.push(args[1]?.maxByteLength ?? args[0]);
+          return Reflect.construct(target, args) as ArrayBuffer;
+        },
+      }),
+    };
+    refuseHugeBuffers(scope, FIREFOX);
+    globalThis.ArrayBuffer = scope.ArrayBuffer;
+    try {
+      const limited = await convert();
+      expect(new Uint8Array(limited.wav.bytes)).toEqual(new Uint8Array(normal.wav.bytes));
+      expect(limited.mp4.bytes.byteLength).toBe(normal.mp4.bytes.byteLength);
+    } finally {
+      globalThis.ArrayBuffer = Original;
+    }
+    expect(granted.length).toBeGreaterThan(0);
+    expect(Math.max(...granted)).toBeLessThan(50e6);
+  });
+});
 
 describe('video size planning', () => {
   const source = { width: 1920, height: 1080, fps: 30, bytes: 400e6, hasAudio: true };

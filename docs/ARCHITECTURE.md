@@ -69,10 +69,14 @@ responds slowly.
 Mediabunny reads and writes the files, and the browser's own codecs (WebCodecs) do the encoding. Both run
 in the media worker. There is no ffmpeg core: the standard one is GPL, and nothing here needs it.
 
-- **Encoders.** Browsers can't create MP3 or FLAC, and many can't create AAC. `encoders.ts` downloads
-  the missing encoder from `/vendor/encoders-<version>/` (85 to 295 KB compressed). The versioned path is
-  cached for good. It checks the exact settings, because Chrome's AAC encoder on Windows accepts only
-  a few bitrates.
+- **Encoders.** `encoders.ts` always downloads ours for MP3 and FLAC, because the only built-in ones we have
+  seen are faulty, and for AAC when the browser can't create it. They come from
+  `/vendor/encoders-<version>/` (85 to 295 KB compressed), and the versioned path is cached for good. For AAC
+  it checks the exact settings, because Chrome's encoder on Windows accepts only a few bitrates.
+- **Memory in Firefox.** Mediabunny asks for buffers that can grow to 4 GB, one for each file and two for an
+  MP4. Firefox on Windows sets all of that aside at once, which could crash the tab. `buffers.ts` refuses such
+  requests in Firefox, and Mediabunny then uses ordinary buffers. Measured with a 6-second video, the peak fell
+  from 4.2 to 8.3 GB to about 0.4 GB. Keep this until Mediabunny or Firefox changes.
 - **Compressing.** `plan.ts` works out the bitrate, dimensions and frame rate from the target size and
   length. If the result is too big, it tries again with a smaller budget, up to three times in all. A target
   that would be unwatchable is refused.

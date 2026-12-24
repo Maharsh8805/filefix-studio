@@ -27,29 +27,79 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-  site:
+  # Built once, then tested by the jobs below at the same time.
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm build:services-test
       - run: pnpm check:bundle out-services
       - run: pnpm build
       - run: pnpm check:bundle
-      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: |
+            out/
+            out-services/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: desktop, install: chromium, projects: --project=desktop --project=services }
+          - { name: mobile, install: chromium, projects: --project=mobile }
+          - { name: firefox, install: firefox, projects: --project=firefox }
+          - { name: webkit, install: webkit, projects: --project=webkit }
+    name: browser (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: site }
+      - run: pnpm exec playwright install --with-deps ${{ matrix.install }}
+      - run: pnpm test:e2e ${{ matrix.projects }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-${{ matrix.name }}
+          path: playwright-report/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  lighthouse:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: site }
       - run: pnpm lighthouse
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: reports
-          path: |
-            playwright-report/
-            .lighthouseci/
+          name: lighthouse
+          path: .lighthouseci/
           include-hidden-files: true
           if-no-files-found: ignore
 

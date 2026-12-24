@@ -6,7 +6,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <ol className="flex flex-wrap gap-x-2">
+      <ol className="flex flex-wrap gap-2">
         {crumbs.map((crumb, index) => {
           const current = index === crumbs.length - 1;
           return (
@@ -15,7 +15,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
               {current ? (
                 <span aria-current="page">{crumb.name}</span>
               ) : (
-                <Link href={crumb.path} className="underline hover:text-foreground">
+                <Link href={crumb.path} className="-my-1 py-1 underline hover:text-foreground">
                   {crumb.name}
                 </Link>
               )}

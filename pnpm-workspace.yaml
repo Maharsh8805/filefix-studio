@@ -1,0 +1,3 @@
+# protobufjs only prints a notice when it installs.
+allowBuilds:
+  protobufjs: false

@@ -212,3 +212,71 @@ test('ordering and results are accessible and fit 320 px', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Page 2' })).toBeVisible();
   await check();
 });
+
+/** Page widths, less 100, to show which pages are left and in what order. */
+async function pagesOf(bytes: Buffer) {
+  const pages = (await PDFDocument.load(bytes)).getPages();
+  return pages.map((page) => [page.getWidth() - 100, page.getRotation().angle]);
+}
+async function numberedPdf(pages: number) {
+  const document = await PDFDocument.create();
+  for (let i = 1; i <= pages; i++) document.addPage([100 + i, 140]);
+  return upload('pages.pdf', Buffer.from(await document.save()));
+}
+
+test('extracts pages, and explains wrong page numbers', async ({ page }) => {
+  await choose(page, '/pdf/split', await numberedPdf(5));
+  await page.getByLabel('Pages').fill('one');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByText('Write pages like this: 1-3, 5')).toBeVisible();
+  await page.getByLabel('Pages').fill('2-3, 5');
+  await start(page, READY);
+  const file = await download(page, 'Download pages-extract.pdf');
+  expect(await pagesOf(file.bytes)).toEqual([
+    [2, 0],
+    [3, 0],
+    [5, 0],
+  ]);
+  await page.getByRole('button', { name: 'Change settings' }).click();
+  await page.getByLabel('Split into').selectOption('Files of equal length');
+  await page.getByLabel('Pages in each file').fill('2');
+  await start(page, 'Your 3 files are ready');
+});
+
+test('rotates PDF pages', async ({ page }) => {
+  await choose(page, '/pdf/rotate', await numberedPdf(3));
+  await page.getByRole('button', { name: 'Turn all pages' }).click();
+  await page.getByRole('button', { name: 'Turn page 2' }).click();
+  await start(page, READY);
+  const file = await download(page, 'Download pages-rotated.pdf');
+  expect(await pagesOf(file.bytes)).toEqual([
+    [1, 90],
+    [2, 180],
+    [3, 90],
+  ]);
+});
+
+test('reorders and removes PDF pages', async ({ page }) => {
+  await choose(page, '/pdf/organize', await numberedPdf(4));
+  await expect(page.getByRole('img', { name: 'Page 4' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await page.getByRole('button', { name: 'Remove page 2' }).click();
+  await page.getByRole('button', { name: 'Move page 3 earlier' }).click();
+  await expect(page.getByText('3 of 4 pages kept')).toBeVisible();
+
+  await page.getByRole('list', { name: 'Pages' }).evaluate((list) => list.scrollIntoView());
+  const from = (await page.locator('[data-page="3"] [data-testid=drag-page]').boundingBox())!;
+  const to = (await page.locator('[data-page="2"]').boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await start(page, READY);
+  const file = await download(page, 'Download pages-organised.pdf');
+  expect(await pagesOf(file.bytes)).toEqual([
+    [4, 0],
+    [3, 0],
+    [1, 0],
+  ]);
+});

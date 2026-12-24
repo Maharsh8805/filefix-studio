@@ -1,6 +1,8 @@
+import * as Comlink from 'comlink';
+import { ToolError } from '../shared/errors';
 import { createEngineClient, progressReporter, type ReportStage } from '../shared/worker-client';
 import type { PdfApi } from './api';
-import type { CompressJob, PageLayout } from './types';
+import type { CompressJob, PageLayout, PagePlan, SplitRule } from './types';
 
 const call = createEngineClient<PdfApi>({
   spawn: () =>
@@ -42,3 +44,35 @@ export const pdfToImages = (
 
 export const pdfThumbnails = (file: Blob, count: number, width: number, signal: AbortSignal) =>
   call(signal, (api) => api.thumbnails(file, count, width));
+
+export const splitPdfFile = (
+  file: File,
+  rule: SplitRule,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.split(file, rule, progressReporter(signal, report)));
+
+export const arrangePdfFile = (
+  file: File,
+  plan: PagePlan | null,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.arrange(file, plan, progressReporter(signal, report)));
+
+/** Sends a small picture of each page as it is drawn. Resolves to the number of pages. */
+export const streamPdfPages = (
+  file: Blob,
+  width: number,
+  signal: AbortSignal,
+  onPage: (index: number, total: number, bitmap: ImageBitmap) => void,
+) =>
+  call(signal, (api) =>
+    api.streamPages(
+      file,
+      width,
+      Comlink.proxy((index: number, total: number, bitmap: ImageBitmap) => {
+        if (signal.aborted) throw new ToolError('cancelled');
+        onPage(index, total, bitmap);
+      }),
+    ),
+  );

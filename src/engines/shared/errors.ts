@@ -8,6 +8,7 @@ export type ErrorCode =
   | 'password-protected'
   | 'unsupported-codec'
   | 'unsupported-output'
+  | 'no-such-page'
   | 'no-audio'
   | 'no-video'
   | 'empty-range'
@@ -48,6 +49,7 @@ const MESSAGES: Record<ErrorCode, string> = {
     'Your browser can’t read the format used inside this file. Try the latest Chrome, Edge or Safari on a computer.',
   'unsupported-output':
     'Your browser can’t create this format. Choose another one, or use the latest Chrome or Edge.',
+  'no-such-page': 'Some of those pages aren’t in this PDF. Check the page numbers and try again.',
   'no-audio': 'This file has no sound in it.',
   'no-video': 'This file has no picture in it, only sound. Try the audio tools instead.',
   'empty-range':

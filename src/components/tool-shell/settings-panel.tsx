@@ -83,6 +83,16 @@ function SettingControl({
           className={INPUT_CLASS}
         />
       )}
+      {field.control === 'text' && (
+        <input
+          {...shared}
+          type="text"
+          autoComplete="off"
+          value={String(value ?? '')}
+          onChange={(event) => onChange(event.target.value)}
+          className={INPUT_CLASS}
+        />
+      )}
       {field.control === 'range' && (
         <input
           {...shared}

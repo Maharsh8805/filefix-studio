@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { takeOver } from '@/lib/handoff';
 import { fileType, sizeBucket, track } from '@/lib/track';
-import { toolRuntimes } from '@/tools/runtime';
 import type { ToolSetup } from '@/lib/requirements';
 import type { ToolRuntime } from '@/tools/runtime/types';
 import type { CrossLink } from './cross-mode-card';
@@ -48,7 +47,7 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       try {
         const [{ ToolApp }, runtime] = await Promise.all([
           import('./tool-app'),
-          toolRuntimes[tool]!(),
+          import('@/tools/runtime').then(({ toolRuntimes }) => toolRuntimes[tool]!()),
         ]);
         setLoaded({ App: ToolApp, runtime, setup });
       } catch {

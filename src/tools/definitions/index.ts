@@ -11,6 +11,9 @@ import { audioTrim } from './audio-trim';
 import { audioConvert } from './audio-convert';
 import { pdfCompress } from './pdf-compress';
 import { pdfMerge } from './pdf-merge';
+import { pdfSplit } from './pdf-split';
+import { pdfRotate } from './pdf-rotate';
+import { pdfOrganise } from './pdf-organise';
 import { pdfToJpg } from './pdf-to-jpg';
 import { jpgToPdf } from './jpg-to-pdf';
 import { formreadyPhotoSize } from './formready-photo-size';
@@ -34,6 +37,9 @@ export const definitions: ToolDefinition[] = [
   audioConvert,
   pdfCompress,
   pdfMerge,
+  pdfSplit,
+  pdfOrganise,
+  pdfRotate,
   pdfToJpg,
   jpgToPdf,
   formreadyPhotoSize,

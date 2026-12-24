@@ -3,12 +3,13 @@ import { withDpi } from '../image/dpi';
 import { encodeImage } from '../image/encode';
 import { toReply, type ReportStage } from '../shared/worker-client';
 import { letPageRespond } from '../shared/yield';
+import { arrangePdf, splitPdf } from './arrange';
 import { compressPdf } from './compress';
 import { openPdf, readPdfBytes } from './document';
 import { imagesToPdf } from './from-images';
 import { mergePdfs } from './merge';
 import { openRenderer } from './render';
-import type { CompressJob, PageImage, PageLayout } from './types';
+import type { CompressJob, PageImage, PageLayout, PagePlan, SplitRule } from './types';
 
 const A4_WIDTH_INCHES = 8.27;
 
@@ -59,6 +60,43 @@ export const pdfApi = {
           result.value.map((image) => image.bytes),
         )
       : result;
+  },
+
+  async split(file: File, rule: SplitRule, report: ReportStage) {
+    const result = await toReply(() => splitPdf(file, rule, report));
+    return result.ok
+      ? Comlink.transfer(
+          result,
+          result.value.map((part) => part.bytes),
+        )
+      : result;
+  },
+
+  async arrange(file: File, plan: PagePlan | null, report: ReportStage) {
+    const result = await toReply(() => arrangePdf(file, plan, report));
+    return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
+  },
+
+  /** Draws pages one by one, so a long document appears gradually and can be stopped. */
+  streamPages(
+    file: Blob,
+    width: number,
+    onPage: (index: number, total: number, bitmap: ImageBitmap) => void,
+  ) {
+    return toReply(async () => {
+      const renderer = await openRenderer(await readPdfBytes(file));
+      try {
+        for (let page = 1; page <= renderer.pages; page++) {
+          const { image } = await renderer.render(page, width / A4_WIDTH_INCHES);
+          const bitmap = await createImageBitmap(image);
+          await onPage(page - 1, renderer.pages, Comlink.transfer(bitmap, [bitmap]));
+          await letPageRespond();
+        }
+        return renderer.pages;
+      } finally {
+        await renderer.close();
+      }
+    });
   },
 
   /** Small pictures of the first pages, to show on the result screen. */

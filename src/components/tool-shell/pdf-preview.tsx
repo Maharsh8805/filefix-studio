@@ -3,7 +3,7 @@ import { pdfThumbnails } from '@/engines/pdf/client';
 
 const MAX_PAGES = 6;
 
-function Thumbnail({ bitmap, page }: { bitmap: ImageBitmap; page: number }) {
+export function Thumbnail({ bitmap, page }: { bitmap: ImageBitmap; page: number }) {
   const draw = useCallback(
     (canvas: HTMLCanvasElement | null) => {
       if (!canvas) return;

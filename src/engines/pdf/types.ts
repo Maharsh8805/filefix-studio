@@ -25,3 +25,11 @@ export type PageLayout = {
   orientation: 'auto' | 'portrait' | 'landscape';
   marginMm: number;
 };
+
+/** Pages in their new order. Index counts from zero, and turn is in degrees clockwise. */
+export type PagePlan = { index: number; turn: number }[];
+
+export type SplitRule =
+  | { by: 'every'; size: number }
+  /** Page numbers as people write them, such as "1-3, 5". */
+  | { by: 'ranges' | 'extract'; pages: string };

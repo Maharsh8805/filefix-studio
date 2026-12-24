@@ -12,6 +12,7 @@ import {
 } from '@/engines/image/crop-rect';
 import type { ImagePreview, Rect, Rotation } from '@/engines/image/types';
 import { errorMessage, toErrorCode } from '@/engines/shared/errors';
+import { t } from '@/lib/translate';
 import type { CropSettings } from '@/tools/runtime/image-crop';
 import { imageLimits } from '@/tools/runtime/image-shared';
 import type { EditorProps } from '@/tools/runtime/types';
@@ -116,8 +117,8 @@ export function CropArea({ file, settings, ratio, onChange, faceGuide, children 
     [preview, rotate, flipX, flipY],
   );
 
-  if (problem) return <p role="alert">{problem}</p>;
-  if (!preview) return <p className="text-muted-foreground">Opening image…</p>;
+  if (problem) return <p role="alert">{t(problem)}</p>;
+  if (!preview) return <p className="text-muted-foreground">{t('Opening image…')}</p>;
 
   const sized = (turn: Rotation) =>
     turn % 180 === 0
@@ -220,16 +221,16 @@ export function CropArea({ file, settings, ratio, onChange, faceGuide, children 
 
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => turn(270)}>
-          <RotateCcw aria-hidden /> Rotate left
+          <RotateCcw aria-hidden /> {t('Rotate left')}
         </Button>
         <Button variant="outline" onClick={() => turn(90)}>
-          <RotateCw aria-hidden /> Rotate right
+          <RotateCw aria-hidden /> {t('Rotate right')}
         </Button>
         <Button variant="outline" aria-pressed={flipX} onClick={() => onChange({ flipX: !flipX })}>
-          <FlipVertical2 aria-hidden /> Flip horizontally
+          <FlipVertical2 aria-hidden /> {t('Flip horizontally')}
         </Button>
         <Button variant="outline" aria-pressed={flipY} onClick={() => onChange({ flipY: !flipY })}>
-          <FlipHorizontal2 aria-hidden /> Flip vertically
+          <FlipHorizontal2 aria-hidden /> {t('Flip vertically')}
         </Button>
       </div>
 
@@ -237,7 +238,7 @@ export function CropArea({ file, settings, ratio, onChange, faceGuide, children 
         {children?.(image)}
         {SIDES.map(({ key, label }) => (
           <label key={key} className="font-medium">
-            {label} (px)
+            {t(label)} (px)
             <CropNumber
               value={Math.round(rect[key])}
               onCommit={(value) => onChange({ crop: editRect(rect, key, value, image, ratio) })}

@@ -43,6 +43,22 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 - [ ] Cancel part-way through a compression, then start again.
 - [ ] Try a video that is over the limit shown. The message says what to do.
 
+- [ ] Convert, resize and speed up a phone video. The voice keeps its normal pitch.
+- [ ] Remove noise from a voice recording made near a fan.
+
+## AI tools and scanner
+
+- [ ] Remove the background of a photo of yourself, then of an object. Check the hair and edges.
+- [ ] Reload and do it again. The engine isn't downloaded a second time. Check this on an iPhone above all.
+- [ ] Enlarge a small picture on a phone, and note how long it takes.
+- [ ] Make a passport photo and a sheet. Print the sheet at 100% and measure a photo.
+- [ ] Scan a page on a table with the camera. Drag a corner with a finger.
+
+## Optimizer and Hindi
+
+- [ ] Send an optimized photo and video through each app on the list.
+- [ ] Read every Hindi page and use each tool in Hindi.
+
 ## FormReady
 
 Use your own test files, and don't save any of them in the project.

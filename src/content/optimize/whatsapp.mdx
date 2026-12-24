@@ -1,0 +1,39 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Why does WhatsApp make my photos look worse?',
+    answer:
+      'WhatsApp compresses photos again when you send them the usual way. Starting with a photo that is already a sensible size leaves it less to do. To skip its compression, attach the picture as a document instead.',
+  },
+  {
+    question: 'My video is long. Will it still fit?',
+    answer:
+      'The tool works out how much quality the size limit allows for that length. If the picture would be rough, the result says so, and trimming the video first helps more than anything else.',
+  },
+  {
+    question: 'Which video format will I get?',
+    answer:
+      'MP4, which WhatsApp plays on every phone. If your browser can’t make MP4 files, you get a WEBM and a note about it.',
+  },
+  {
+    question: 'Can I prepare several files together?',
+    answer: 'Yes. You can mix photos, videos, audio and PDFs, and download everything as one ZIP.',
+  },
+];
+
+## How to prepare a file for WhatsApp
+
+1. Choose your photos, videos, audio or PDFs.
+2. Select **Start**. There is nothing to set up.
+3. Read what was done, download the file and send it from WhatsApp.
+
+## What changes, and what doesn’t
+
+Photos from a phone camera are usually far larger than a chat needs. Here they become JPG files with a moderate number of pixels, which look the same on a phone and send faster on a slow connection. A photo that is already small enough keeps its dimensions.
+
+Videos matter most, because a minute of phone footage can be very large. The resolution comes down only when it has to, and the sound is kept. If a video refuses to send, its length is often the problem, so cut it with the [video trimmer](/video/trim) before you bring it here.
+
+PDFs keep their text sharp and selectable where possible. If the only way under the limit is to turn pages into pictures, the result tells you.
+
+Files that already fit come back unchanged, so nothing loses quality for no reason. Location details stored inside a photo are removed when it is saved again, but not when it is returned unchanged.

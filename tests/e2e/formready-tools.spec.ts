@@ -79,6 +79,8 @@ test('a preset fills in the limits for each document', async ({ page }) => {
   await page.goto('/formready/presets');
   await page.getByRole('link', { name: /Example Exam/ }).click();
   await expect(page.getByRole('note')).toHaveText('Not yet verified — check the official notice');
+  // The previous page's tag can remain for a moment.
+  await expect(page.locator('meta[name=robots]')).toHaveCount(1);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
   await expect(
     page.getByText('Always confirm with the latest official notification'),

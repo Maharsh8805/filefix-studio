@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { makePng, pngFile } from '../fixtures/images';
-import { READY, choose, download, start } from './helpers';
+import { READY, choose, download, fromDisk, start } from './helpers';
 
 const upload = (name: string, buffer: Buffer) => ({ name, mimeType: 'application/pdf', buffer });
 
@@ -186,7 +186,9 @@ test('puts images of every kind into one PDF', async ({ page }) => {
     pngFile('wide.png', 400, 200),
     { ...pngFile('tall.png', 100, 300) },
   ]);
-  await page.getByLabel('Add more files').setInputFiles('tests/fixtures/gradient.heic');
+  await page
+    .getByLabel('Add more files')
+    .setInputFiles(await fromDisk('tests/fixtures/gradient.heic'));
   await start(page, READY);
   await expect(page.getByRole('img', { name: 'Page 3' })).toBeVisible();
   const { bytes } = await download(page, 'Download wide.pdf');

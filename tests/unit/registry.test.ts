@@ -79,13 +79,14 @@ describe('tool registry', () => {
 
 describe('navigation', () => {
   it('shows only links that lead somewhere', () => {
-    expect(getNavLinks('filefix', [])).toEqual([]);
+    expect(getNavLinks('filefix', []).map((link) => link.label)).toEqual(['Optimizer']);
     expect(getNavLinks('formready', []).map((link) => link.label)).toEqual(['Presets']);
     expect(getNavLinks('filefix', allTools).map((link) => link.href)).toEqual([
       '/image',
       '/video',
       '/audio',
       '/pdf',
+      '/optimize',
     ]);
     expect(getNavLinks('formready', allTools).map((link) => link.label)).toEqual([
       'Presets',

@@ -1,0 +1,70 @@
+{
+  "id": "instagram",
+  "name": "Instagram",
+  "summary": "Pictures at the size of a post, story or reel cover, and videos to match.",
+  "seo": {
+    "title": "Resize Photos for Instagram",
+    "h1": "Get photos and videos ready for Instagram",
+    "description": "Fit photos to an Instagram post, story or reel cover, and make videos smaller before you post. Runs on your own device."
+  },
+  "uses": [
+    {
+      "id": "portrait",
+      "label": "Portrait post",
+      "image": {
+        "width": 1080,
+        "height": 1350,
+        "format": "jpg",
+        "maxKB": 1000
+      },
+      "video": {
+        "maxMB": 100,
+        "side": 1080
+      }
+    },
+    {
+      "id": "square",
+      "label": "Square post",
+      "image": {
+        "width": 1080,
+        "height": 1080,
+        "format": "jpg",
+        "maxKB": 1000
+      },
+      "video": {
+        "maxMB": 100,
+        "side": 1080
+      }
+    },
+    {
+      "id": "story",
+      "label": "Story",
+      "image": {
+        "width": 1080,
+        "height": 1920,
+        "format": "jpg",
+        "maxKB": 1000
+      },
+      "video": {
+        "maxMB": 100,
+        "side": 1080
+      }
+    },
+    {
+      "id": "reel",
+      "label": "Reel or reel cover",
+      "image": {
+        "width": 1080,
+        "height": 1920,
+        "format": "jpg",
+        "maxKB": 1000
+      },
+      "video": {
+        "maxMB": 100,
+        "side": 1080
+      }
+    }
+  ],
+  "sourceUrl": "https://help.instagram.com/1631821640426723/",
+  "verified": false
+}

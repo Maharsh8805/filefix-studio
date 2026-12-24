@@ -9,6 +9,7 @@ export type FileChoicesProps = {
   files: File[];
   group: FileGroup;
   tools: ToolChoice[];
+  question?: string;
   onReset: () => void;
 };
 
@@ -20,7 +21,7 @@ const WORDS: Record<FileGroup, [one: string, many: string]> = {
 };
 
 /** Loaded once a file is chosen, to keep the home page's first download small. */
-export function FileChoices({ files, group, tools, onReset }: FileChoicesProps) {
+export function FileChoices({ files, group, tools, question, onReset }: FileChoicesProps) {
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   const many = files.length > 1;
@@ -40,7 +41,9 @@ export function FileChoices({ files, group, tools, onReset }: FileChoicesProps) 
         return (
           <div key={mode} data-mode={mode} className="mt-5">
             <h3 className="font-semibold">
-              {mode === 'filefix' ? 'What would you like to do?' : 'For an application form'}
+              {mode === 'filefix'
+                ? (question ?? 'What would you like to do?')
+                : 'For an application form'}
             </h3>
             <ul className="mt-3 flex flex-wrap gap-3">
               {inMode.map((tool) => (
@@ -48,7 +51,7 @@ export function FileChoices({ files, group, tools, onReset }: FileChoicesProps) 
                   <Button
                     variant="outline"
                     onClick={() => {
-                      handOver(files);
+                      handOver(files, tool.href);
                       router.push(tool.href);
                     }}
                   >

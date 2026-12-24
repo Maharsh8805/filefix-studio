@@ -6,17 +6,21 @@ import { fileType, sizeBucket, track } from '@/lib/track';
 import type { ToolSetup } from '@/lib/requirements';
 import type { ToolRuntime } from '@/tools/runtime/types';
 import type { CrossLink } from './cross-mode-card';
-import { DropArea } from './drop-area';
+import { DROP_TEXT, DropArea, type DropText } from './drop-area';
 import type { ToolAppProps } from './tool-app';
 
 export type ToolWorkspaceProps = {
   toolId: string;
   accepts: string[];
   multiple: boolean;
-  formats: string;
-  maxFileMB: number;
+  /** Accepted formats and the size limit. */
+  hint: string;
   presetSettings?: Record<string, unknown>;
   crossLink?: CrossLink;
+  /** Tells the page about files from another page, until they are used or replaced. */
+  onHandedOver?: (files: File[]) => void;
+  language?: 'hi';
+  text?: DropText;
 };
 type Loaded = {
   App: React.ComponentType<ToolAppProps>;
@@ -30,7 +34,9 @@ type Loaded = {
  * engine load once a file is chosen.
  */
 export function ToolWorkspace(props: ToolWorkspaceProps) {
-  const { toolId, accepts, multiple, formats, maxFileMB, presetSettings, crossLink } = props;
+  const { toolId, accepts, multiple, hint, presetSettings, crossLink, language } = props;
+  const text = props.text ?? DROP_TEXT;
+  const tell = props.onHandedOver;
   const [files, setFiles] = useState<File[]>([]);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
@@ -40,29 +46,38 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       const [first] = chosen;
       if (!first) return;
       setFiles(multiple ? chosen : [first]);
+      tell?.([]);
       setFailed(false);
       const tool = setup?.toolId ?? toolId;
       const count = multiple ? chosen.length : 1;
       track('file_selected', { tool, type: fileType(first), size: sizeBucket(first.size), count });
       try {
-        const [{ ToolApp }, runtime] = await Promise.all([
+        const [{ ToolApp }, runtime, { setPhrases }, phrases] = await Promise.all([
           import('./tool-app'),
           import('@/tools/runtime').then(({ toolRuntimes }) => toolRuntimes[tool]!()),
+          import('@/lib/translate'),
+          language && import('@/content/hi/interface').then(({ hindi }) => hindi),
         ]);
+        setPhrases(phrases ?? null);
         setLoaded({ App: ToolApp, runtime, setup });
       } catch {
         setFailed(true);
       }
     },
-    [multiple, toolId],
+    [multiple, toolId, tell, language],
   );
   const onFiles = useCallback((chosen: File[]) => void choose(chosen), [choose]);
 
   useEffect(() => track('tool_view', { tool: toolId }), [toolId]);
   useEffect(() => {
     const waiting = takeOver();
-    if (waiting.length > 0) queueMicrotask(() => onFiles(waiting));
-  }, [onFiles]);
+    if (waiting.length > 0) {
+      queueMicrotask(() => {
+        onFiles(waiting);
+        tell?.(waiting);
+      });
+    }
+  }, [onFiles, tell]);
 
   if (files.length > 0 && loaded && !failed) {
     const { App, runtime, setup } = loaded;
@@ -77,7 +92,11 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
         crossLink={crossLink}
         autoStart={setup !== undefined}
         onFix={(file, next) => void choose([file], next)}
-        onReset={() => setFiles([])}
+        onStart={() => tell?.([])}
+        onReset={() => {
+          setFiles([]);
+          tell?.([]);
+        }}
       />
     );
   }
@@ -87,17 +106,15 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       onFiles={onFiles}
       accepts={accepts}
       multiple={multiple}
-      waiting={files.length > 0 && !failed ? 'Loading tool…' : undefined}
+      text={text}
+      waiting={files.length > 0 && !failed ? text.loading : undefined}
     >
-      <p className="text-sm text-muted-foreground">
-        {formats}. Up to {maxFileMB >= 1000 ? `${maxFileMB / 1000} GB` : `${maxFileMB} MB`} each, or
-        less on phones.
-      </p>
+      <p className="text-sm text-muted-foreground">{hint}</p>
       {failed && (
         <div role="alert" className="font-medium">
-          <p>The tool didn’t load. Check your connection.</p>
+          <p>{text.failed}</p>
           <button type="button" onClick={() => choose(files)} className="mt-1 py-2 underline">
-            Try again
+            {text.retry}
           </button>
         </div>
       )}

@@ -2,30 +2,33 @@
 
 Direct runtime dependencies. Update this file and `src/content/legal/open-source.mdx` together.
 
-| Package                  | Version | Licence    |
-| ------------------------ | ------- | ---------- |
-| next, @next/mdx          | 16.5.3  | MIT        |
-| react, react-dom         | 19.3.1  | MIT        |
-| @mdx-js/loader           | 3.1.1   | MIT        |
-| radix-ui                 | 1.9.1   | MIT        |
-| clsx                     | 2.1.1   | MIT        |
-| tailwind-merge           | 3.7.3   | MIT        |
-| class-variance-authority | 0.7.1   | Apache-2.0 |
-| lucide-react             | 1.93.0  | ISC        |
-| @cantoo/pdf-lib          | 2.11.1  | MIT        |
-| @jsquash/avif            | 2.1.1   | Apache-2.0 |
-| @jsquash/jpeg            | 1.6.0   | Apache-2.0 |
-| @jsquash/oxipng          | 2.3.0   | Apache-2.0 |
-| @jsquash/png             | 3.1.1   | Apache-2.0 |
-| @jsquash/resize          | 2.1.1   | Apache-2.0 |
-| @jsquash/webp            | 1.5.0   | Apache-2.0 |
-| comlink                  | 4.4.2   | Apache-2.0 |
-| fflate                   | 0.8.4   | MIT        |
-| libheif-js               | 1.23.7  | LGPL-3.0   |
-| mediabunny               | 1.66.8  | MPL-2.0    |
-| pdfjs-dist               | 6.5.438 | Apache-2.0 |
-| react-dropzone           | 20.2.3  | MIT        |
-| zod                      | 4.6.7   | MIT        |
+| Package                  | Version  | Licence    |
+| ------------------------ | -------- | ---------- |
+| next, @next/mdx          | 16.5.3   | MIT        |
+| react, react-dom         | 19.3.1   | MIT        |
+| @mdx-js/loader           | 3.1.1    | MIT        |
+| radix-ui                 | 1.9.1    | MIT        |
+| clsx                     | 2.1.1    | MIT        |
+| tailwind-merge           | 3.7.3    | MIT        |
+| class-variance-authority | 0.7.1    | Apache-2.0 |
+| lucide-react             | 1.93.0   | ISC        |
+| @cantoo/pdf-lib          | 2.11.1   | MIT        |
+| @jsquash/avif            | 2.1.1    | Apache-2.0 |
+| @jsquash/jpeg            | 1.6.0    | Apache-2.0 |
+| @jsquash/oxipng          | 2.3.0    | Apache-2.0 |
+| @jsquash/png             | 3.1.1    | Apache-2.0 |
+| @jsquash/resize          | 2.1.1    | Apache-2.0 |
+| @jsquash/webp            | 1.5.0    | Apache-2.0 |
+| @shiguredo/rnnoise-wasm  | 2025.1.5 | Apache-2.0 |
+| gifenc                   | 1.0.3    | MIT        |
+| onnxruntime-web          | 1.31.1   | MIT        |
+| comlink                  | 4.4.2    | Apache-2.0 |
+| fflate                   | 0.8.4    | MIT        |
+| libheif-js               | 1.23.7   | LGPL-3.0   |
+| mediabunny               | 1.66.8   | MPL-2.0    |
+| pdfjs-dist               | 6.5.438  | Apache-2.0 |
+| react-dropzone           | 20.2.3   | MIT        |
+| zod                      | 4.6.7    | MIT        |
 
 Styles compiled into the site: tailwindcss 4.3.5 and tw-animate-css 1.5.0, both MIT. Components based
 on shadcn/ui, MIT.
@@ -79,4 +82,23 @@ we supply an AAC encoder where they don't.
 HEIC uses HEVC, which is covered by patents in some countries. That is separate from the software
 licence and worth raising with a lawyer before launch.
 
-There are no AI models yet. Development tools are not shipped to visitors.
+## Noise removal
+
+`@shiguredo/rnnoise-wasm` contains [RNNoise](https://github.com/xiph/rnnoise) (BSD-3-Clause), with its trained
+network. It is bundled as a separate chunk that loads on use.
+
+## AI models
+
+All four allow commercial use. They are in `models/` with their licences, and
+[models/README.md](../models/README.md) gives each source.
+
+| Model                    | Used for                 | Licence      |
+| ------------------------ | ------------------------ | ------------ |
+| MODNet                   | Cutting out people       | Apache-2.0   |
+| U²-Net small             | Cutting out other things | Apache-2.0   |
+| Real-ESRGAN general-x4v3 | Enlarging                | BSD-3-Clause |
+| YuNet                    | Finding a face           | MIT          |
+
+RMBG was rejected because its licence is non-commercial.
+
+Development tools are not shipped to visitors.

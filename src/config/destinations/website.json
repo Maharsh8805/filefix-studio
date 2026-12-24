@@ -1,0 +1,40 @@
+{
+  "id": "website",
+  "name": "Website",
+  "summary": "WEBP images and light videos that load quickly.",
+  "seo": {
+    "title": "Optimize Images for a Website",
+    "h1": "Get images and videos ready for a website",
+    "description": "Turn photos into light WEBP images, and shrink videos, so your pages load faster. Batches work, with no upload."
+  },
+  "uses": [
+    {
+      "id": "content",
+      "label": "Picture in the page",
+      "image": {
+        "maxSide": 1200,
+        "format": "webp",
+        "maxKB": 150
+      },
+      "video": {
+        "maxMB": 10,
+        "side": 720
+      }
+    },
+    {
+      "id": "wide",
+      "label": "Full-width banner",
+      "image": {
+        "maxSide": 1920,
+        "format": "webp",
+        "maxKB": 300
+      },
+      "video": {
+        "maxMB": 10,
+        "side": 1080
+      }
+    }
+  ],
+  "sourceUrl": "https://web.dev/learn/performance/image-performance",
+  "verified": false
+}

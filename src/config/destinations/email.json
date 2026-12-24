@@ -1,0 +1,34 @@
+{
+  "id": "email",
+  "name": "Email",
+  "summary": "Attachments small enough for most inboxes.",
+  "seo": {
+    "title": "Compress Email Attachments",
+    "h1": "Make files small enough to email",
+    "description": "Shrink photos, videos, audio and PDFs so they fit in an email. Several files can be prepared at once, on your device."
+  },
+  "uses": [
+    {
+      "id": "attachment",
+      "label": "Attachment",
+      "image": {
+        "maxSide": 1920,
+        "format": "jpg",
+        "maxKB": 1000
+      },
+      "video": {
+        "maxMB": 18,
+        "side": 720
+      },
+      "audio": {
+        "maxMB": 10,
+        "format": "mp3"
+      },
+      "pdf": {
+        "maxKB": 5000
+      }
+    }
+  ],
+  "sourceUrl": "https://support.google.com/mail/answer/6584",
+  "verified": false
+}

@@ -21,6 +21,14 @@ const PAGES = [
   '/video',
   '/video/compress',
   '/audio/trim',
+  '/optimize',
+  '/hi/formready',
+  '/hi/formready/photo-size-adjuster',
+  '/optimize/instagram',
+  '/image/remove-background',
+  '/formready/passport-photo-maker',
+  '/formready/document-scanner',
+  '/pdf/organize',
   '/formready/photo-size-adjuster',
   '/formready/checker',
   '/formready/presets',
@@ -106,6 +114,7 @@ test('sitemap and robots list only finished pages', async ({ request }) => {
   expect(sitemap).toContain('<loc>https://filefix.studio/image/compress-to-50kb</loc>');
   expect(sitemap).toContain('<loc>https://filefix.studio/formready/checker</loc>');
   expect(sitemap).not.toContain('/formready/presets');
+  expect(sitemap).not.toContain('/optimize');
   expect(sitemap).toContain('<loc>https://filefix.studio/video/compress-to-25mb</loc>');
   expect(sitemap).toContain('<loc>https://filefix.studio/guides/make-pdf-under-200kb</loc>');
   expect(sitemap).not.toContain('/privacy');

@@ -1,4 +1,5 @@
 import { CropArea } from '@/components/tool-shell/crop-editor';
+import { t } from '@/lib/translate';
 import { framePixels, type FormSettings } from '@/tools/runtime/formready-shared';
 import type { EditorProps } from '@/tools/runtime/types';
 
@@ -9,8 +10,9 @@ export function PhotoEditor({ file, settings, onChange }: EditorProps<FormSettin
   return (
     <div className="space-y-3">
       <p>
-        Keep the whole face inside the oval. It’s only a guide, so follow your form if it gives a
-        face size.
+        {t(
+          'Keep the whole face inside the oval. It’s only a guide, so follow your form if it gives a face size.',
+        )}
       </p>
       <CropArea file={file} settings={settings} ratio={ratio} onChange={onChange} faceGuide />
     </div>
@@ -20,7 +22,9 @@ export function PhotoEditor({ file, settings, onChange }: EditorProps<FormSettin
 export function SignatureEditor({ file, settings, onChange }: EditorProps<FormSettings>) {
   return (
     <div className="space-y-3">
-      <p>Crop roughly around the ink. Leave out table edges, ruled lines and other writing.</p>
+      <p>
+        {t('Crop roughly around the ink. Leave out table edges, ruled lines and other writing.')}
+      </p>
       <CropArea file={file} settings={settings} ratio={null} onChange={onChange} />
     </div>
   );

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { downloadBlob, downloadZip } from '@/lib/download';
 import { formatBytes } from '@/lib/format';
 import type { ToolSetup } from '@/lib/requirements';
+import { t } from '@/lib/translate';
 import { track } from '@/lib/track';
 import type { ToolResult } from '@/tools/runtime/types';
 import { BeforeAfter } from './before-after';
@@ -43,11 +44,11 @@ export function ResultView({ toolId, outcomes, reportOnly, onFix }: Props) {
       {results.length > 1 && (
         <div>
           <Button onClick={downloadAll} disabled={zipping} className="h-12 px-6 text-base">
-            <Download aria-hidden /> {zipping ? 'Preparing ZIP…' : 'Download all (ZIP)'}
+            <Download aria-hidden /> {t(zipping ? 'Preparing ZIP…' : 'Download all (ZIP)')}
           </Button>
           {zipFailed && (
             <p role="alert" className="mt-2 text-sm font-medium">
-              The ZIP couldn’t be made. Download the files one at a time instead.
+              {t('The ZIP couldn’t be made. Download the files one at a time instead.')}
             </p>
           )}
         </div>
@@ -84,7 +85,7 @@ function Failure({ name, message }: { name: string; message: string }) {
       <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-red-700 dark:text-red-300" />
       <div className="min-w-0">
         <p className="truncate font-semibold">{name}</p>
-        <p>{message}</p>
+        <p>{t(message)}</p>
       </div>
     </div>
   );
@@ -94,13 +95,15 @@ function Preview({ blob, source }: { blob: Blob; source?: File }) {
   if (blob.type === 'application/pdf') return <PdfPreview blob={blob} />;
   const kind = blob.type.split('/')[0];
   if (kind === 'video' || kind === 'audio') {
-    return <MediaPlayer blob={blob} kind={kind} label="Result" />;
+    return <MediaPlayer blob={blob} kind={kind} label={t('Result')} />;
   }
   if (kind !== 'image') return null;
   if (source && !source.type.startsWith('video/')) {
     return <BeforeAfter before={source} after={blob} />;
   }
-  return <BlobImage blob={blob} alt="Result" className="mx-auto max-h-[60vh] max-w-full border" />;
+  return (
+    <BlobImage blob={blob} alt={t('Result')} className="mx-auto max-h-[60vh] max-w-full border" />
+  );
 }
 
 type ResultProps = Omit<Props, 'outcomes'> & {
@@ -132,13 +135,11 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
             <p className="mt-1">
               <strong data-testid="result-size">{formatBytes(blob.size)}</strong>{' '}
               <span className="text-muted-foreground">
-                {sameKind && (
-                  <>
-                    (was {formatBytes(source.size)}
-                    {change > 0 && `, ${change}% smaller`}){' '}
-                  </>
-                )}
-                · {details.join(' · ')}
+                {sameKind &&
+                  t(
+                    `(was ${formatBytes(source.size)}${change > 0 ? `, ${change}% smaller` : ''})`,
+                  )}{' '}
+                · {details.map(t).join(' · ')}
               </span>
             </p>
             {target && (
@@ -154,7 +155,7 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
                 ) : (
                   <CircleAlert aria-hidden className="size-4" />
                 )}
-                {target.met ? `Yes, ${target.label}` : `Not ${target.label}`}
+                {t(target.met ? `Yes, ${target.label}` : `Not ${target.label}`)}
               </p>
             )}
           </div>
@@ -166,22 +167,22 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
               downloadBlob(blob, fileName);
               track('download', { tool: toolId });
             }}
-            aria-label={`Download ${fileName}`}
+            aria-label={t(`Download ${fileName}`)}
             className={single ? 'h-12 px-6 text-base' : ''}
           >
-            <Download aria-hidden /> Download
+            <Download aria-hidden /> {t('Download')}
           </Button>
         )}
         {fix && original && (
           <Button onClick={() => onFix(original, fix)} className="h-12 px-6 text-base">
-            <Wrench aria-hidden /> Fix it
+            <Wrench aria-hidden /> {t('Fix it')}
           </Button>
         )}
       </div>
       {checks && <CheckReport checks={checks} />}
       {notes.map((note) => (
         <p key={note} className="max-w-prose text-sm">
-          {note}
+          {t(note)}
         </p>
       ))}
     </div>

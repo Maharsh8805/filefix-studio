@@ -12,13 +12,19 @@ export type ToolChoice = {
   multiple: boolean;
 };
 
-type Props = { accepts: string[]; choices: Record<FileGroup, ToolChoice[]> };
+type Props = {
+  accepts: string[];
+  choices: Record<FileGroup, ToolChoice[]>;
+  hint: string;
+  /** Asked once the kind of file is known. */
+  question?: string;
+};
 type Found =
   | { Choices: React.ComponentType<FileChoicesProps>; files: File[]; group: FileGroup }
   | { problem: string };
 
 /** Works out what the files are, then offers the tools that can open them. */
-export function FileFinder({ accepts, choices }: Props) {
+export function FileFinder({ accepts, choices, hint, question }: Props) {
   const [found, setFound] = useState<Found | null>(null);
 
   const look = useCallback(async (files: File[]) => {
@@ -48,15 +54,19 @@ export function FileFinder({ accepts, choices }: Props) {
   if (found && 'group' in found) {
     const { Choices, files, group } = found;
     return (
-      <Choices files={files} group={group} tools={choices[group]} onReset={() => setFound(null)} />
+      <Choices
+        files={files}
+        group={group}
+        tools={choices[group]}
+        question={question}
+        onReset={() => setFound(null)}
+      />
     );
   }
 
   return (
     <DropArea onFiles={look} accepts={accepts} multiple>
-      <p className="text-sm text-muted-foreground">
-        Any image, video, audio file or PDF. We’ll show you what you can do with it.
-      </p>
+      <p className="text-sm text-muted-foreground">{hint}</p>
       {found && (
         <p role="alert" className="max-w-prose font-medium">
           {found.problem}

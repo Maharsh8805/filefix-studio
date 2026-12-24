@@ -36,5 +36,6 @@ export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
   'image-background': () => import('./image-background').then((m) => m.runtime),
   'formready-background': () => import('./formready-background').then((m) => m.runtime),
   'formready-passport': () => import('./formready-passport').then((m) => m.runtime),
+  optimize: () => import('./optimize').then((m) => m.runtime),
   'formready-scan': () => import('./formready-scan').then((m) => m.runtime),
 };

@@ -12,6 +12,9 @@ export function fullTitle(title: string, path: string): string {
   return `${title} | ${MODES[modeForPath(path)].name}`;
 }
 
+/** Tells search engines which pages are translations of each other. */
+export const translations = (path: string) => ({ en: path, hi: `/hi${path}`, 'x-default': path });
+
 export type PageSeo = {
   title: string;
   description: string;

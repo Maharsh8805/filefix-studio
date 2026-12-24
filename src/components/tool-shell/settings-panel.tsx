@@ -1,3 +1,4 @@
+import { t } from '@/lib/translate';
 import type { Field, SettingValue } from '@/tools/runtime/types';
 
 type Settings = Record<string, SettingValue>;
@@ -18,7 +19,11 @@ export function SettingsPanel({ fields, settings, errors, onChange }: Props) {
       {shown.map((field) => (
         <SettingControl
           key={field.key}
-          field={field}
+          field={
+            field.control === 'select' && typeof field.options === 'function'
+              ? { ...field, options: field.options(settings) }
+              : field
+          }
           value={settings[field.key] ?? null}
           error={errors[field.key]}
           onChange={(value) => onChange({ [field.key]: value })}
@@ -55,15 +60,15 @@ function SettingControl({
             onChange={(event) => onChange(event.target.checked)}
             className="size-5 accent-primary"
           />
-          {field.label}
+          {t(field.label)}
         </label>
       ) : (
         <label htmlFor={id} className="mb-1.5 block font-medium">
-          {field.label}
+          {t(field.label)}
           {field.control === 'range' && `: ${String(value)}`}
-          {field.control === 'number' && field.unit && ` (${field.unit})`}
+          {field.control === 'number' && field.unit && ` (${t(field.unit)})`}
           {field.control === 'number' && field.optional && (
-            <span className="font-normal text-muted-foreground"> (optional)</span>
+            <span className="font-normal text-muted-foreground"> {t('(optional)')}</span>
           )}
         </label>
       )}
@@ -120,9 +125,9 @@ function SettingControl({
           onChange={(event) => onChange(event.target.value)}
           className={INPUT_CLASS}
         >
-          {field.options.map((option) => (
+          {(field.options as { value: string; label: string }[]).map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
@@ -130,12 +135,12 @@ function SettingControl({
 
       {field.hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted-foreground">
-          {field.hint}
+          {t(field.hint)}
         </p>
       )}
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-700 dark:text-red-300">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

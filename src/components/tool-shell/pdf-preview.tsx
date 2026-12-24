@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { pdfThumbnails } from '@/engines/pdf/client';
+import { t } from '@/lib/translate';
 
 const MAX_PAGES = 6;
 
@@ -14,7 +15,7 @@ export function Thumbnail({ bitmap, page }: { bitmap: ImageBitmap; page: number 
     [bitmap],
   );
   return (
-    <canvas ref={draw} role="img" aria-label={`Page ${page}`} className="h-auto w-full border" />
+    <canvas ref={draw} role="img" aria-label={t(`Page ${page}`)} className="h-auto w-full border" />
   );
 }
 
@@ -37,7 +38,7 @@ export function PdfPreview({ blob }: { blob: Blob }) {
       {pages ? (
         pages.map((bitmap, index) => <Thumbnail key={index} bitmap={bitmap} page={index + 1} />)
       ) : (
-        <p className="col-span-full text-sm text-muted-foreground">Loading preview…</p>
+        <p className="col-span-full text-sm text-muted-foreground">{t('Loading preview…')}</p>
       )}
     </div>
   );

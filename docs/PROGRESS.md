@@ -48,7 +48,32 @@
 - Accessibility checked with axe on every kind of page, in light and dark. Lighthouse run on each template.
 - **Still open:** the preview deployment and the first CI run, which need the accounts below.
 
-## Next: M6, phase 2 tools
+## Done: M6, phase 2 tools
+
+- PDF Splitter, Rotator and Organiser.
+- Video Converter, Resizer, Speed Changer and Video to GIF. Audio Compressor, Speed Changer and Noise Remover.
+- Background Remover, Image Enhancer, Background Changer and Passport Photo Maker, with models that run on the
+  visitor's device.
+- Document Scanner.
+- Universal File Optimizer for WhatsApp, Instagram, email, websites and Discord. University and government forms go
+  to the FormReady presets.
+- Hindi versions of the FormReady home page and five tools, including the interface.
+
+## Next: M7, only when the product owner asks
+
+## Optimizer values to verify
+
+None of these has been confirmed. Each page is unverified and noindex. Sizes are our choice unless noted.
+
+| Place     | Values                                                              | What the official page says                                           |
+| --------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| WhatsApp  | Images 1920 px, 1 MB; video 720p, 64 MB; audio 16 MB; PDF 10 MB     | Pages disagree: 16, 64 or 100 MB for video; 2 GB for documents        |
+| Instagram | 1080 × 1350, 1080 × 1080 and 1080 × 1920, 1 MB; video 1080p, 100 MB | Photos 1080 px wide. Tallest shape is 4:5 on one copy, 3:4 on another |
+| Email     | Images 1920 px, 1 MB; video 720p, 18 MB; audio 10 MB; PDF 5 MB      | Gmail allows 25 MB for all attachments together                       |
+| Website   | WEBP, 1200 px and 150 KB, or 1920 px and 300 KB; video 10 MB        | No fixed limit; web.dev gives general advice                          |
+| Discord   | Images 2560 px, 5 MB; video 720p, 10 MB; audio and PDF 10 MB        | Pages disagree: 10 or 20 MB without Nitro                             |
+
+The files are in `src/config/destinations/`, each with a link to its official page.
 
 ## Waiting on the product owner
 
@@ -60,9 +85,11 @@
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
 - Review of the five drafts in `src/content/guides/`.
 - Google Analytics id, if wanted, and an AdSense application once the site is live.
-- Review of the 32 drafts in `src/content/tools/`. These pages are live with `reviewed: false`.
+- Review of the 47 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
+  with `reviewed: false`.
+- A Hindi speaker's review of `src/content/hi/`. These pages are live and in the sitemap.
+- The optimizer values above.
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
-- Asset domain. `https://assets.filefix.studio` is a placeholder. Nothing needs it until the AI models in M6.
 
 ## Agreed changes to the specification
 
@@ -70,6 +97,10 @@
 | ------- | ---------------------------------------------------------------------------------------------- |
 | 2       | `@cantoo/pdf-lib` replaces `pdf-lib`; `mediabunny` is added for video and audio                |
 | 2, 15   | No ffmpeg core, because it is GPL. WebCodecs plus small LGPL and BSD encoders replace it       |
+| 2       | YuNet replaces MediaPipe, which sends usage reports to Google                                  |
+| 2       | Our own page finder replaces OpenCV.js, which needs `eval` and is 13 MB                        |
+| 2, 3    | Models are served from the site itself, not R2, because every file fits Cloudflare's limit     |
+| 2       | The graphics card is used only for enlarging; the other models run on the processor            |
 | 6       | No size shown before an encoder downloads, because the largest is about 0.3 MB (M4)            |
 | 5       | Settings schemas and `run()` load on demand from `src/tools/runtime`, not from the registry    |
 | 10      | PDF compression keeps text where it can and turns pages into images only as a last resort (M2) |
@@ -86,7 +117,7 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 
 ## Known issues
 
-- Initial JavaScript on tool pages is up to 149.7 KB of the 150 KB budget, and about 131 KB of that is
+- Initial JavaScript on tool pages is up to 149.7 KB (with ads on) of the 150 KB budget, and about 131 KB of that is
   Next.js and React. Anything new must load on demand.
 - Merged PDFs lose bookmarks, and fillable fields may stop working.
 - PDFs locked with a password are refused, with instructions.
@@ -101,7 +132,11 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 - The WebKit test build has no media codecs, so video compression has never run in real Safari.
 - The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
   is noindex too, until one preset is verified.
-- FormReady can't change a photo's background until M6, so the report asks the user to check it.
+- Enlarging without WebGPU takes over a minute per megapixel, so only small pictures are accepted there.
+- The WebKit test build loses cached files between pages, so "downloaded once" is untested in Safari.
+- The optimizer doesn't change a video's shape for Instagram.
+- Other tools, guides and the footer are still in English on the Hindi side.
+- One unit test failed once during M6 while other tests ran, and wasn't identified. Every later run has passed.
 - The signature tool keeps ruled lines, because they are as dark as ink.
 - Next.js names prefetch files wrongly on Windows. `scripts/fix-windows-export.mjs` corrects them.
 - TypeScript, ESLint and jsdom are held below their latest major versions for compatibility.

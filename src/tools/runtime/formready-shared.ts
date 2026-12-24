@@ -29,7 +29,7 @@ const formShape = z.object({
     .positive('Enter a number above 0.')
     .max(100_000, 'That size is too large.'),
   format: z.enum(['jpg', 'png']),
-  /** From a preset. These tools can't change a background yet, so it is only a reminder. */
+  /** From a preset. Changing it is a separate tool, so here it is only a reminder. */
   background: z.enum(['white', 'light', 'any']),
   rotate: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
   flipX: z.boolean(),

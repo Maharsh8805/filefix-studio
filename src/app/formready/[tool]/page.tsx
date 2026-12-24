@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ToolPage } from '@/components/tool-shell/tool-page';
-import { buildMetadata } from '@/lib/metadata';
+import { hindiPages } from '@/content/hi';
+import { buildMetadata, translations } from '@/lib/metadata';
 import { findToolPage, toolPages } from '@/tools/registry';
 
 export const dynamicParams = false;
@@ -17,7 +18,11 @@ export async function generateMetadata({
 }: PageProps<'/formready/[tool]'>): Promise<Metadata> {
   const entry = findToolPage('formready', (await params).tool);
   if (!entry) return {};
-  return buildMetadata({ ...(entry.variant ?? entry.tool).seo, path: entry.path });
+  return buildMetadata({
+    ...(entry.variant ?? entry.tool).seo,
+    path: entry.path,
+    languages: hindiPages[entry.tool.id] && !entry.variant ? translations(entry.path) : undefined,
+  });
 }
 
 export default async function FormReadyToolPage({ params }: PageProps<'/formready/[tool]'>) {

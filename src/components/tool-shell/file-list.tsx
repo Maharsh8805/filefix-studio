@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { formatBytes } from '@/lib/format';
+import { t } from '@/lib/translate';
 import type { FileItem } from './tool-app';
 
 const STATUS = { waiting: 'Waiting', working: 'Working', done: 'Done', failed: 'Failed' };
@@ -48,8 +49,8 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
 
   return (
     <div className="mt-4">
-      {sortable && label && <p className="mb-2 font-medium">{label}</p>}
-      <ul aria-label="Files" className="max-h-96 divide-y overflow-y-auto rounded-lg border">
+      {sortable && label && <p className="mb-2 font-medium">{t(label)}</p>}
+      <ul aria-label={t('Files')} className="max-h-96 divide-y overflow-y-auto rounded-lg border">
         {items.map(({ id, file, status }, index) => (
           <li
             key={id}
@@ -75,7 +76,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
             <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
               <span className="line-clamp-2 min-w-0 flex-1 break-all">{file.name}</span>
               <span className="whitespace-nowrap text-muted-foreground">
-                {showStatus ? STATUS[status] : formatBytes(file.size)}
+                {showStatus ? t(STATUS[status]) : formatBytes(file.size)}
               </span>
             </span>
             {sortable && (
@@ -84,7 +85,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
                   type="button"
                   disabled={index === 0}
                   onClick={() => onMove(index, index - 1)}
-                  aria-label={`Move ${file.name} up`}
+                  aria-label={t(`Move ${file.name} up`)}
                   className={ICON_BUTTON}
                 >
                   <ArrowUp aria-hidden />
@@ -93,7 +94,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
                   type="button"
                   disabled={index === items.length - 1}
                   onClick={() => onMove(index, index + 1)}
-                  aria-label={`Move ${file.name} down`}
+                  aria-label={t(`Move ${file.name} down`)}
                   className={ICON_BUTTON}
                 >
                   <ArrowDown aria-hidden />
@@ -104,7 +105,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
               <button
                 type="button"
                 onClick={() => onRemove(id)}
-                aria-label={`Remove ${file.name}`}
+                aria-label={t(`Remove ${file.name}`)}
                 className={`-mr-2 ${ICON_BUTTON}`}
               >
                 <X aria-hidden />
@@ -115,7 +116,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
       </ul>
       {onAdd && (
         <label className="mt-1 inline-flex min-h-11 cursor-pointer items-center rounded text-sm font-semibold text-primary underline focus-within:outline-3 focus-within:outline-primary">
-          Add more files
+          {t('Add more files')}
           <input
             type="file"
             multiple

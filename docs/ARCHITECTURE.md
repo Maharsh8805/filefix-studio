@@ -83,6 +83,28 @@ in the media worker. There is no ffmpeg core: the standard one is GPL, and nothi
   the page and passes the worker a WAV file.
 - A conversion fails rather than leaving out the sound or picture without saying so.
 
+- **Speed changes** keep the pitch with our own time-stretching code in `stretch.ts`.
+- **GIFs** use one palette for the whole clip, and leave unchanged pixels out of each frame.
+
+### AI tools
+
+ONNX Runtime Web runs the models in the AI worker. The runtime and models are ordinary files under
+`/vendor/`, kept in the Cache API after the first download. Every file is below Cloudflare Pages' 25 MiB limit.
+
+- `ENGINE_FILES` in `src/config/vendor.ts` holds the exact sizes, which give the download progress.
+- Enlarging uses the graphics card where the browser allows it, and the processor otherwise. The processor is far
+  slower, so `enlarge.ts` accepts only small pictures there.
+- MediaPipe isn't used, because it reports usage to Google. YuNet finds faces instead.
+- The document scanner has its own page finder (`page-corners.ts`). OpenCV.js needs `eval`, which the CSP blocks.
+
+### Universal optimizer
+
+`src/config/destinations/*.json` holds the rules for each place, checked by a schema at build time.
+`src/tools/runtime/optimize.ts` finds out what a file is and applies the matching rule with the existing engines.
+A place stays out of search and the sitemap until `verified` is true, which also needs `lastVerified`.
+
+To verify one: open its `sourceUrl`, correct the values, then set `verified` and `lastVerified`.
+
 ### Form requirements
 
 `src/lib/requirements.ts` is the only place that decides whether a file meets a form's limits. The
@@ -92,6 +114,16 @@ when 1 KB is counted one way is reported as risky.
 - With exact dimensions, compression lowers the quality and never the dimensions.
 - A file below a minimum gets a higher quality first, then an empty comment that doesn't alter the picture.
 - The checker returns a tool and its settings with a failed report. "Fix it" reopens the same file there.
+
+## Hindi
+
+Pages under `/hi/formready` use copy from `src/content/hi`. `index.ts` lists the tools that have a page, and
+menus, `hreflang` links and the sitemap follow it. Interface text goes through `t()` in `src/lib/translate.ts`,
+which looks up the English text in `interface.ts`. Unit tests fail when a phrase has no translation.
+
+To add a tool: add its copy and its entry in `index.ts`, then translate whatever the tests list.
+
+The `lang` attribute is on the page's outer `div`, because a static export has one `<html>` tag for all pages.
 
 ## Ads, consent and analytics
 

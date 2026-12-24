@@ -16,6 +16,7 @@ import { GuideList } from '@/components/seo/guide-list';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ToolList } from '@/components/tool-shell/tool-list';
 import { Button } from '@/components/ui/button';
+import { OPTIMIZE_PATH, destinations } from '@/config/destinations';
 import { presets } from '@/config/presets';
 import { IS_PREVIEW, MODES } from '@/config/site';
 import { GUIDES_PATH, allGuides } from '@/content/guides';
@@ -77,8 +78,7 @@ const choicesFor = (type: string): ToolChoice[] =>
     }));
 
 const toolsById = (ids: string[]) => ids.flatMap((id) => getTool(id) ?? []);
-const countTools = (count: number) =>
-  count === 0 ? 'Coming soon' : `${count} ${count === 1 ? 'tool' : 'tools'}`;
+const countTools = (count: number) => `${count} ${count === 1 ? 'tool' : 'tools'}`;
 
 export default async function HomePage() {
   const choices = Object.fromEntries(
@@ -94,21 +94,21 @@ export default async function HomePage() {
       summary: CATEGORIES[id].summary,
       Icon: ICONS[id],
       href: `/${id}`,
-      count: toolsInCategory(id).length,
+      count: countTools(toolsInCategory(id).length),
     })),
     {
       name: MODES.formready.name,
       summary: 'Photos, signatures and documents for application forms.',
       Icon: ClipboardCheck,
       href: MODES.formready.homeUrl,
-      count: toolsInCategory('formready').length,
+      count: countTools(toolsInCategory('formready').length),
     },
     {
       name: 'Optimizer',
       summary: 'Say where a file is going, and get settings to match.',
       Icon: SlidersHorizontal,
-      href: '',
-      count: 0,
+      href: OPTIMIZE_PATH,
+      count: `${destinations.length} destinations`,
     },
   ];
 
@@ -132,7 +132,11 @@ export default async function HomePage() {
           </p>
         </div>
         <div>
-          <FileFinder accepts={accepts} choices={choices} />
+          <FileFinder
+            accepts={accepts}
+            choices={choices}
+            hint="Any image, video, audio file or PDF. We’ll show you what you can do with it."
+          />
           <div className="mt-3">
             <PrivacyLine />
           </div>
@@ -151,20 +155,18 @@ export default async function HomePage() {
                 <span>
                   <span className="block text-lg font-semibold">{name}</span>
                   <span className="mt-1 block text-muted-foreground">{summary}</span>
-                  <span className="mt-3 block text-sm font-medium">{countTools(count)}</span>
+                  <span className="mt-3 block text-sm font-medium">{count}</span>
                 </span>
               </>
             );
-            const card = 'flex h-full gap-4 rounded-xl border p-5';
             return (
               <li key={name}>
-                {count === 0 ? (
-                  <div className={card}>{body}</div>
-                ) : (
-                  <Link href={href} className={`${card} transition-colors hover:border-primary`}>
-                    {body}
-                  </Link>
-                )}
+                <Link
+                  href={href}
+                  className="flex h-full gap-4 rounded-xl border p-5 transition-colors hover:border-primary"
+                >
+                  {body}
+                </Link>
               </li>
             );
           })}

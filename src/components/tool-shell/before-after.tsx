@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '@/lib/translate';
 import { BlobImage } from './blob-image';
 
 type Size = { width: number; height: number };
@@ -24,13 +25,13 @@ export function BeforeAfter({ before, after }: { before: Blob; after: Blob }) {
       <div className="relative mx-auto w-fit overflow-hidden rounded-lg border bg-surface">
         <BlobImage
           blob={after}
-          alt="Result"
+          alt={t('Result')}
           onLoad={(event) => setAfterSize(sizeOf(event.currentTarget))}
           className="block max-h-[60vh] max-w-full"
         />
         <BlobImage
           blob={before}
-          alt={comparable ? 'Original' : ''}
+          alt={comparable ? t('Original') : ''}
           onLoad={(event) => setBeforeSize(sizeOf(event.currentTarget))}
           className="absolute inset-0 size-full bg-surface"
           style={{
@@ -48,17 +49,17 @@ export function BeforeAfter({ before, after }: { before: Blob; after: Blob }) {
       </div>
       {comparable && (
         <label className="mx-auto mt-3 flex max-w-md items-center gap-3 text-sm">
-          Result
+          {t('Result')}
           <input
             type="range"
             min={0}
             max={100}
             value={position}
             onChange={(event) => setPosition(Number(event.target.value))}
-            aria-label="Compare original and result"
+            aria-label={t('Compare original and result')}
             className="h-6 flex-1 accent-primary"
           />
-          Original
+          {t('Original')}
         </label>
       )}
     </div>

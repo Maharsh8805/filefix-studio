@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import { MODES, type ModeId } from '@/config/site';
-import { getNavLinks } from '@/lib/navigation';
+import { HINDI_HOME } from '@/content/hi';
+import { HINDI } from '@/content/hi/site';
+import { getNavLinks, hindiNavLinks } from '@/lib/navigation';
 import { ModeToggle } from './mode-toggle';
 import { ThemeToggle } from './theme-toggle';
 
-export function Header({ mode }: { mode: ModeId }) {
-  const links = getNavLinks(mode);
-  const { name, homeUrl } = MODES[mode];
+export function Header({ mode, language }: { mode: ModeId; language?: 'hi' }) {
+  const links = language ? hindiNavLinks() : getNavLinks(mode);
+  const { name } = MODES[mode];
+  const homeUrl = language ? HINDI_HOME.path : MODES[mode].homeUrl;
   return (
     <header className="border-b">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
@@ -35,7 +38,7 @@ export function Header({ mode }: { mode: ModeId }) {
         </div>
       </div>
       {links.length > 0 && (
-        <nav aria-label="Tools" className="mx-auto max-w-6xl px-4 pb-2">
+        <nav aria-label={language ? HINDI.tools : 'Tools'} className="mx-auto max-w-6xl px-4 pb-2">
           <ul className="-mx-2 flex flex-wrap">
             {links.map((link) => (
               <li key={link.href}>

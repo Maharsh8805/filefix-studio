@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { PresetWorkspace } from '@/components/formready/preset-workspace';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { UnverifiedNote } from '@/components/seo/unverified-note';
 import { workspaceProps } from '@/components/tool-shell/workspace-props';
 import { findPreset, presetPath, presets } from '@/config/presets';
 import type { Preset } from '@/config/presets/schema';
@@ -70,12 +71,7 @@ export default async function PresetPage({ params }: Props) {
         Photo and document size for {preset.name}
       </h1>
       {!preset.verified && (
-        <p
-          role="note"
-          className="mt-5 rounded-xl border-2 border-amber-600 bg-amber-50 p-4 font-semibold text-amber-950 dark:bg-amber-950 dark:text-amber-100"
-        >
-          Not yet verified — check the official notice
-        </p>
+        <UnverifiedNote>Not yet verified — check the official notice</UnverifiedNote>
       )}
 
       <section aria-labelledby="requirements" className="mt-8">

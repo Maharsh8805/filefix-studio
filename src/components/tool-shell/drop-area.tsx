@@ -1,7 +1,19 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { useDropzone } from 'react-dropzone';
 
+export const DROP_TEXT = {
+  choose: 'Choose files',
+  chooseOne: 'Choose a file',
+  drop: 'or drop them here, or paste from the clipboard',
+  dropOne: 'or drop it here, or paste from the clipboard',
+  loading: 'Loading tool…',
+  failed: 'The tool didn’t load. Check your connection.',
+  retry: 'Try again',
+};
+export type DropText = typeof DROP_TEXT;
+
 type Props = {
+  text?: DropText;
   /** Keep this function the same between renders. */
   onFiles: (files: File[]) => void;
   accepts: string[];
@@ -14,7 +26,14 @@ type Props = {
 const noSubscription = () => () => {};
 
 /** Takes files by button, by dropping them or by pasting. */
-export function DropArea({ onFiles, accepts, multiple, waiting, children }: Props) {
+export function DropArea({
+  text = DROP_TEXT,
+  onFiles,
+  accepts,
+  multiple,
+  waiting,
+  children,
+}: Props) {
   const ready = useSyncExternalStore(
     noSubscription,
     () => true,
@@ -43,19 +62,16 @@ export function DropArea({ onFiles, accepts, multiple, waiting, children }: Prop
         isDragActive ? 'border-primary bg-primary-soft' : 'bg-surface'
       }`}
     >
-      <input
-        {...getInputProps({ accept: accepts.join(','), multiple })}
-        aria-label="Choose files"
-      />
+      <input {...getInputProps({ accept: accepts.join(','), multiple })} aria-label={text.choose} />
       <button
         type="button"
         onClick={open}
         disabled={waiting !== undefined}
         className="h-12 rounded-lg bg-primary px-7 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
       >
-        {waiting ?? (multiple ? 'Choose files' : 'Choose a file')}
+        {waiting ?? (multiple ? text.choose : text.chooseOne)}
       </button>
-      <p>or drop {multiple ? 'them' : 'it'} here, or paste from the clipboard</p>
+      <p>{multiple ? text.drop : text.dropOne}</p>
       {children}
     </div>
   );

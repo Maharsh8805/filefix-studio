@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { PresetList } from '@/components/formready/preset-list';
+import { LanguageLink } from '@/components/layout/language-link';
 import { ToolList } from '@/components/tool-shell/tool-list';
+import { HINDI_HOME } from '@/content/hi';
 import { MODES } from '@/config/site';
-import { buildMetadata } from '@/lib/metadata';
+import { buildMetadata, translations } from '@/lib/metadata';
 import { PRESETS_PATH } from '@/lib/navigation';
 import { toolsInCategory } from '@/tools/registry';
 
@@ -11,6 +13,7 @@ export const metadata = buildMetadata({
   description:
     'Prepare photos, signatures and documents for exam, job, university and government forms. Exact KB and pixel sizes, with no upload.',
   path: '/formready',
+  languages: translations('/formready'),
 });
 
 const CHECKS = [
@@ -23,6 +26,7 @@ export default function FormReadyHomePage() {
   const tools = toolsInCategory('formready');
   return (
     <>
+      <LanguageLink to="hi" href={HINDI_HOME.path} />
       <section className="max-w-3xl">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Get your photo, signature and PDF ready for any form

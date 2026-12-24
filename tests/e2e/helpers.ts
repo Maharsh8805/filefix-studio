@@ -1,13 +1,29 @@
 import { readFile } from 'node:fs/promises';
+import { basename, extname } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { sniffFileKind } from '../../src/engines/shared/file-type';
 
 export type Upload = string | { name: string; mimeType: string; buffer: Buffer };
 
+const TYPES: Record<string, string> = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.heic': 'image/heic',
+  '.jpg': 'image/jpeg',
+};
+
+/** Reads a file for uploading. Given only a path, the WebKit test build sometimes hangs. */
+export async function fromDisk(path: string) {
+  const mimeType = TYPES[extname(path)];
+  if (!mimeType) throw new Error(`Add the type of ${path} to TYPES`);
+  return { name: basename(path), mimeType, buffer: await readFile(path) };
+}
+
 export async function choose(page: Page, path: string, files: Upload | Upload[]) {
   await page.goto(path);
   await expect(page.locator('[data-ready=true]')).toBeVisible();
-  await page.getByLabel('Choose files').setInputFiles(files as string);
+  const uploads = [files].flat().map((file) => (typeof file === 'string' ? fromDisk(file) : file));
+  await page.getByLabel('Choose files').setInputFiles(await Promise.all(uploads));
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 }
 

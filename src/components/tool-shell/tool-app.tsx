@@ -3,6 +3,7 @@ import { AdSlot } from '@/components/ads/ad-slot';
 import { Button } from '@/components/ui/button';
 import { ToolError, errorMessage, toErrorCode } from '@/engines/shared/errors';
 import { needsWork, type ToolSetup } from '@/lib/requirements';
+import { t } from '@/lib/translate';
 import { durationBucket, track } from '@/lib/track';
 import type { SettingValue, ToolResult, ToolRuntime } from '@/tools/runtime/types';
 import { CrossModeCard, type CrossLink } from './cross-mode-card';
@@ -39,6 +40,7 @@ export type ToolAppProps = {
   /** Hands the file to another tool. */
   onFix: (file: File, setup: ToolSetup) => void;
   onReset: () => void;
+  onStart?: () => void;
 };
 
 type Phase = 'settings' | 'working' | 'results';
@@ -58,6 +60,7 @@ export function ToolApp({
   autoStart,
   onFix,
   onReset,
+  onStart,
 }: ToolAppProps) {
   const [items, setItems] = useState(() => toItems(initialFiles));
   const [settings, setSettings] = useState<Record<string, SettingValue>>(
@@ -113,6 +116,7 @@ export function ToolApp({
     const finished: Outcome[] = [];
     setStatus(items, 'waiting');
     setPhase('working');
+    onStart?.();
 
     for (const [index, group] of groups.entries()) {
       const files = group.map((item) => item.file);
@@ -176,7 +180,7 @@ export function ToolApp({
   if (phase === 'results') {
     return (
       <section className={box}>
-        <h2 {...headingProps}>{summarise(outcomes, runtime.reportOnly)}</h2>
+        <h2 {...headingProps}>{t(summarise(outcomes, runtime.reportOnly))}</h2>
         <ResultView
           toolId={toolId}
           outcomes={outcomes}
@@ -185,10 +189,10 @@ export function ToolApp({
         />
         <div className="mt-6 flex flex-wrap gap-3 border-t pt-5">
           <Button variant="outline" onClick={backToSettings}>
-            Change settings
+            {t('Change settings')}
           </Button>
           <Button variant="outline" onClick={onReset}>
-            {multiple ? 'Process other files' : 'Process another file'}
+            {t(multiple ? 'Process other files' : 'Process another file')}
           </Button>
         </div>
         {crossLink && outcomes.some((outcome) => !outcome.error) && (
@@ -205,21 +209,21 @@ export function ToolApp({
     return (
       <section className={box}>
         <h2 {...headingProps}>
-          {total > 1 ? `Processing ${progress.index + 1} of ${total}` : 'Processing'}
+          {t(total > 1 ? `Processing ${progress.index + 1} of ${total}` : 'Processing')}
         </h2>
         <progress
           value={percent}
           max={100}
-          aria-label="Progress"
+          aria-label={t('Progress')}
           className="h-3 w-full accent-primary"
         />
         <div className="mt-2 flex justify-between gap-4 text-sm">
-          <p role="status">{progress.stage}…</p>
+          <p role="status">{t(progress.stage)}…</p>
           <p>{percent}%</p>
         </div>
         {total > 1 && <FileList items={items} showStatus />}
         <Button variant="outline" onClick={backToSettings} className="mt-5">
-          Cancel
+          {t('Cancel')}
         </Button>
         <AdSlot slot="processing" format="wide" reservedHeight={250} />
       </section>
@@ -229,7 +233,7 @@ export function ToolApp({
   const { Editor } = runtime;
   return (
     <section className={box}>
-      <h2 {...headingProps}>Settings</h2>
+      <h2 {...headingProps}>{t('Settings')}</h2>
       <div className="space-y-6">
         {Editor && items[0] && (
           <Editor
@@ -259,13 +263,13 @@ export function ToolApp({
         />
         <div className="flex flex-wrap gap-3">
           <Button onClick={start} disabled={tooFew} className="h-12 px-8 text-base">
-            Start
+            {t('Start')}
           </Button>
           <Button variant="outline" onClick={onReset} className="h-12">
-            Start over
+            {t('Start over')}
           </Button>
         </div>
-        {tooFew && <p>Add at least {together.minFiles} files to continue.</p>}
+        {tooFew && <p>{t(`Add at least ${together.minFiles} files to continue.`)}</p>}
       </div>
     </section>
   );

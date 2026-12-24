@@ -16,4 +16,5 @@ For ads and analytics, see [ADS-AND-ANALYTICS.md](ADS-AND-ANALYTICS.md).
 To change the domain, edit `SITE_URL` and `ASSET_ORIGIN` in `src/config/site.ts`, and the asset domain
 in `public/_headers`. A unit test fails if the asset domains differ.
 
-Pages accepts files up to 25 MiB. Larger WASM and model files go on R2.
+Pages accepts files up to 25 MiB. The largest file we serve is about 18 MB, so R2 isn't needed. `ASSET_ORIGIN` is
+kept for larger files later.

@@ -9,7 +9,14 @@ export type Rect = { x: number; y: number; width: number; height: number };
 export type ScaleJob =
   | { kind: 'percent'; percent: number }
   /** With keepAspect the image is fitted inside the box. A missing side follows the other. */
-  | { kind: 'box'; width?: number; height?: number; keepAspect: boolean };
+  | {
+      kind: 'box';
+      width?: number;
+      height?: number;
+      keepAspect: boolean;
+      /** Leave pictures that already fit inside the box alone. Needs keepAspect. */
+      shrinkOnly?: boolean;
+    };
 
 /** Gives exact dimensions without stretching: cover cuts the edges, contain adds white ones. */
 export type FrameJob = { kind: 'frame'; fit: 'cover' | 'contain'; width: number; height: number };

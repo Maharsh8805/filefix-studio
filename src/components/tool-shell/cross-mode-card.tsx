@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ModeId } from '@/config/site';
+import { t } from '@/lib/translate';
 import { track } from '@/lib/track';
 
 export type CrossLink = { mode: ModeId; question: string; name: string; href: string };
@@ -10,7 +11,7 @@ export function CrossModeCard({ link }: { link: CrossLink }) {
   return (
     <aside
       data-mode={link.mode}
-      aria-label="Suggested tool"
+      aria-label={t('Suggested tool')}
       className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl bg-primary-soft p-5"
     >
       <p className="font-medium">{link.question}</p>

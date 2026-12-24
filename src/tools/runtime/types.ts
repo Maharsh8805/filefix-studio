@@ -24,6 +24,8 @@ export type RunContext = {
 /** null is an empty optional number. */
 export type SettingValue = string | number | boolean | null | object;
 
+type Option = { value: string; label: string };
+
 export type Field<Settings> = {
   key: Extract<keyof Settings, string>;
   label: string;
@@ -40,7 +42,7 @@ export type Field<Settings> = {
       optional?: boolean;
     }
   | { control: 'range'; min: number; max: number }
-  | { control: 'select'; options: { value: string; label: string }[] }
+  | { control: 'select'; options: Option[] | ((settings: Settings) => Option[]) }
   | { control: 'text' }
   | { control: 'color' }
   | { control: 'toggle' }

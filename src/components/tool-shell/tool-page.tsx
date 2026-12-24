@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { LanguageLink } from '@/components/layout/language-link';
 import { PrivacyLine } from '@/components/layout/privacy-line';
 import { FaqSection } from '@/components/seo/faq-section';
 import { GuideList } from '@/components/seo/guide-list';
@@ -9,6 +10,7 @@ import { RelatedTools } from '@/components/seo/related-tools';
 import { showsAd } from '@/config/services';
 import { MODES } from '@/config/site';
 import { allGuides } from '@/content/guides';
+import { hindiPages, hindiPath } from '@/content/hi';
 import { toolContent } from '@/content/tools';
 import { webApplicationJsonLd, type Crumb } from '@/lib/json-ld';
 import { CATEGORIES, isCategory, toolPath, type ToolPageEntry } from '@/tools/registry';
@@ -37,6 +39,7 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
     <article>
       <JsonLd data={webApplicationJsonLd({ name: seo.h1, description: seo.description, path })} />
       <Breadcrumbs crumbs={crumbsFor(entry)} />
+      {hindiPages[tool.id] && !variant && <LanguageLink to="hi" href={hindiPath(path)} />}
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{seo.h1}</h1>
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
       <div className="mt-8">

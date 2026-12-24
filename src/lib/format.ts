@@ -26,3 +26,6 @@ export function formatTime(seconds: number): string {
   const minutes = Math.floor(tenths / 600);
   return `${minutes}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
 }
+
+/** A size limit in the units websites use, where 1 MB is 1,000 KB. */
+export const formatLimit = (kb: number) => (kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`);

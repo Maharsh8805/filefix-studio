@@ -20,42 +20,42 @@ export const CATEGORIES: Record<
 > = {
   image: {
     name: 'Images',
-    summary: 'Compress to an exact size, resize, crop and convert photos.',
+    summary: 'Compress to an exact size, resize, convert, enlarge or remove the background.',
     seo: {
       title: 'Free Image Tools',
       h1: 'Free image tools',
       description:
-        'Compress, resize, crop and convert images in your browser. Hit an exact KB size without uploading a file.',
+        'Compress, resize, convert and enlarge images, or remove a background. Hit an exact KB size without uploading a file.',
     },
   },
   video: {
     name: 'Video',
-    summary: 'Shrink clips to a size limit, trim them or save the audio.',
+    summary: 'Shrink clips to a size limit, trim, convert, make GIFs or save the audio.',
     seo: {
       title: 'Free Video Tools',
       h1: 'Free video tools',
       description:
-        'Compress, trim and extract audio from videos in your browser. No sign-up, and your video is never uploaded.',
+        'Compress, trim, convert and resize videos, or make a GIF, in your browser. Your video is never uploaded.',
     },
   },
   audio: {
     name: 'Audio',
-    summary: 'Trim recordings, make ringtones and change formats.',
+    summary: 'Trim recordings, reduce noise, change the speed and convert formats.',
     seo: {
       title: 'Free Audio Tools',
       h1: 'Free audio tools',
       description:
-        'Trim audio, make ringtones and convert between formats in your browser. No sign-up and no uploads.',
+        'Trim, compress and convert audio, make ringtones and reduce background noise in your browser. No sign-up and no uploads.',
     },
   },
   pdf: {
     name: 'PDF',
-    summary: 'Compress, merge and convert PDFs to and from images.',
+    summary: 'Compress, merge, split and reorder PDFs, or convert them to images.',
     seo: {
       title: 'Free PDF Tools',
       h1: 'Free PDF tools',
       description:
-        'Compress, merge and convert PDF files in your browser. Your documents stay on your device.',
+        'Compress, merge, split, rotate and convert PDF files in your browser. Your documents stay on your device.',
     },
   },
 };

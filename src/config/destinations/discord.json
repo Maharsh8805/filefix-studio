@@ -1,0 +1,34 @@
+{
+  "id": "discord",
+  "name": "Discord",
+  "summary": "Files under the limit for accounts without Nitro.",
+  "seo": {
+    "title": "Compress Files for Discord",
+    "h1": "Get files under Discord’s size limit",
+    "description": "Shrink videos, images, audio and PDFs to fit Discord’s limit for free accounts. It all happens in your browser."
+  },
+  "uses": [
+    {
+      "id": "message",
+      "label": "Message",
+      "image": {
+        "maxSide": 2560,
+        "format": "auto",
+        "maxKB": 5000
+      },
+      "video": {
+        "maxMB": 10,
+        "side": 720
+      },
+      "audio": {
+        "maxMB": 10,
+        "format": "mp3"
+      },
+      "pdf": {
+        "maxKB": 10000
+      }
+    }
+  ],
+  "sourceUrl": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
+  "verified": false
+}

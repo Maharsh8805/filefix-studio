@@ -76,7 +76,17 @@ describe('analytics', () => {
 
 it('hands files to the first tool that asks, once', () => {
   const file = new File(['x'], 'a.jpg');
-  handOver([file]);
+  const go = (path: string) => history.replaceState(null, '', path);
+  go('/image/compress');
+  handOver([file], '/image/compress');
   expect(takeOver()).toEqual([file]);
+  expect(takeOver()).toEqual([]);
+
+  handOver([file], '/formready/presets');
+  go('/formready/presets/example-exam');
+  expect(takeOver()).toEqual([file]);
+
+  handOver([file], '/image');
+  go('/image-tips');
   expect(takeOver()).toEqual([]);
 });

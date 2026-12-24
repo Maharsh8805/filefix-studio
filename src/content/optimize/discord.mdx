@@ -1,0 +1,39 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'What is Discord’s file limit?',
+    answer:
+      'It depends on your account, and Discord has changed it over the years. These settings use a cautious figure for accounts without Nitro. The official page linked above has the current one.',
+  },
+  {
+    question: 'I have Nitro. Should I use this?',
+    answer:
+      'You can send much larger files, so use the video compressor and enter your own limit to keep more quality.',
+  },
+  {
+    question: 'Will videos play inside the chat?',
+    answer:
+      'MP4 files normally do. If your browser can’t make MP4, the result is a WEBM and a note tells you.',
+  },
+  {
+    question: 'Can I shrink a GIF?',
+    answer: 'Not here. Make a smaller one from the original video with the video to GIF tool.',
+  },
+];
+
+## How to get a file under the limit
+
+1. Choose a clip, screenshot, recording or PDF.
+2. Select **Start**.
+3. Check the size on the result, download it and drop it into your chat.
+
+## Getting clips to look good
+
+Game recordings are the usual reason a file is refused. They have a lot of movement, and movement needs data. Within a fixed size there is a simple trade: a shorter clip looks better. Fifteen seconds around the good moment will look far cleaner than two minutes squeezed into the same space, so start with the [video trimmer](/video/trim).
+
+The resolution is lowered to 720p, and further if the clip is long. That is usually kinder to the picture than keeping every pixel and letting it turn blocky.
+
+Screenshots are saved as JPG, or as WEBP if they have transparent areas. A screenshot that is already small enough and in the right format comes back untouched.
+
+Need a bigger limit for a boosted server or a paid account? Enter it yourself in the [video compressor](/video/compress).

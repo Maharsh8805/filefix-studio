@@ -11,7 +11,7 @@ export function targetDimensions(source: Size, job: ScaleJob): Size {
       height: whole((source.height * job.percent) / 100),
     };
   }
-  const { width, height, keepAspect } = job;
+  const { width, height, keepAspect, shrinkOnly } = job;
   if (!keepAspect) {
     return { width: whole(width ?? source.width), height: whole(height ?? source.height) };
   }
@@ -19,7 +19,7 @@ export function targetDimensions(source: Size, job: ScaleJob): Size {
     width ? width / source.width : Infinity,
     height ? height / source.height : Infinity,
   );
-  if (!Number.isFinite(scale)) return source;
+  if (!Number.isFinite(scale) || (shrinkOnly && scale >= 1)) return source;
   return { width: whole(source.width * scale), height: whole(source.height * scale) };
 }
 

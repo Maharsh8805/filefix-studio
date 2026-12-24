@@ -101,7 +101,8 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 
 ## Waiting on the product owner
 
-- GitHub repository. The CI workflow has not run yet; the same checks pass locally.
+- The first CI result: open the Actions tab of [the repository](https://github.com/Maharsh8805/filefix-studio). A fresh copy
+  from GitHub passes format, lint, types, unit tests, build and page size on Windows.
 - Cloudflare Pages project. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft

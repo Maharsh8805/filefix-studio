@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAX_DESCRIPTION, MAX_TITLE, fullTitle } from '@/lib/metadata';
-import { FOOTER_LINKS } from '@/lib/navigation';
+import { SITE_LINKS } from '@/lib/navigation';
 import { allTools, toolPages } from '@/tools/registry';
 
 const folder = 'src/content/guides';
@@ -23,9 +23,10 @@ const known = new Set([
   '/pdf',
   '/optimize',
   '/about/open-source',
+  '/contact',
   ...guides.map(({ slug }) => `/guides/${slug}`),
   ...toolPages(allTools).map(({ path }) => path),
-  ...FOOTER_LINKS.map(({ href }) => href),
+  ...SITE_LINKS.map(({ href }) => href),
 ]);
 
 describe('guides', () => {

@@ -103,6 +103,18 @@ A second pass over every page on 25 December 2026:
 - The placeholder presets are no longer offered anywhere on the live site. Forms lead to the Document Checker, where
   people type the limits from their notice. See [PRESETS.md](PRESETS.md).
 
+A production check of the whole site on 25 December 2026. All 43 tools were run from start to finish with a sample file:
+
+- The header stays in reach while the page scrolls. Its menus open every tool directly, and a phone has one Menu button.
+- The footer lists the main tools for each kind of file, with the year and the legal pages below.
+- Pages that list tools show them as cards, with ready-made sizes, a guide, questions and links to the other kinds.
+- Both home pages answer the questions people ask before they trust a file tool.
+- New: a page for when something breaks, a message for browsers without JavaScript, app icons, a web app manifest, and
+  share pictures in the site's own style for each kind of file.
+- Pages are smaller than before, although they carry more. The 404 page is no longer copied into every page's data.
+- Notes to ourselves no longer show on the live site. Legal drafts are marked only in preview builds, and stay out of
+  search until reviewed. The contact page is left out of the menus until there is an address.
+
 ### Ideas for later
 
 Not built, most useful first: Sign PDF (draw or place a signature on a page), words from a photo or scan (OCR, a large
@@ -129,12 +141,14 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 ## Waiting on the product owner
 
 - Cloudflare Pages project, and a domain. See [DEPLOYMENT.md](DEPLOYMENT.md) for every step.
-- Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
-- Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
-  banner and let search engines index it.
+- Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). Until it is set, no menu
+  links to the contact page. Set it before applying for AdSense.
+- Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to let search
+  engines index it.
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
 - Review of the five drafts in `src/content/guides/`.
 - Google Analytics id, if wanted, and an AdSense application once the site is live.
+- Review of the questions and answers in `src/content/hubs.ts`.
 - Review of the 57 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
   with `reviewed: false`.
 - The optimizer values above.
@@ -166,7 +180,7 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 
 ## Known issues
 
-- Initial JavaScript on tool pages is up to 149.7 KB (with ads on) of the 150 KB budget, and about 131 KB of that is
+- Initial JavaScript is up to 149.9 KB, on the home page, of the 150 KB budget, and about 131 KB of that is
   Next.js and React. Anything new must load on demand.
 - Copying or cutting a 300 MB video in Firefox on Windows used up to 2.9 GB for a moment. Files near the 1 GB limit
   may still be too much for a PC with little free memory.

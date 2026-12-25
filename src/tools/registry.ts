@@ -16,10 +16,17 @@ export const visibleTools = selectVisible(allTools, IS_PREVIEW);
 
 export const CATEGORIES: Record<
   FileFixCategory,
-  { name: string; summary: string; seo: Omit<SeoCopy, 'keywords'> }
+  {
+    name: string;
+    /** As in "All image tools". */
+    noun: string;
+    summary: string;
+    seo: Omit<SeoCopy, 'keywords'>;
+  }
 > = {
   image: {
     name: 'Images',
+    noun: 'image',
     summary: 'Compress to an exact size, resize, convert, enlarge or remove the background.',
     seo: {
       title: 'Free Image Tools',
@@ -30,6 +37,7 @@ export const CATEGORIES: Record<
   },
   video: {
     name: 'Video',
+    noun: 'video',
     summary: 'Shrink clips to a size limit, trim, convert, make GIFs or save the audio.',
     seo: {
       title: 'Free Video Tools',
@@ -40,6 +48,7 @@ export const CATEGORIES: Record<
   },
   audio: {
     name: 'Audio',
+    noun: 'audio',
     summary: 'Trim recordings, reduce noise, change the speed and convert formats.',
     seo: {
       title: 'Free Audio Tools',
@@ -50,6 +59,7 @@ export const CATEGORIES: Record<
   },
   pdf: {
     name: 'PDF',
+    noun: 'PDF',
     summary: 'Compress, merge, split and reorder PDFs, or convert them to images.',
     seo: {
       title: 'Free PDF Tools',

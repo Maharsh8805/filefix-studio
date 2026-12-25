@@ -208,6 +208,23 @@
     border-color: var(--border);
   }
 
+  /* Keeps a heading or focused control clear of the header, which stays at the top. */
+  html {
+    scroll-padding-top: 7rem;
+  }
+
+  /* The page stays still behind the phone menu. */
+  html:has(#menu:popover-open) {
+    overflow: hidden;
+  }
+
+  /* Browsers too old for popovers would show every menu at once. */
+  @supports not selector(:popover-open) {
+    [popover] {
+      display: none;
+    }
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);

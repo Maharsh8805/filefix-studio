@@ -104,7 +104,7 @@ export default async function DestinationPage({ params }: Props) {
             </div>
           ))}
           <p className="mt-5 border-t-2 border-current/20 pt-4">
-            {!verified && <strong>Not yet checked against the official limits. </strong>}
+            {!verified && <strong>These are our suggestions, not official limits. </strong>}
             Limits change, and can depend on your account or device.{' '}
             <a href={sourceUrl} rel="noopener" className="font-semibold underline">
               See the official information

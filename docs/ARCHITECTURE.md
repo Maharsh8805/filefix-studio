@@ -21,6 +21,15 @@ visibility. Three parts are kept apart so that menus never load tool code:
 
 Don't import the registry from a client component; pass in the values it needs.
 
+## Header menus
+
+The menus are native popovers, so they open without our JavaScript. `MenuPanel` only closes one after a link is followed,
+because the header stays in place when the page changes. `getMenus` in `src/lib/navigation.ts` builds them from the registry.
+
+Every page carries its header, footer and menus twice: as HTML, and as the data React needs. Keep both light.
+`global-not-found.tsx` is used instead of `not-found.tsx` because Next.js copies the latter into every page's data. It is an
+experimental Next.js option (`globalNotFound`), so check the 404 page after updating Next.js. A browser test covers it.
+
 ## Processing
 
 `ToolWorkspace` (upload area, in the first download) → `ToolApp` and the tool's runtime (loaded when a

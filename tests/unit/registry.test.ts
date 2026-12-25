@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { toolContent } from '@/content/tools';
 import { MAX_DESCRIPTION, MAX_TITLE, fullTitle } from '@/lib/metadata';
-import { getNavLinks } from '@/lib/navigation';
+import { categoryFaqs, formFaqs, homeFaqs } from '@/content/hubs';
+import { getMenus } from '@/lib/navigation';
 import { CATEGORIES, allTools, isCategory, selectVisible, toolPages } from '@/tools/registry';
 import { toolRuntimes } from '@/tools/runtime';
 
@@ -78,21 +79,36 @@ describe('tool registry', () => {
 });
 
 describe('navigation', () => {
-  it('shows only links that lead somewhere', () => {
-    expect(getNavLinks('filefix', []).map((link) => link.label)).toEqual(['Optimizer']);
-    expect(getNavLinks('formready', [])).toEqual([]);
-    expect(getNavLinks('filefix', allTools).map((link) => link.href)).toEqual([
+  it('shows only menus that lead somewhere', () => {
+    expect(getMenus('filefix', [])).toEqual([]);
+    expect(getMenus('formready', [])).toEqual([]);
+    expect(getMenus('filefix', allTools).map((menu) => menu.all.href)).toEqual([
       '/image',
       '/video',
       '/audio',
       '/pdf',
-      '/optimize',
     ]);
-    expect(getNavLinks('formready', allTools).map((link) => link.label)).toEqual([
+    expect(getMenus('formready', allTools).map((menu) => menu.label)).toEqual([
       'Photo',
       'Signature',
-      'PDF',
+      'Documents',
       'Checker',
     ]);
+  });
+
+  it('puts every tool in exactly one menu', () => {
+    const inMenus = (['filefix', 'formready'] as const).flatMap((mode) =>
+      getMenus(mode, allTools).flatMap((menu) => menu.tools.map((tool) => tool.id)),
+    );
+    expect(inMenus.toSorted()).toEqual(allTools.map((tool) => tool.id).toSorted());
+  });
+
+  it('has answers on every page that lists tools', () => {
+    for (const faqs of [homeFaqs, formFaqs, ...Object.values(categoryFaqs)]) {
+      expect(faqs.length).toBeGreaterThanOrEqual(4);
+    }
+    const all = [homeFaqs, formFaqs, ...Object.values(categoryFaqs)].flat();
+    expectUnique(all.map((faq) => faq.question));
+    expectUnique(all.map((faq) => faq.answer));
   });
 });

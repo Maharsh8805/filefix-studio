@@ -25,13 +25,16 @@ describe('ModeToggle', () => {
 });
 
 describe('ContinueToFormReady', () => {
-  it('appears only for returning FormReady visitors', () => {
+  it('greets returning FormReady visitors', () => {
     const { unmount } = render(<ContinueToFormReady />);
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('link')).toHaveTextContent('Files for a form?');
     unmount();
     writeStorage(STORAGE_KEYS.lastMode, 'formready');
     render(<ContinueToFormReady />);
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/formready');
+    expect(screen.getByRole('link', { name: /Continue to FormReady/ })).toHaveAttribute(
+      'href',
+      '/formready',
+    );
   });
 });
 

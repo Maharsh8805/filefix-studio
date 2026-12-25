@@ -6,7 +6,7 @@ export const ASSET_ORIGIN = 'https://assets.filefix.studio';
 
 export const SITE_NAME = 'FileFix Studio';
 
-/** Public contact address. Pages show "coming soon" while this is null. */
+/** Public contact address. While this is null, menus and the footer leave out the contact page. */
 export const CONTACT_EMAIL: string | null = null;
 
 /** Preview builds include hidden tools and are never indexed. On by default in development. */

@@ -4,19 +4,26 @@ import { FormArt } from '@/components/art/form-art';
 import { StampsArt } from '@/components/art/stamps-art';
 import { FileSheet } from '@/components/formready/file-sheet';
 import { PresetList } from '@/components/formready/preset-list';
+import { FaqSection } from '@/components/seo/faq-section';
 import { GuideShelf } from '@/components/seo/guide-list';
+import { JsonLd } from '@/components/seo/json-ld';
 import { offeredPresets } from '@/config/presets';
+import { MODES } from '@/config/site';
 import { allGuides } from '@/content/guides';
+import { formFaqs } from '@/content/hubs';
+import { webApplicationJsonLd } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
 import { PRESETS_PATH } from '@/lib/navigation';
 import { getTool } from '@/tools/registry';
 
-export const metadata = buildMetadata({
+const PAGE = {
   title: 'Photo, Signature and PDF for Forms',
   description:
     'Prepare photos, signatures and documents for exam, job, university and government forms. Exact KB and pixel sizes, with no upload.',
   path: '/formready',
-});
+};
+
+export const metadata = buildMetadata(PAGE);
 
 const CHECKS = [
   { title: 'Photo', text: 'the exact pixels or centimetres, inside the KB range the form gives' },
@@ -30,6 +37,7 @@ export default async function FormReadyHomePage() {
   );
   return (
     <>
+      <JsonLd data={webApplicationJsonLd({ ...PAGE, name: MODES.formready.name })} />
       <div className="-mt-8 grid items-center gap-x-14 gap-y-8 pt-12 pb-14 field sm:-mt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div>
           <h1 className="painted text-[2.5rem] sm:text-[4.1rem]">
@@ -112,6 +120,8 @@ export default async function FormReadyHomePage() {
         </h2>
         <GuideShelf guides={guides} />
       </section>
+
+      <FaqSection faqs={formFaqs} painted />
 
       <p className="mt-12 max-w-prose text-lg">
         Requirements differ between institutions and change from year to year. Always confirm with

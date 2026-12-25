@@ -17,7 +17,7 @@ const scallop = (x: number, top: number) =>
 /** The shop's awning, hanging from the header over whatever is below it. */
 export function Awning() {
   return (
-    <svg aria-hidden className="relative z-10 -mb-7 block h-7 w-full">
+    <svg aria-hidden className="pointer-events-none relative z-10 -mb-7 block h-7 w-full">
       <defs>
         <pattern
           id="awning"

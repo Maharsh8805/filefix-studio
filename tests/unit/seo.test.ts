@@ -11,7 +11,10 @@ describe('buildMetadata', () => {
     const meta = buildMetadata(page);
     expect(meta.title).toEqual({ absolute: 'Merge PDF | FileFix Studio' });
     expect(meta.alternates?.canonical).toBe(`${SITE_URL}/pdf/merge`);
-    expect(meta.openGraph).toMatchObject({ images: [{ url: `${SITE_URL}/og/filefix.png` }] });
+    expect(meta.openGraph).toMatchObject({ images: [{ url: `${SITE_URL}/og/pdf.png` }] });
+    expect(buildMetadata({ ...page, path: '/guides' }).openGraph).toMatchObject({
+      images: [{ url: `${SITE_URL}/og/filefix.png` }],
+    });
     expect(meta.robots).toBeUndefined();
   });
 

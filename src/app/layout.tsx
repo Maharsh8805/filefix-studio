@@ -14,7 +14,15 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+/** The colour of the header, for the browser's own bar on phones. */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a2036' },
+  ],
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

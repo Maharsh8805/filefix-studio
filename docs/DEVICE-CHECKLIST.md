@@ -6,6 +6,9 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 ## Whole site
 
 - [ ] Drop or choose a photo on the home page, pick a tool, and check that the photo opens there.
+- [ ] Open the menu on a phone and go to a tool. The menu closes, and the header stays at the top while you scroll.
+- [ ] Add the site to the home screen of a phone. The icon and name are right.
+- [ ] Share a link in WhatsApp. The picture and title are right (needs the real domain).
 - [ ] Use a tool with only the keyboard, then with VoiceOver or TalkBack. Progress and results are announced.
 - [ ] Zoom to 200%. Nothing is cut off.
 - [ ] After turning on analytics or ads: answer the banner each way, and check it again after a reload.

@@ -7,7 +7,13 @@ export type Crumb = { name: string; path: string };
 const context = 'https://schema.org';
 
 export function organizationJsonLd(): JsonLdObject {
-  return { '@context': context, '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') };
+  return {
+    '@context': context,
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: absoluteUrl('/'),
+    logo: absoluteUrl('/icon-512.png'),
+  };
 }
 
 export function websiteJsonLd(): JsonLdObject {

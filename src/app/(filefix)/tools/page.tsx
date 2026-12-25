@@ -46,9 +46,9 @@ export default async function AllToolsPage() {
           data-kind={id === 'formready' ? 'form' : id}
           className="kind-page mt-12"
         >
-          <div className="flex items-center gap-4 rounded-2xl px-5 py-3 panel">
+          <div className="mb-4 flex items-center gap-4 rounded-2xl px-5 py-3 panel">
             <KindArt kind={id === 'formready' ? 'form' : id} className="h-16 w-20 shrink-0" />
-            <h2 id={id} className="min-w-0 scroll-mt-10 painted text-[1.7rem] sm:text-4xl">
+            <h2 id={id} className="min-w-0 painted text-[1.7rem] sm:text-4xl">
               {name}
             </h2>
           </div>

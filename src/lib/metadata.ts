@@ -12,6 +12,12 @@ export function fullTitle(title: string, path: string): string {
   return `${title} | ${MODES[modeForPath(path)].name}`;
 }
 
+/** Each kind of file has its own picture for shared links. */
+function sharePicture(path: string): string {
+  const kind = path.split('/')[1] ?? '';
+  return ['image', 'video', 'audio', 'pdf'].includes(kind) ? kind : modeForPath(path);
+}
+
 export type PageSeo = {
   title: string;
   description: string;
@@ -29,7 +35,7 @@ export function buildMetadata(page: PageSeo): Metadata {
   const { description } = page;
   const url = absoluteUrl(page.path);
   const image = {
-    url: absoluteUrl(`/og/${modeForPath(page.path)}.png`),
+    url: absoluteUrl(`/og/${sharePicture(page.path)}.png`),
     width: 1200,
     height: 630,
     alt: MODES[modeForPath(page.path)].tagline,

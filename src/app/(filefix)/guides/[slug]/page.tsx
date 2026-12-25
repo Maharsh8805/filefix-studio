@@ -51,7 +51,7 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
         </div>
         <SidePanel
           title="Tools for this job"
-          className="mt-12 lg:sticky lg:top-6 lg:mt-4"
+          className="mt-12 lg:sticky lg:top-28 lg:mt-4"
           links={tools.map((tool) => ({
             name: tool.name,
             href: toolPath(tool),

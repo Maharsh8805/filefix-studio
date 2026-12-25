@@ -1,34 +1,8 @@
 import Link from 'next/link';
 import { ToolGlyph } from '@/components/tool-shell/tool-icon';
-import { toolPath, toolsInCategory } from '@/tools/registry';
+import { formParts } from '@/tools/form-parts';
+import { toolPath } from '@/tools/registry';
 import type { ToolDefinition } from '@/tools/types';
-
-const PHOTO = [
-  'formready-photo-size',
-  'formready-passport',
-  'formready-name-date',
-  'formready-background',
-  'formready-exact-kb',
-];
-
-/** The parts of an application, in the order that forms ask for them. */
-function sections() {
-  const tools = toolsInCategory('formready');
-  const pick = (ids: string[]) => tools.filter(({ id }) => ids.includes(id));
-  const signature = pick(['formready-signature']);
-  const check = pick(['formready-checker']);
-  const photo = PHOTO.flatMap((id) => pick([id]));
-  // Anything new belongs with the documents until it is given a place.
-  const documents = tools.filter((tool) => ![...signature, ...check, ...photo].includes(tool));
-  return {
-    left: [{ letter: 'A', title: 'Your photo', tools: photo }],
-    right: [
-      { letter: 'B', title: 'Your signature', tools: signature },
-      { letter: 'C', title: 'Certificates and other papers', tools: documents },
-      { letter: 'D', title: 'Before you submit', tools: check },
-    ],
-  };
-}
 
 function Section({
   letter,
@@ -94,14 +68,14 @@ function OfficeUse() {
 
 /** The FormReady tools, laid out like the printed form they are for. */
 export function FileSheet() {
-  const { left, right } = sections();
+  const parts = formParts().map((part, index) => ({ ...part, letter: 'ABCD'[index]! }));
   return (
     <div className="border-[3px] border-primary p-1.5 on-paper sm:p-2.5">
       <div className="grid border-2 border-primary lg:grid-cols-2 lg:divide-x-2 lg:divide-primary">
-        {[left, right].map((side, index) => (
+        {[parts.slice(0, 1), parts.slice(1)].map((side, index) => (
           <div key={index} className="flex flex-col">
             {side.map((section) => (
-              <Section key={section.letter} {...section} />
+              <Section key={section.id} {...section} />
             ))}
             {index === 0 && <OfficeUse />}
           </div>

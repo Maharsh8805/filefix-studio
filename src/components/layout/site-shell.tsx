@@ -14,6 +14,12 @@ export function SiteShell({ mode, children }: { mode: ModeId; children: ReactNod
         Skip to content
       </a>
       <Header mode={mode} />
+      <noscript>
+        <p className="bg-[#c92a1e] px-4 pt-10 pb-4 text-center text-lg font-bold text-white">
+          The tools run inside your browser, so they need JavaScript. Turn it on in your browser’s
+          settings, then reload this page.
+        </p>
+      </noscript>
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-12">
         {children}
       </main>

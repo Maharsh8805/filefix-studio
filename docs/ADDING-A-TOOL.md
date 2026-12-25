@@ -13,6 +13,9 @@
 7. Add unit tests for the engine and a browser test from upload to download.
 8. Set `status: 'live'`. The page, menus, hub, search and sitemap update themselves.
 
+After changing a home page or category heading, the logo or a drawing, run `pnpm build` and then
+`pnpm generate:images` to redraw the share pictures and icons.
+
 To add a guide, put its MDX in `src/content/guides` and list it in `index.ts`. Its page, links and sitemap
 entry follow.
 

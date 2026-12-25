@@ -10,13 +10,15 @@ import { ToolPanels } from '@/components/home/tool-panels';
 import { ToolSearch } from '@/components/home/tool-search';
 import { ContinueToFormReady } from '@/components/layout/continue-to-formready';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { FaqSection } from '@/components/seo/faq-section';
 import { GuideShelf } from '@/components/seo/guide-list';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ToolGlyph } from '@/components/tool-shell/tool-icon';
-import { OPTIMIZE_PATH } from '@/config/destinations';
+import { OPTIMIZE_PATH, destinationPath, destinations } from '@/config/destinations';
 import { offeredPresets } from '@/config/presets';
 import { MODES } from '@/config/site';
 import { GUIDES_PATH, allGuides } from '@/content/guides';
+import { homeFaqs } from '@/content/hubs';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
 import { TOOLS_PATH } from '@/lib/navigation';
@@ -49,10 +51,8 @@ export default async function HomePage() {
       <JsonLd data={websiteJsonLd()} />
 
       <div className="-mt-8 pt-10 pb-12 field sm:-mt-12 sm:pb-16">
-        <div className="min-h-7">
-          <ContinueToFormReady />
-        </div>
-        <div className="mt-2 grid items-end gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <ContinueToFormReady />
+        <div className="mt-4 grid items-end gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="lg:self-start">
             <h1 className="painted text-[2.5rem] sm:text-[4.1rem] lg:text-[3.45rem] xl:text-[4.1rem]">
               Free file tools for when a website says{' '}
@@ -88,13 +88,30 @@ export default async function HomePage() {
           </Link>
         </div>
         <ToolPanels />
-        <p className="mt-7 text-lg">
-          Know where the file is going?{' '}
-          <Link href={OPTIMIZE_PATH} className="font-bold text-primary underline">
-            Tell the Optimizer
-          </Link>{' '}
-          and it picks the settings for WhatsApp, email, a website and more.
-        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-4 rounded-3xl p-6 panel sm:p-8">
+          <div className="min-w-0 flex-1 basis-72">
+            <h3 className="painted text-3xl sm:text-4xl">Where is it going?</h3>
+            <p className="mt-2 text-lg">
+              Name the place and the{' '}
+              <Link href={OPTIMIZE_PATH} className="font-bold underline">
+                Optimizer
+              </Link>{' '}
+              fills in the size and format for you.
+            </p>
+          </div>
+          <ul className="flex flex-wrap gap-3">
+            {destinations.map((destination) => (
+              <li key={destination.id}>
+                <Link
+                  href={destinationPath(destination)}
+                  className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 text-lg font-bold text-primary-foreground hover:bg-primary-hover"
+                >
+                  {destination.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section
@@ -169,6 +186,8 @@ export default async function HomePage() {
         </h2>
         <GuideShelf guides={await allGuides()} />
       </section>
+
+      <FaqSection faqs={homeFaqs} painted />
     </>
   );
 }

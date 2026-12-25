@@ -120,7 +120,7 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
           <div>{body}</div>
           {/* The advert only loads when it can be seen, so never on narrow screens. */}
           <div className="hidden xl:block">
-            <div className="sticky top-4">
+            <div className="sticky top-28">
               <AdSlot slot="sidebar" format="tall" reservedHeight={600} />
             </div>
           </div>

@@ -44,7 +44,7 @@ License 1.1. It is free for commercial use, but section 15 of the specification 
 replaces PDF.js's Liberation Sans, which is GPL 2 with exceptions and is **not** copied. Without either,
 Arial and Helvetica text can't be drawn when a PDF doesn't include its fonts.
 
-**Waiting for the product owner's approval:** Anek Latin (all text), Shrikhand (large lettering, from
+**Approved by the product owner on 25 December 2026:** Anek Latin (all text), Shrikhand (large lettering, from
 @fontsource/shrikhand 5.3.1) and Kalam (the writing on the drawn form) are under the same licence. The files and their
 licences are in `src/fonts/`. To drop them, remove `fontVariables` from the root layout.
 

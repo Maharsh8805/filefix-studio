@@ -128,7 +128,7 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 
 ## Waiting on the product owner
 
-- Cloudflare Pages project. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- Cloudflare Pages project, and a domain. See [DEPLOYMENT.md](DEPLOYMENT.md) for every step.
 - Public contact email (`CONTACT_EMAIL` in `src/config/site.ts`). The contact page says "coming soon".
 - Review of the six drafts in `src/content/legal/`. Set `reviewed: true` in each to remove its draft
   banner and let search engines index it.
@@ -138,7 +138,6 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 - Review of the 57 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
   with `reviewed: false`.
 - The optimizer values above.
-- Approval of three fonts, Anek Latin, Shrikhand and Kalam. See [LICENSES.md](LICENSES.md).
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 
 ## Agreed changes to the specification

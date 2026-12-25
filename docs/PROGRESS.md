@@ -81,14 +81,22 @@ The cut-down models only show speed; their pictures are useless without new trai
 time, and browsers without WebGPU are far slower. Half-precision numbers were not tried, but wouldn't close a gap of ten times.
 Test again when browsers can use the AI chips in newer computers.
 
-## Done: a warmer design (after M7)
+## Done: a new design and more tools (after M7)
 
-- New look on every page: squared paper, photo corners round the upload box, a rubber stamp when a file meets its
-  target, drawings of each kind of file, a colour for each kind and handwritten notes.
+- New look on every page, after the hand-painted signboards of xerox and form-filling shops: a striped awning, solid
+  paint colours, painted lettering, a shopkeeper at the upload box, and one colour and drawing for each kind of file.
 - Search on the home page, and a page of all tools at `/tools`.
 - A finished file can go straight into another tool.
 - New FormReady tool: Name and Date on Photo.
+- New PDF tools: Page Numbers, Watermark, Protector, Unlocker and PDF to Text.
+- New image tool: Image Joiner, with a page for a photo and signature in one file. HEIC to JPG has its own page.
+- Controls stay hidden until a photo has opened, so the Start button no longer moves under the pointer.
 - The footer no longer links to the open-source credits. The About page does, because the licences ask for credit.
+
+### Ideas for later
+
+Not built, most useful first: Sign PDF (draw or place a signature on a page), words from a photo or scan (OCR, a large
+download), a video split into equal parts for WhatsApp status, black-and-white PDF, and several pages on one sheet.
 
 ## Next: put the site online
 
@@ -117,11 +125,11 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
 - Review of the five drafts in `src/content/guides/`.
 - Google Analytics id, if wanted, and an AdSense application once the site is live.
-- Review of the 49 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
+- Review of the 57 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
   with `reviewed: false`.
 - A Hindi speaker's review of `src/content/hi/`. These pages are live and in the sitemap.
 - The optimizer values above.
-- Approval of two fonts, Anek Latin and Kalam. See [LICENSES.md](LICENSES.md).
+- Approval of three fonts, Anek Latin, Shrikhand and Kalam. See [LICENSES.md](LICENSES.md).
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 
 ## Agreed changes to the specification

@@ -7,7 +7,13 @@ import { readJpegInfo } from '@/engines/image/jpeg-info';
 import type { DrawStrip } from '@/engines/image/label';
 import type { Quad } from '@/engines/image/page-corners';
 import { transformImage } from '@/engines/image/transform';
-import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from '@/engines/image/types';
+import type {
+  ImageFacts,
+  ImageJob,
+  ImageOutcome,
+  ImagePreview,
+  JoinJob,
+} from '@/engines/image/types';
 import { toReply, type ReportStage, type WorkerReply } from '@/engines/shared/worker-client';
 
 const api = {
@@ -20,6 +26,14 @@ const api = {
     const result = await toReply(async () => {
       report(0.05, 'Opening image');
       return transformImage(await decodeImage(file, job.maxMegapixels), job, report, draw);
+    });
+    return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
+  },
+
+  async join(files: File[], job: JoinJob, report: ReportStage) {
+    const result = await toReply(async () => {
+      const { joinImages } = await import('@/engines/image/join');
+      return joinImages(files, job, report);
     });
     return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
   },

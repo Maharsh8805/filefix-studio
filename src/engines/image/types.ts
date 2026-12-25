@@ -58,6 +58,19 @@ export type ImageJob = {
   maxMegapixels: number;
 };
 
+export type JoinJob = {
+  direction: 'row' | 'column';
+  /** Give every picture the same height in a row, or the same width in a column. */
+  match: boolean;
+  /** As a share of that height or width. */
+  gap: number;
+  /** Behind the pictures, as #rrggbb. */
+  colour: string;
+  format: 'jpg' | 'png' | 'webp';
+  target?: { maxKB: number };
+  maxMegapixels: number;
+};
+
 export type ImageOutcome = {
   bytes: ArrayBuffer;
   format: ImageFormat;

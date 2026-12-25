@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { AdSlot } from '@/components/ads/ad-slot';
-import { FileArt } from '@/components/art/file-art';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { KindArt } from '@/components/art/kind-art';
 import { LanguageLink } from '@/components/layout/language-link';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { OnBoard, Signboard } from '@/components/layout/signboard';
 import { FaqSection } from '@/components/seo/faq-section';
-import { GuideList } from '@/components/seo/guide-list';
+import { GuideLinks } from '@/components/seo/guide-list';
 import { JsonLd } from '@/components/seo/json-ld';
 import { RelatedTools } from '@/components/seo/related-tools';
 import { showsAd } from '@/config/services';
@@ -15,7 +15,7 @@ import { hindiPages, hindiPath } from '@/content/hi';
 import { toolContent } from '@/content/tools';
 import { webApplicationJsonLd, type Crumb } from '@/lib/json-ld';
 import { CATEGORIES, isCategory, toolPath, type ToolPageEntry } from '@/tools/registry';
-import { kindsAccepted } from '@/tools/kind';
+import { kindOf } from '@/tools/kind';
 import { ToolWorkspace } from './tool-workspace';
 import { workspaceProps } from './workspace-props';
 
@@ -39,25 +39,19 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
 
   const withAd = showsAd('sidebar');
 
-  const page = (
-    <article>
-      <JsonLd data={webApplicationJsonLd({ name: seo.h1, description: seo.description, path })} />
-      <Breadcrumbs crumbs={crumbsFor(entry)} />
-      {hindiPages[tool.id] && !variant && <LanguageLink to="hi" href={hindiPath(path)} />}
-      <h1 className="text-4xl font-extrabold tracking-[-0.012em] sm:text-5xl">{seo.h1}</h1>
-      <p className="mt-3 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
-      <div className="mt-8">
+  const kind = kindOf(tool);
+
+  const body = (
+    <>
+      <OnBoard>
         {tool.status !== 'hidden' ? (
-          <ToolWorkspace
-            {...workspaceProps(tool, variant?.presetSettings)}
-            art={<FileArt kinds={kindsAccepted(tool.accepts)} />}
-          />
+          <ToolWorkspace {...workspaceProps(tool, variant?.presetSettings)} />
         ) : (
-          <p className="rounded-xl border bg-surface p-8 text-center font-medium">
+          <p className="rounded-xl border p-8 text-center font-medium on-paper">
             Preview only: this tool hasn&apos;t been built yet.
           </p>
         )}
-      </div>
+      </OnBoard>
       <div className="mt-4">
         <PrivacyLine />
       </div>
@@ -71,7 +65,7 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
           <div>
             {otherSizes.length > 0 && (
               <section aria-labelledby="sizes" className="mt-10">
-                <h2 id="sizes" className="text-2xl font-bold">
+                <h2 id="sizes" className="text-3xl font-extrabold">
                   Common sizes
                 </h2>
                 <ul className="mt-4 flex flex-wrap gap-2">
@@ -90,10 +84,10 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
             )}
             {guides.length > 0 && (
               <section aria-labelledby="guides" className="mt-10">
-                <h2 id="guides" className="mb-4 text-2xl font-bold">
+                <h2 id="guides" className="mb-4 text-3xl font-extrabold">
                   Guides
                 </h2>
-                <GuideList guides={guides} stacked={!withAd} />
+                <GuideLinks guides={guides} />
               </section>
             )}
           </div>
@@ -102,18 +96,32 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
       <AdSlot slot="content" format="wide" reservedHeight={250} />
       <FaqSection faqs={content?.faqs ?? []} />
       <RelatedTools tool={tool} />
-    </article>
+    </>
   );
-  if (!withAd) return page;
   return (
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
-      {page}
-      {/* The advert only loads when it can be seen, so never on narrow screens. */}
-      <div className="hidden xl:block">
-        <div className="sticky top-4">
-          <AdSlot slot="sidebar" format="tall" reservedHeight={600} />
+    <article data-kind={kind} className="kind-page">
+      <JsonLd data={webApplicationJsonLd({ name: seo.h1, description: seo.description, path })} />
+      <Signboard
+        title={seo.h1}
+        lead={seo.description}
+        crumbs={crumbsFor(entry)}
+        above={hindiPages[tool.id] && !variant && <LanguageLink to="hi" href={hindiPath(path)} />}
+        art={<KindArt kind={kind} />}
+        overlap
+      />
+      {withAd ? (
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
+          <div>{body}</div>
+          {/* The advert only loads when it can be seen, so never on narrow screens. */}
+          <div className="hidden xl:block">
+            <div className="sticky top-4">
+              <AdSlot slot="sidebar" format="tall" reservedHeight={600} />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      ) : (
+        body
+      )}
+    </article>
   );
 }

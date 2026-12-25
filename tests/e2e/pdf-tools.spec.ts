@@ -282,3 +282,85 @@ test('reorders and removes PDF pages', async ({ page }) => {
     [1, 0],
   ]);
 });
+
+test('prints page numbers and leaves the cover alone', async ({ page }) => {
+  await choose(page, '/pdf/page-numbers', await makePdf('project.pdf', 3));
+  await page.getByLabel('Numbers look like').selectOption('Page 3 of 12');
+  await page.getByLabel('Text size').selectOption('Large');
+  await page.getByLabel('Leave the first page without a number').check();
+  await start(page, READY);
+  const ink = async (number: number) =>
+    (await inkIn(page, `canvas[aria-label="Page ${number}"]`)).dark;
+  await expect(page.getByRole('img', { name: 'Page 3' })).toBeVisible();
+  expect(await ink(2)).toBeGreaterThan(await ink(1));
+  const file = await download(page, 'Download project-numbered.pdf');
+  expect((await PDFDocument.load(file.bytes)).getPageCount()).toBe(3);
+});
+
+test('prints a Hindi watermark over every page', async ({ page }) => {
+  await choose(page, '/pdf/watermark', await makePdf('letter.pdf', 2));
+  await page.getByLabel('Words to print').fill('');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByText('Enter some words.')).toBeVisible();
+  await page.getByLabel('Words to print').fill('केवल प्रवेश के लिए');
+  await page.getByLabel('Strength').fill('100');
+  await page.getByLabel('Repeat all over the page').check();
+  await start(page, READY);
+  await expect(page.getByRole('img', { name: 'Page 2' })).toBeVisible();
+  // Red words below the red band that every test page has at its top.
+  const red = await page.locator('canvas[aria-label="Page 2"]').evaluate((element) => {
+    const canvas = element as HTMLCanvasElement;
+    const top = Math.round(canvas.height * 0.3);
+    const { data } = canvas
+      .getContext('2d')!
+      .getImageData(0, top, canvas.width, canvas.height - top);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! > 150 && data[i + 1]! < 120) count++;
+    return count / (data.length / 4);
+  });
+  expect(red).toBeGreaterThan(0.01);
+});
+
+test('locks a PDF, and opens it again only with the right password', async ({ page }) => {
+  const password = 'mango train 42';
+  await choose(page, '/pdf/protect', await makePdf('slip.pdf', 2));
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByText('Enter a password.')).toBeVisible();
+  const field = page.locator('#setting-password');
+  await field.fill(password);
+  await expect(field).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(field).toHaveAttribute('type', 'text');
+  await start(page, READY);
+  await expect(page.getByText('Something else to do with it?')).toHaveCount(0);
+  const locked = await download(page, 'Download slip-locked.pdf');
+  await expect(PDFDocument.load(locked.bytes)).rejects.toThrow(/encrypted/);
+
+  await choose(page, '/pdf/unlock', upload('slip-locked.pdf', locked.bytes));
+  await field.fill('mango');
+  await start(page, 'This file couldn’t be processed');
+  await expect(page.getByText('That password doesn’t open this PDF')).toBeVisible();
+  await page.getByRole('button', { name: 'Change settings' }).click();
+  await field.fill(password);
+  await start(page, READY);
+  await expect(page.getByRole('img', { name: 'Page 2' })).toBeVisible();
+  const unlocked = await download(page, 'Download slip-locked-unlocked.pdf');
+  expect((await PDFDocument.load(unlocked.bytes)).getPageCount()).toBe(2);
+});
+
+test('takes the words out of a PDF, and explains when there are none', async ({ page }) => {
+  await choose(page, '/pdf/to-text', await makePdf('notes.pdf', 2));
+  await page.getByLabel('Write the page number above each page').check();
+  await start(page, READY);
+  await expect(page.getByLabel('Text from the PDF')).toContainText('--- Page 2 ---');
+  const file = await download(page, 'Download notes.txt');
+  expect(file.bytes.toString('utf8')).toBe(
+    '--- Page 1 ---\nnotes.pdf 1\n\n--- Page 2 ---\nnotes.pdf 2',
+  );
+
+  const scan = await PDFDocument.create();
+  scan.addPage().drawImage(await scan.embedPng(makePng(300, 200)));
+  await choose(page, '/pdf/to-text', upload('scan.pdf', Buffer.from(await scan.save())));
+  await start(page, 'This file couldn’t be processed');
+  await expect(page.getByText('It is probably a scan')).toBeVisible();
+});

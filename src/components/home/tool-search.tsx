@@ -20,7 +20,7 @@ export function ToolSearch({ items, suggestions }: Props) {
         if (found[0]) router.push(found[0].href);
       }}
     >
-      <label htmlFor="find" className="block font-semibold">
+      <label htmlFor="find" className="block text-lg font-bold">
         What do you need to do?
       </label>
       <input
@@ -30,7 +30,7 @@ export function ToolSearch({ items, suggestions }: Props) {
         placeholder="Try “photo 50 KB” or “join PDFs”"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="mt-2 h-13 w-full rounded-lg border-2 border-foreground/70 bg-paper px-4 text-base placeholder:text-muted-foreground"
+        className="mt-2 h-15 w-full rounded-xl border-4 border-primary px-4 text-lg on-paper placeholder:text-muted-foreground"
       />
       <p role="status" className="sr-only">
         {typed && (found.length === 1 ? '1 tool found' : `${found.length} tools found`)}
@@ -48,7 +48,7 @@ export function ToolSearch({ items, suggestions }: Props) {
           <li key={link.href} data-kind={'kind' in link ? link.kind : undefined}>
             <Link
               href={link.href}
-              className="inline-flex min-h-10 items-center rounded-full bg-kind-soft px-4 text-sm font-medium text-kind hover:underline"
+              className="inline-flex min-h-10 items-center rounded-full bg-paper px-4 font-semibold text-kind hover:underline"
             >
               {link.label}
             </Link>

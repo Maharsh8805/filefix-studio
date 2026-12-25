@@ -78,7 +78,13 @@ export function ScanEditor({ file, settings, onChange }: EditorProps<Settings>) 
   );
 
   if (problem) return <p role="alert">{problem}</p>;
-  if (!preview) return <p className="text-muted-foreground">Opening image…</p>;
+  if (!preview) {
+    return (
+      <p data-opening className="text-muted-foreground">
+        Opening image…
+      </p>
+    );
+  }
   const { corners } = settings;
 
   function move(index: number, point: Point) {

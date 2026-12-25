@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AdSlot } from '@/components/ads/ad-slot';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { KindArt } from '@/components/art/kind-art';
 import { LanguageLink } from '@/components/layout/language-link';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { OnBoard, Signboard } from '@/components/layout/signboard';
 import { FaqSection } from '@/components/seo/faq-section';
 import { JsonLd } from '@/components/seo/json-ld';
 import { HindiToolList } from '@/components/tool-shell/hindi-tool-list';
@@ -52,18 +53,20 @@ export default async function HindiToolPage({ params }: Props) {
   return (
     <article>
       <JsonLd data={webApplicationJsonLd({ name: h1, description, path })} />
-      <Breadcrumbs
+      <Signboard
+        title={h1}
+        lead={description}
         crumbs={[
           { name: MODES.formready.name, path: HINDI_HOME.path },
           { name: page.name, path },
         ]}
+        above={<LanguageLink to="en" href={found.path} />}
+        art={<KindArt kind="form" />}
+        overlap
       />
-      <LanguageLink to="en" href={found.path} />
-      <h1 className="text-3xl leading-snug font-bold sm:text-4xl sm:leading-snug">{h1}</h1>
-      <p className="mt-3 max-w-prose text-lg text-muted-foreground">{description}</p>
-      <div className="mt-8">
+      <OnBoard>
         <ToolWorkspace {...hindiProps(tool)} />
-      </div>
+      </OnBoard>
       <div className="mt-4">
         <PrivacyLine text={HINDI.privacy} />
       </div>
@@ -73,7 +76,7 @@ export default async function HindiToolPage({ params }: Props) {
       <AdSlot slot="content" format="wide" reservedHeight={250} />
       <FaqSection faqs={faqs} heading={HINDI.faqs} />
       <section aria-labelledby="related" className="mt-12">
-        <h2 id="related" className="mb-4 text-2xl font-bold">
+        <h2 id="related" className="mb-4 text-3xl font-extrabold">
           {HINDI.related}
         </h2>
         <HindiToolList except={tool.id} />

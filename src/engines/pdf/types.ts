@@ -29,6 +29,25 @@ export type PageLayout = {
 /** Pages in their new order. Index counts from zero, and turn is in degrees clockwise. */
 export type PagePlan = { index: number; turn: number }[];
 
+export type NumberJob = {
+  place: `${'top' | 'bottom'}-${'left' | 'middle' | 'right'}`;
+  style: 'plain' | 'page' | 'of' | 'page-of';
+  /** The first number to write. */
+  first: number;
+  /** Leaves a cover page without a number. */
+  skipFirst: boolean;
+  /** In points. */
+  size: number;
+};
+
+export type WatermarkJob = {
+  size: 'small' | 'medium' | 'large';
+  slanted: boolean;
+  repeat: boolean;
+  /** From 1, barely there, to 100, solid. */
+  strength: number;
+};
+
 export type SplitRule =
   | { by: 'every'; size: number }
   /** Page numbers as people write them, such as "1-3, 5". */

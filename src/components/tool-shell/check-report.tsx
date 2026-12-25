@@ -12,7 +12,7 @@ const STATUS = {
 /** Compares a file with what a form asks for, one requirement per row. */
 export function CheckReport({ checks }: { checks: Check[] }) {
   return (
-    <table className="w-full max-w-2xl text-left text-sm">
+    <table className="w-full max-w-2xl text-left">
       <caption className="sr-only">{t('Requirements')}</caption>
       <thead className="text-muted-foreground">
         <tr>
@@ -22,7 +22,7 @@ export function CheckReport({ checks }: { checks: Check[] }) {
           <th className="hidden py-2 font-medium sm:table-cell">{t('Result')}</th>
         </tr>
       </thead>
-      <tbody className="divide-y border-y">
+      <tbody className="divide-y-2 border-y-2">
         {checks.map(({ label, found, wanted, status, note }) => {
           const { Icon, text, colour } = STATUS[status];
           const result = (

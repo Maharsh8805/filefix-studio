@@ -3,7 +3,7 @@ import type { ImageWorkerApi } from '@/workers/image.worker';
 import { createEngineClient, progressReporter, type ReportStage } from '../shared/worker-client';
 import { drawStrip } from './label';
 import type { Quad } from './page-corners';
-import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from './types';
+import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview, JoinJob } from './types';
 
 const call = createEngineClient<ImageWorkerApi>({
   spawn: () =>
@@ -20,6 +20,13 @@ export function processImage(
     api.process(file, job, progressReporter(signal, report), Comlink.proxy(drawStrip)),
   );
 }
+
+export const joinImageFiles = (
+  files: File[],
+  job: JoinJob,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.join(files, job, progressReporter(signal, report)));
 
 export function inspectImage(
   file: File,

@@ -73,7 +73,9 @@ const MAKES: Record<ToolDefinition['engine'], FileGroup[]> = {
   audio: ['audio'],
 };
 
-function nextTools(tool: ToolDefinition): NextTools {
+function nextTools(tool: ToolDefinition): NextTools | undefined {
+  // No other tool can open a locked file.
+  if (tool.id === 'pdf-lock') return undefined;
   return Object.fromEntries(
     MAKES[tool.engine].map((group) => [
       group,

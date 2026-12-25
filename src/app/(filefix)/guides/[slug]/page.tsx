@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AdSlot } from '@/components/ads/ad-slot';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { Signboard } from '@/components/layout/signboard';
 import { FaqSection } from '@/components/seo/faq-section';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ToolList } from '@/components/tool-shell/tool-list';
@@ -31,21 +31,21 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
   return (
     <article>
       <JsonLd data={articleJsonLd({ name: meta.h1, description: meta.description, path })} />
-      <Breadcrumbs
+      <Signboard
+        title={meta.h1}
         crumbs={[
           { name: MODES.filefix.name, path: '/' },
           { name: 'Guides', path: GUIDES_PATH },
           { name: meta.title, path },
         ]}
       />
-      <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">{meta.h1}</h1>
       <div className="max-w-prose">
         <Copy />
       </div>
       <AdSlot slot="content" format="wide" reservedHeight={250} />
       <FaqSection faqs={faqs} />
       <section aria-labelledby="tools" className="mt-12">
-        <h2 id="tools" className="mb-4 text-2xl font-bold">
+        <h2 id="tools" className="mb-4 text-3xl font-extrabold">
           Tools in this guide
         </h2>
         <ToolList tools={meta.tools.flatMap((id) => getTool(id) ?? [])} />

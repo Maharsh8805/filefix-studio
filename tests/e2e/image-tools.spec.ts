@@ -134,3 +134,27 @@ test('every step is accessible and fits 320 px', async ({ page }) => {
   await start(page, READY);
   await check();
 });
+
+test('joins a photo and a signature under a size limit, in the order chosen', async ({ page }) => {
+  await choose(page, '/image/join-photo-and-signature', [
+    pngFile('signature.png', 800, 200),
+    pngFile('photo.png', 400, 500),
+  ]);
+  await expect(page.getByLabel('Arrange')).toHaveValue('column');
+  await page.getByRole('button', { name: 'Move photo.png up' }).click();
+  await page.getByLabel('Space between').selectOption('None');
+  await page.getByLabel('Maximum size').fill('60');
+  await start(page, READY);
+  await expect(page.getByText('Yes, under 60 KB')).toBeVisible();
+  const { name, bytes, kind } = await download(page, /^Download joined/);
+  expect([name, kind]).toEqual(['joined.jpg', 'jpg']);
+  expect(bytes.length).toBeLessThanOrEqual(60_000);
+  const shape = await page.evaluate(
+    async (values) => {
+      const { width, height } = await createImageBitmap(new Blob([new Uint8Array(values)]));
+      return width / height;
+    },
+    [...bytes],
+  );
+  expect(shape).toBeCloseTo(800 / 1200, 1);
+});

@@ -110,7 +110,9 @@ export function ToolApp({
     const parsed = runtime.schema.safeParse(settings);
     if (!parsed.success) {
       const { issues } = parsed.error;
-      setErrors(Object.fromEntries(issues.map((issue) => [String(issue.path[0]), issue.message])));
+      // Reversed, so that the first problem with a field is the one shown.
+      const messages = issues.map((issue) => [String(issue.path[0]), issue.message]).reverse();
+      setErrors(Object.fromEntries(messages) as Record<string, string>);
       document.getElementById(`setting-${String(issues[0]?.path[0])}`)?.focus();
       return;
     }
@@ -173,12 +175,11 @@ export function ToolApp({
     setPhase('settings');
   }
 
-  const box =
-    'rounded-xl border bg-paper p-5 shadow-[0_1px_0_var(--border),0_12px_32px_-20px_rgb(15_23_42/0.35)] sm:p-7';
+  const box = 'rounded-[20px] border-[5px] border-primary on-paper p-5 sm:p-8';
   const headingProps = {
     ref: heading,
     tabIndex: -1,
-    className: 'mb-4 text-2xl font-bold outline-none',
+    className: 'mb-5 text-3xl font-extrabold outline-none',
   };
 
   if (phase === 'results') {
@@ -241,7 +242,7 @@ export function ToolApp({
   return (
     <section className={box}>
       <h2 {...headingProps}>{t('Settings')}</h2>
-      <div className="space-y-6">
+      <div className="settings space-y-6">
         {Editor && items[0] && (
           <Editor
             file={items[0].file}
@@ -269,10 +270,10 @@ export function ToolApp({
           }
         />
         <div className="flex flex-wrap gap-3">
-          <Button onClick={start} disabled={tooFew} className="h-12 px-8 text-base">
+          <Button onClick={start} disabled={tooFew} className="h-14 px-10 text-xl">
             {t('Start')}
           </Button>
-          <Button variant="outline" onClick={onReset} className="h-12">
+          <Button variant="outline" onClick={onReset} className="h-14 px-6">
             {t('Start over')}
           </Button>
         </div>

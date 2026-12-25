@@ -70,13 +70,35 @@ export function hasTransparency(image: ImageData): boolean {
   return false;
 }
 
-/** Places the image on white, for formats without transparency. */
-export function flattenOnWhite(image: ImageData): ImageData {
+export type Colour = readonly [red: number, green: number, blue: number];
+
+export function flattenOn(image: ImageData, colour: Colour): ImageData {
   const data = new Uint8ClampedArray(image.data);
   for (let i = 0; i < data.length; i += 4) {
     const alpha = data[i + 3]! / 255;
-    for (let c = i; c < i + 3; c++) data[c] = data[c]! * alpha + 255 * (1 - alpha);
+    for (let c = 0; c < 3; c++) data[i + c] = data[i + c]! * alpha + colour[c]! * (1 - alpha);
     data[i + 3] = 255;
   }
   return new ImageData(data, image.width, image.height);
+}
+
+/** For formats without transparency. */
+export const flattenOnWhite = (image: ImageData) => flattenOn(image, [255, 255, 255]);
+
+export function plainImage(width: number, height: number, [red, green, blue]: Colour): ImageData {
+  const image = new ImageData(width, height);
+  image.data.set([red, green, blue, 255]);
+  const pixels = words(image);
+  pixels.fill(pixels[0]!);
+  return image;
+}
+
+/** Copies a picture onto a larger one, which has to have room for it. */
+export function pasteOnto(target: ImageData, image: ImageData, x: number, y: number) {
+  const output = words(target);
+  const source = words(image);
+  for (let row = 0; row < image.height; row++) {
+    const start = row * image.width;
+    output.set(source.subarray(start, start + image.width), (y + row) * target.width + x);
+  }
 }

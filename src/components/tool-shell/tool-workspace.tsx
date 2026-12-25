@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { takeOver } from '@/lib/handoff';
 import { fileType, sizeBucket, track } from '@/lib/track';
 import type { ToolSetup } from '@/lib/requirements';
@@ -20,7 +20,6 @@ export type ToolWorkspaceProps = {
   crossLink?: CrossLink;
   /** Tools that can carry on with the result, by the kind of file. */
   nextTools?: NextTools;
-  art?: ReactNode;
   /** Tells the page about files from another page, until they are used or replaced. */
   onHandedOver?: (files: File[]) => void;
   language?: 'hi';
@@ -112,10 +111,9 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       accepts={accepts}
       multiple={multiple}
       text={text}
-      art={props.art}
       waiting={files.length > 0 && !failed ? text.loading : undefined}
     >
-      <p className="text-sm text-muted-foreground">{hint}</p>
+      <p className="text-muted-foreground">{hint}</p>
       {failed && (
         <div role="alert" className="font-medium">
           <p>{text.failed}</p>

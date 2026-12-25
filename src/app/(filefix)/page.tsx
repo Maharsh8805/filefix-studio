@@ -1,16 +1,16 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
-import { FileArt } from '@/components/art/file-art';
 import { FormArt } from '@/components/art/form-art';
+import { KindArt } from '@/components/art/kind-art';
+import { Shopkeeper } from '@/components/art/shopkeeper';
 import { PresetList } from '@/components/formready/preset-list';
 import { FileFinder, type ToolChoice } from '@/components/home/file-finder';
 import { ToolSearch } from '@/components/home/tool-search';
 import { ContinueToFormReady } from '@/components/layout/continue-to-formready';
 import { PrivacyLine } from '@/components/layout/privacy-line';
-import { GuideList } from '@/components/seo/guide-list';
+import { GuideShelf } from '@/components/seo/guide-list';
 import { JsonLd } from '@/components/seo/json-ld';
-import { ToolIcon } from '@/components/tool-shell/tool-icon';
-import { Button } from '@/components/ui/button';
+import { ToolGlyph } from '@/components/tool-shell/tool-icon';
 import { OPTIMIZE_PATH } from '@/config/destinations';
 import { presets } from '@/config/presets';
 import { IS_PREVIEW, MODES } from '@/config/site';
@@ -19,15 +19,11 @@ import type { FileGroup } from '@/engines/shared/detect';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
 import { TOOLS_PATH } from '@/lib/navigation';
-import {
-  CATEGORIES,
-  CATEGORY_IDS,
-  getTool,
-  toolPath,
-  toolsInCategory,
-  visibleTools,
-} from '@/tools/registry';
+import { CATEGORIES, getTool, toolPath, toolsInCategory, visibleTools } from '@/tools/registry';
 import { searchIndex } from '@/tools/search-index';
+
+/** Panels of a similar length side by side. */
+const PANELS = ['image', 'pdf', 'video', 'audio'] as const;
 
 export const metadata = buildMetadata({
   title: 'FileFix Studio: Free Private File Tools',
@@ -47,25 +43,27 @@ const GROUP_TYPES: Record<FileGroup, string> = {
 
 const SUGGESTIONS = [
   { label: 'Photo under 50 KB', href: '/image/compress-to-50kb' },
-  { label: 'HEIC to JPG', href: '/image/convert' },
+  { label: 'HEIC to JPG', href: '/image/heic-to-jpg' },
   { label: 'Join PDFs', href: '/pdf/merge' },
   { label: 'PDF under 200 KB', href: '/pdf/compress-to-200kb' },
   { label: 'MP3 from a video', href: '/video/to-mp3' },
 ];
-const SHOWN_ON_PHONES = 5;
 const FORM_STARTERS = ['formready-photo-size', 'formready-signature', 'formready-pdf-size'];
 
 const PROMISES = [
   {
     title: 'It hits the number you type',
+    kind: 'image',
     text: 'Ask for 50 KB and you get the best quality that fits under 50 KB. The result shows the real size before you download.',
   },
   {
     title: 'It takes a whole folder at once',
+    kind: 'video',
     text: 'Most tools accept many files together and hand them back in one ZIP. If one file is broken, the rest still finish.',
   },
   {
     title: 'It doesn’t ask who you are',
+    kind: 'audio',
     text: 'There’s no account, no email box and no watermark on what you make.',
   },
 ];
@@ -95,99 +93,88 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={websiteJsonLd()} />
 
-      <div className="min-h-6">
-        <ContinueToFormReady />
-      </div>
-      <div className="mt-2 grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-[-0.012em] sm:text-6xl sm:leading-[1.02]">
-            Free file tools for when a website says <span className="marker">“file too large”</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Shrink it, convert it, trim it or join it. Your own device does the work on your images,
-            videos, sound and PDFs, so nothing is uploaded.
-          </p>
-          <div className="mt-7 max-w-xl">
-            <ToolSearch items={searchIndex(await allGuides())} suggestions={SUGGESTIONS} />
-          </div>
+      <div className="-mt-8 pt-10 pb-12 field sm:-mt-12 sm:pb-16">
+        <div className="min-h-7">
+          <ContinueToFormReady />
         </div>
-        <div>
-          <p
-            aria-hidden
-            className="mb-2 flex items-end justify-center gap-2 font-note text-xl leading-tight text-primary"
-          >
-            Not sure which? Drop it here
-            <svg viewBox="0 0 44 40" fill="none" className="h-9 w-10 translate-y-2">
-              <path
-                d="M3 9c16-8 31-2 32 24M26 25l9 9 7-11"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </p>
-          <FileFinder
-            accepts={accepts}
-            choices={choices}
-            art={<FileArt kinds={['image', 'pdf', 'video', 'audio']} />}
-            hint="Any image, video, audio file or PDF. We’ll show you what you can do with it."
-          />
-          <div className="mt-3">
-            <PrivacyLine />
+        <div className="mt-2 grid items-end gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="lg:self-start">
+            <h1 className="painted text-[2.5rem] sm:text-[4.1rem]">
+              Free file tools for when a website says{' '}
+              <span className="plate">“file too large”</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-xl">
+              Shrink it, convert it, trim it or join it. Your own device does the work, so nothing
+              is uploaded.
+            </p>
+            <div className="mt-6 max-w-xl">
+              <ToolSearch items={searchIndex(await allGuides())} suggestions={SUGGESTIONS} />
+            </div>
+          </div>
+          <div className="counter">
+            <div aria-hidden className="relative flex items-end justify-end">
+              <p className="relative mr-1 mb-14 max-w-44 flex-1 rounded-2xl px-4 py-3 text-lg leading-snug font-bold on-paper sm:mr-3 sm:mb-20 sm:max-w-56 sm:text-xl">
+                <span className="ask">Not sure which tool? Hand it to me.</span>
+                <span className="got-it">Got it. Here’s what I can do.</span>
+                <svg viewBox="0 0 30 24" className="absolute right-3 -bottom-4 h-6 w-8">
+                  <path d="M0 0h22c-1 9 2 16 8 23C16 21 5 14 0 0Z" fill="var(--paper)" />
+                </svg>
+              </p>
+              <Shopkeeper className="relative z-10 -mb-1 w-44 shrink-0 sm:mr-6 sm:w-64" />
+            </div>
+            <FileFinder
+              accepts={accepts}
+              choices={choices}
+              hint="Any image, video, audio file or PDF. We’ll show you what you can do with it."
+            />
+            <div className="mt-4">
+              <PrivacyLine />
+            </div>
           </div>
         </div>
       </div>
 
-      <section aria-labelledby="tools" className="mt-20">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="tools" className="text-3xl font-bold">
+      <section aria-labelledby="tools" className="mt-16">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <h2 id="tools" className="painted text-4xl on-page sm:text-5xl">
             What are you fixing?
           </h2>
-          <Link href={TOOLS_PATH} className="py-2 font-semibold text-primary underline">
+          <Link href={TOOLS_PATH} className="py-2 text-lg font-bold text-primary underline">
             See all {visibleTools.length} tools
           </Link>
         </div>
-        <div className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORY_IDS.map((id) => {
-            const tools = toolsInCategory(id);
-            return (
-              <div key={id} data-kind={id} className="border-t-4 border-kind pt-3">
-                <h3 className="text-xl font-bold">
-                  <Link href={`/${id}`} className="underline-offset-4 hover:underline">
+        <div className="mt-7 grid gap-5 lg:grid-cols-2">
+          {PANELS.map((id) => (
+            <div key={id} data-kind={id} className="rounded-3xl p-6 panel sm:p-8">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="painted text-3xl min-[375px]:text-4xl sm:text-5xl">
+                  <Link href={`/${id}`} className="decoration-4 underline-offset-8 hover:underline">
                     {CATEGORIES[id].name}
                   </Link>
                 </h3>
-                <ul className="mt-2">
-                  {tools.map((tool, index) => (
-                    <li key={tool.id} className={index < SHOWN_ON_PHONES ? '' : 'max-sm:hidden'}>
-                      <Link
-                        href={toolPath(tool)}
-                        className="group flex min-h-12 items-center gap-3 rounded-lg py-1.5"
-                      >
-                        <ToolIcon tool={tool} small />
-                        <span className="font-medium underline-offset-4 group-hover:underline">
-                          {tool.name}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                {tools.length > SHOWN_ON_PHONES && (
-                  <Link
-                    href={`/${id}`}
-                    className="mt-1 inline-block py-2 text-sm font-semibold text-kind underline sm:hidden"
-                  >
-                    {tools.length - SHOWN_ON_PHONES} more in {CATEGORIES[id].name}
-                  </Link>
-                )}
+                <KindArt kind={id} className="-my-2 w-24 shrink-0 min-[375px]:w-32 sm:w-40" />
               </div>
-            );
-          })}
+              <ul className="mt-4 grid gap-x-6 min-[420px]:grid-cols-2">
+                {toolsInCategory(id).map((tool) => (
+                  <li key={tool.id}>
+                    <Link
+                      href={toolPath(tool)}
+                      className="group flex min-h-12 items-center gap-3 text-lg leading-tight font-semibold"
+                    >
+                      <ToolGlyph id={tool.id} className="size-5 shrink-0" />
+                      <span className="decoration-2 underline-offset-4 group-hover:underline">
+                        {tool.name}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <p className="mt-8">
+        <p className="mt-7 text-lg">
           Know where the file is going?{' '}
-          <Link href={OPTIMIZE_PATH} className="font-semibold text-primary underline">
+          <Link href={OPTIMIZE_PATH} className="font-bold text-primary underline">
             Tell the Optimizer
           </Link>{' '}
           and it picks the settings for WhatsApp, email, a website and more.
@@ -197,28 +184,30 @@ export default async function HomePage() {
       <section
         aria-labelledby="formready"
         data-mode="formready"
-        className="mt-20 grid items-center gap-x-12 gap-y-6 rounded-xl squared-paper p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_20rem]"
+        className="mt-20 grid items-center gap-x-14 gap-y-8 py-14 field lg:grid-cols-[minmax(0,1fr)_23rem]"
       >
         <div>
-          <h2 id="formready" className="text-3xl font-bold sm:text-4xl">
+          <h2 id="formready" className="painted text-[2.35rem] sm:text-6xl">
             Filling in an application form?
           </h2>
-          <p className="mt-3 mb-6 max-w-prose text-lg">
+          <p className="mt-5 max-w-prose text-xl">
             One portal wants an exact number of KB, the next wants centimetres. Type in what your
             notice asks for. FormReady makes each file match, then checks it before you submit.
           </p>
           {showPresets ? (
-            <PresetList />
+            <div className="mt-6">
+              <PresetList />
+            </div>
           ) : (
-            <ul className="space-y-1">
+            <ul className="mt-5 flex flex-wrap gap-x-8">
               {toolsById(FORM_STARTERS).map((tool) => (
                 <li key={tool.id}>
                   <Link
                     href={toolPath(tool)}
-                    className="group inline-flex min-h-12 items-center gap-3 py-1.5"
+                    className="group inline-flex min-h-12 items-center gap-3 text-lg font-semibold"
                   >
-                    <ToolIcon tool={tool} small />
-                    <span className="font-medium underline-offset-4 group-hover:underline">
+                    <ToolGlyph id={tool.id} className="size-5" />
+                    <span className="decoration-2 underline-offset-4 group-hover:underline">
                       {tool.name}
                     </span>
                   </Link>
@@ -226,46 +215,52 @@ export default async function HomePage() {
               ))}
             </ul>
           )}
-          <Button asChild className="mt-6 h-13 px-7 text-base">
-            <Link href={MODES.formready.homeUrl}>
-              Open FormReady <ArrowRight aria-hidden />
-            </Link>
-          </Button>
+          <Link
+            href={MODES.formready.homeUrl}
+            className="mt-7 inline-flex h-14 press items-center gap-2 rounded-xl bg-letters px-8 text-xl font-bold text-[#0a3a20]"
+          >
+            Open FormReady <ArrowRight aria-hidden className="size-5" />
+          </Link>
         </div>
-        <FormArt className="mx-auto w-full max-w-80" />
+        <FormArt className="mx-auto w-full max-w-92" />
       </section>
 
-      <section aria-labelledby="why" className="mt-20 grid gap-x-14 gap-y-8 lg:grid-cols-2">
+      <section aria-labelledby="why" className="mt-20 grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div>
-          <h2 id="why" className="text-3xl font-bold">
+          <h2 id="why" className="painted text-4xl on-page sm:text-5xl">
             Your file never leaves your device
           </h2>
-          <p className="mt-4 max-w-prose text-lg text-muted-foreground">
+          <p className="mt-6 max-w-prose text-xl">
             Most online file tools send your file to a server and ask you to trust them with it.
             Here the tool comes to your browser instead, and your file stays where it is.
           </p>
-          <p className="mt-4 max-w-prose text-lg">
-            <span className="marker font-semibold">Don’t take our word for it.</span> Compress one
-            image, then switch off your internet and compress another. It still works.
+          <p className="mt-5 max-w-prose rounded-2xl bg-[#ffc629] p-5 text-xl text-[#1c1f3a]">
+            <strong>Don’t take our word for it.</strong> Compress one image, then switch off your
+            internet and compress another. It still works.
           </p>
         </div>
-        <dl className="divide-y border-y">
-          {PROMISES.map((promise) => (
-            <div key={promise.title} className="py-4">
-              <dt className="font-heading text-xl font-bold">{promise.title}</dt>
-              <dd className="mt-1 text-muted-foreground">{promise.text}</dd>
-            </div>
+        <ul className="space-y-7 self-center">
+          {PROMISES.map(({ title, text, kind }) => (
+            <li key={title} data-kind={kind} className="flex gap-5">
+              <span aria-hidden className="mt-1 grid size-12 shrink-0 place-items-center dab">
+                <Check strokeWidth={3.5} className="size-6" />
+              </span>
+              <div>
+                <h3 className="text-2xl font-extrabold">{title}</h3>
+                <p className="mt-1 text-lg text-muted-foreground">{text}</p>
+              </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
 
       <section aria-labelledby="guides" className="mt-20">
-        <h2 id="guides" className="mb-4 text-3xl font-bold">
-          <Link href={GUIDES_PATH} className="underline-offset-4 hover:underline">
+        <h2 id="guides" className="mb-7 painted text-4xl on-page sm:text-5xl">
+          <Link href={GUIDES_PATH} className="decoration-4 underline-offset-8 hover:underline">
             Short guides
           </Link>
         </h2>
-        <GuideList guides={await allGuides()} />
+        <GuideShelf guides={await allGuides()} />
       </section>
     </>
   );

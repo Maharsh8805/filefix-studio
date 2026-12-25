@@ -4,6 +4,7 @@ import { MODES, type ModeId } from '@/config/site';
 import { HINDI_HOME } from '@/content/hi';
 import { HINDI } from '@/content/hi/site';
 import { TOOLS_PATH, getNavLinks, hindiNavLinks } from '@/lib/navigation';
+import { Awning } from './awning';
 import { ModeToggle } from './mode-toggle';
 import { ThemeToggle } from './theme-toggle';
 
@@ -12,10 +13,13 @@ export function Header({ mode, language }: { mode: ModeId; language?: 'hi' }) {
   const { name } = MODES[mode];
   const homeUrl = language ? HINDI_HOME.path : MODES[mode].homeUrl;
   return (
-    <header className="border-b">
+    <header className="bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <Link href={homeUrl} className="flex items-center gap-2 font-heading text-2xl font-bold">
-          <svg aria-hidden viewBox="0 0 32 32" className="size-8 text-primary">
+        <Link
+          href={homeUrl}
+          className="flex items-center gap-2 font-sign text-[1.6rem] leading-none text-primary"
+        >
+          <svg aria-hidden viewBox="0 0 32 32" className="size-9">
             <path
               fill="currentColor"
               d="M6 2h14l8 8v18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"
@@ -54,7 +58,7 @@ export function Header({ mode, language }: { mode: ModeId; language?: 'hi' }) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-foreground"
+                  className="block rounded-md px-3 py-2 font-semibold underline-offset-4 hover:text-primary hover:underline"
                 >
                   {link.label}
                 </Link>
@@ -63,6 +67,7 @@ export function Header({ mode, language }: { mode: ModeId; language?: 'hi' }) {
           </ul>
         </nav>
       )}
+      <Awning />
     </header>
   );
 }

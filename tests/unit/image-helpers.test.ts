@@ -168,7 +168,11 @@ describe('formatting', () => {
 });
 
 /** What a person has to type before these tools can start. */
-const TYPED: Record<string, object> = { 'formready-name-date': { name: 'A. Person' } };
+const TYPED: Record<string, object> = {
+  'formready-name-date': { name: 'A. Person' },
+  'pdf-lock': { password: 'example' },
+  'pdf-unlock': { password: 'example' },
+};
 
 describe('configuration', () => {
   it('sorts devices by memory', () => {

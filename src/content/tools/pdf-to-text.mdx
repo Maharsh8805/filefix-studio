@@ -1,0 +1,43 @@
+export const meta = { reviewed: false };
+
+export const faqs = [
+  {
+    question: 'Can it read a scanned PDF?',
+    answer:
+      'No. A scan is a photo of a page, so there are no letters in the file to take out. The tool tells you when that’s the case.',
+  },
+  {
+    question: 'Why does Hindi text come out as random English letters?',
+    answer:
+      'The PDF was probably made with an older font such as Kruti Dev, which stores Hindi as English letters and only draws them as Hindi. The file has no real Hindi text to copy.',
+  },
+  {
+    question: 'Does it keep tables and columns?',
+    answer:
+      'No. You get plain words and line breaks. The cells of a table follow one another, so you’ll need to arrange them again.',
+  },
+  {
+    question: 'Can I open the TXT file in Word?',
+    answer: 'Yes. Word, Google Docs, Notepad and every phone can open plain text.',
+  },
+  {
+    question: 'Are the pictures saved too?',
+    answer: 'No, only the words. To save pages as images, use the PDF to JPG tool.',
+  },
+];
+
+## How to get text out of a PDF
+
+1. Choose the PDF.
+2. Turn on page numbers if you want to know where each part came from.
+3. Select **Start**, then copy the text or download it as a TXT file.
+
+## What comes out
+
+A PDF doesn't store sentences. It stores instructions such as "put these letters at this spot". That's why selecting with the mouse so often grabs half a line or the wrong column. This tool reads the letters directly and puts them back in the order the file lists them.
+
+Letters, articles, notices and question papers usually come out clean. Pages with two columns depend on how the document was made: most read down one column and then the next, but some jump across. Read through the result before you rely on it, especially numbers and dates.
+
+Headers and footers appear on every page, because the tool can't tell them from the rest. A quick find and replace in Word or Google Docs clears them.
+
+This is a handy way to translate a notice, quote from a long report, or search something your phone's reader struggles with. If the PDF is locked, unlock it first. For a printed page you only have on paper, there's nothing to extract, and it has to be typed or read by a text recognition app.

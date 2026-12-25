@@ -44,6 +44,7 @@ export type Field<Settings> = {
   | { control: 'range'; min: number; max: number }
   | { control: 'select'; options: Option[] | ((settings: Settings) => Option[]) }
   | { control: 'text' }
+  | { control: 'password' }
   | { control: 'color' }
   | { control: 'toggle' }
 );

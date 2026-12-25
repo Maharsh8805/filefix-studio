@@ -7,7 +7,7 @@ export function RelatedTools({ tool }: { tool: ToolDefinition }) {
   if (related.length === 0) return null;
   return (
     <section aria-labelledby="related" className="mt-12">
-      <h2 id="related" className="mb-4 text-2xl font-bold">
+      <h2 id="related" className="mb-2 text-3xl font-extrabold">
         Related tools
       </h2>
       <ToolList tools={related} />

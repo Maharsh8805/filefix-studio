@@ -118,7 +118,13 @@ export function CropArea({ file, settings, ratio, onChange, faceGuide, children 
   );
 
   if (problem) return <p role="alert">{t(problem)}</p>;
-  if (!preview) return <p className="text-muted-foreground">{t('Opening image…')}</p>;
+  if (!preview) {
+    return (
+      <p data-opening className="text-muted-foreground">
+        {t('Opening image…')}
+      </p>
+    );
+  }
 
   const sized = (turn: Rotation) =>
     turn % 180 === 0

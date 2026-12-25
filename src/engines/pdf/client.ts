@@ -2,7 +2,14 @@ import * as Comlink from 'comlink';
 import { ToolError } from '../shared/errors';
 import { createEngineClient, progressReporter, type ReportStage } from '../shared/worker-client';
 import type { PdfApi } from './api';
-import type { CompressJob, PageLayout, PagePlan, SplitRule } from './types';
+import type {
+  CompressJob,
+  NumberJob,
+  PageLayout,
+  PagePlan,
+  SplitRule,
+  WatermarkJob,
+} from './types';
 
 const call = createEngineClient<PdfApi>({
   spawn: () =>
@@ -58,6 +65,38 @@ export const arrangePdfFile = (
   signal: AbortSignal,
   report: ReportStage,
 ) => call(signal, (api) => api.arrange(file, plan, progressReporter(signal, report)));
+
+export const numberPdfPages = (
+  file: File,
+  job: NumberJob,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.number(file, job, progressReporter(signal, report)));
+
+export const watermarkPdf = (
+  file: File,
+  picture: ArrayBuffer,
+  job: WatermarkJob,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.watermark(file, picture, job, progressReporter(signal, report)));
+
+export const lockPdfFile = (
+  file: File,
+  password: string,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.lock(file, password, progressReporter(signal, report)));
+
+export const unlockPdfFile = (
+  file: File,
+  password: string,
+  signal: AbortSignal,
+  report: ReportStage,
+) => call(signal, (api) => api.unlock(file, password, progressReporter(signal, report)));
+
+export const readPdfText = (file: File, signal: AbortSignal, report: ReportStage) =>
+  call(signal, (api) => api.readText(file, progressReporter(signal, report)));
 
 /** Sends a small picture of each page as it is drawn. Resolves to the number of pages. */
 export const streamPdfPages = (

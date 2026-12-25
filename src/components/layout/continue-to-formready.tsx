@@ -16,7 +16,7 @@ export function ContinueToFormReady() {
   );
   if (lastMode !== 'formready') return null;
   return (
-    <Link href={MODES.formready.homeUrl} className="text-sm font-semibold text-primary underline">
+    <Link href={MODES.formready.homeUrl} className="font-semibold underline">
       Continue to FormReady →
     </Link>
   );

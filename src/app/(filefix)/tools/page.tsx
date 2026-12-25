@@ -1,7 +1,8 @@
 import { allGuides } from '@/content/guides';
+import { KindArt } from '@/components/art/kind-art';
 import { ToolSearch } from '@/components/home/tool-search';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { Signboard } from '@/components/layout/signboard';
 import { ToolList } from '@/components/tool-shell/tool-list';
 import { MODES } from '@/config/site';
 import { buildMetadata } from '@/lib/metadata';
@@ -24,26 +25,33 @@ const SECTIONS = [
 export default async function AllToolsPage() {
   return (
     <>
-      <Breadcrumbs
+      <Signboard
+        title={`All ${visibleTools.length} file tools`}
         crumbs={[
           { name: MODES.filefix.name, path: '/' },
           { name: 'All tools', path: TOOLS_PATH },
         ]}
-      />
-      <h1 className="text-4xl font-extrabold tracking-[-0.012em] sm:text-5xl">
-        All {visibleTools.length} file tools
-      </h1>
-      <div className="mt-6 max-w-2xl">
-        <ToolSearch
-          items={searchIndex(await allGuides())}
-          suggestions={SECTIONS.map(({ id, name }) => ({ label: name, href: `#${id}` }))}
-        />
-      </div>
+      >
+        <div className="mt-6 max-w-2xl">
+          <ToolSearch
+            items={searchIndex(await allGuides())}
+            suggestions={SECTIONS.map(({ id, name }) => ({ label: name, href: `#${id}` }))}
+          />
+        </div>
+      </Signboard>
       {SECTIONS.map(({ id, name }) => (
-        <section key={id} aria-labelledby={id} className="mt-12">
-          <h2 id={id} className="mb-4 scroll-mt-6 text-3xl font-bold">
-            {name}
-          </h2>
+        <section
+          key={id}
+          aria-labelledby={id}
+          data-kind={id === 'formready' ? 'form' : id}
+          className="kind-page mt-12"
+        >
+          <div className="flex items-center gap-4 rounded-2xl px-5 py-3 panel">
+            <KindArt kind={id === 'formready' ? 'form' : id} className="h-16 w-20 shrink-0" />
+            <h2 id={id} className="min-w-0 scroll-mt-10 painted text-[1.7rem] sm:text-4xl">
+              {name}
+            </h2>
+          </div>
           <ToolList tools={toolsInCategory(id)} />
         </section>
       ))}

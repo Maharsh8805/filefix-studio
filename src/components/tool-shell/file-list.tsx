@@ -50,12 +50,15 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
   return (
     <div className="mt-4">
       {sortable && label && <p className="mb-2 font-medium">{t(label)}</p>}
-      <ul aria-label={t('Files')} className="max-h-96 divide-y overflow-y-auto rounded-lg border">
+      <ul
+        aria-label={t('Files')}
+        className="max-h-96 divide-y-2 overflow-y-auto rounded-xl border-2"
+      >
         {items.map(({ id, file, status }, index) => (
           <li
             key={id}
             data-file-id={id}
-            className={`flex min-h-12 items-center gap-1 px-4 py-1 text-sm ${
+            className={`flex min-h-12 items-center gap-1 px-4 py-1 ${
               dragging === id ? 'bg-primary-soft' : ''
             }`}
           >
@@ -115,7 +118,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
         ))}
       </ul>
       {onAdd && (
-        <label className="mt-1 inline-flex min-h-11 cursor-pointer items-center rounded text-sm font-semibold text-primary underline focus-within:outline-3 focus-within:outline-primary">
+        <label className="mt-1 inline-flex min-h-11 cursor-pointer items-center rounded font-semibold text-primary underline focus-within:outline-3 focus-within:outline-primary">
           {t('Add more files')}
           <input
             type="file"

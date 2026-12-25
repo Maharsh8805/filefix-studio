@@ -4,7 +4,7 @@ import { breadcrumbJsonLd, type Crumb } from '@/lib/json-ld';
 
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+    <nav aria-label="Breadcrumb" className="mb-5 text-muted-foreground">
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <ol className="flex flex-wrap gap-2">
         {crumbs.map((crumb, index) => {

@@ -4,17 +4,22 @@ import {
   BellRing,
   BookUser,
   CalendarDays,
+  Columns2,
   Combine,
   Contrast,
   Crop,
   Eraser,
   FileDown,
   FileImage,
+  FileText,
   Files,
   Film,
   Gauge,
+  Hash,
   Images,
   Layers,
+  Lock,
+  LockOpen,
   type LucideIcon,
   Maximize2,
   Mic,
@@ -26,6 +31,7 @@ import {
   ScanLine,
   Scissors,
   SplitSquareHorizontal,
+  Stamp,
   Target,
   UserRound,
   Volume2,
@@ -38,6 +44,7 @@ const ICONS: Record<string, LucideIcon> = {
   'image-resize': Scaling,
   'image-crop': Crop,
   'image-convert': ArrowLeftRight,
+  'image-join': Columns2,
   'image-bulk-convert': Images,
   'image-background': Eraser,
   'image-enlarge': Maximize2,
@@ -61,6 +68,11 @@ const ICONS: Record<string, LucideIcon> = {
   'pdf-split': SplitSquareHorizontal,
   'pdf-rotate': RotateCw,
   'pdf-organise': Layers,
+  'pdf-number': Hash,
+  'pdf-watermark': Stamp,
+  'pdf-lock': Lock,
+  'pdf-unlock': LockOpen,
+  'pdf-to-text': FileText,
   'formready-photo-size': UserRound,
   'formready-name-date': CalendarDays,
   'formready-signature': PenLine,
@@ -73,14 +85,18 @@ const ICONS: Record<string, LucideIcon> = {
   'formready-scan': ScanLine,
 };
 
-export function ToolIcon({ tool, small }: { tool: ToolDefinition; small?: boolean }) {
-  const Icon = ICONS[tool.id] ?? Files;
+export function ToolGlyph({ id, className }: { id: string; className: string }) {
+  const Icon = ICONS[id] ?? Files;
+  return <Icon aria-hidden strokeWidth={2.4} className={className} />;
+}
+
+export function ToolIcon({ tool }: { tool: ToolDefinition }) {
   return (
     <span
       data-kind={kindOf(tool)}
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-kind-soft text-kind ${small ? 'size-8' : 'size-11'}`}
+      className="inline-flex size-13 shrink-0 items-center justify-center dab"
     >
-      <Icon aria-hidden className={small ? 'size-4' : 'size-5'} />
+      <ToolGlyph id={tool.id} className="size-6" />
     </span>
   );
 }

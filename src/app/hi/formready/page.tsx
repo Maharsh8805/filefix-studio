@@ -1,5 +1,7 @@
+import { KindArt } from '@/components/art/kind-art';
 import { LanguageLink } from '@/components/layout/language-link';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { Signboard } from '@/components/layout/signboard';
 import { HindiToolList } from '@/components/tool-shell/hindi-tool-list';
 import { MODES } from '@/config/site';
 import { HINDI_HOME } from '@/content/hi';
@@ -17,12 +19,13 @@ export default function HindiHomePage() {
   const { h1, description } = HINDI_HOME.seo;
   return (
     <>
-      <LanguageLink to="en" href={MODES.formready.homeUrl} />
-      <h1 className="max-w-3xl text-3xl leading-snug font-bold sm:text-4xl sm:leading-snug">
-        {h1}
-      </h1>
-      <p className="mt-3 max-w-prose text-lg text-muted-foreground">{description}</p>
-      <div className="mt-8">
+      <Signboard
+        title={h1}
+        lead={description}
+        above={<LanguageLink to="en" href={MODES.formready.homeUrl} />}
+        art={<KindArt kind="form" />}
+      />
+      <div>
         <HindiToolList />
       </div>
       <div className="mt-8">

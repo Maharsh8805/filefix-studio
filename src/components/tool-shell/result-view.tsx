@@ -12,6 +12,7 @@ import { BlobImage } from './blob-image';
 import { CheckReport } from './check-report';
 import { MediaPlayer } from './media-player';
 import { PdfPreview } from './pdf-preview';
+import { TextPreview } from './text-preview';
 import type { Outcome } from './tool-app';
 
 type Props = {
@@ -94,6 +95,7 @@ function Failure({ name, message }: { name: string; message: string }) {
 function Preview({ blob, source }: { blob: Blob; source?: File }) {
   if (blob.type === 'application/pdf') return <PdfPreview blob={blob} />;
   const kind = blob.type.split('/')[0];
+  if (kind === 'text') return <TextPreview blob={blob} />;
   if (kind === 'video' || kind === 'audio') {
     return <MediaPlayer blob={blob} kind={kind} label={t('Result')} />;
   }
@@ -131,9 +133,9 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
             />
           )}
           <div className="min-w-0">
-            <p className="truncate font-semibold">{fileName}</p>
+            <p className="truncate text-lg font-semibold">{fileName}</p>
             <p className="mt-1">
-              <strong data-testid="result-size" className="font-heading text-2xl">
+              <strong data-testid="result-size" className="text-3xl">
                 {formatBytes(blob.size)}
               </strong>{' '}
               <span className="text-muted-foreground">
@@ -178,7 +180,7 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
               track('download', { tool: toolId });
             }}
             aria-label={t(`Download ${fileName}`)}
-            className={single ? 'h-13 px-8 text-base' : ''}
+            className={single ? 'h-15 px-10 text-xl' : ''}
           >
             <Download aria-hidden /> {t('Download')}
           </Button>
@@ -191,7 +193,7 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
       </div>
       {checks && <CheckReport checks={checks} />}
       {notes.map((note) => (
-        <p key={note} className="max-w-prose text-sm">
+        <p key={note} className="max-w-prose">
           {t(note)}
         </p>
       ))}

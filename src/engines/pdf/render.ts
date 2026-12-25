@@ -1,6 +1,7 @@
-import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { PDFJS_URL } from '@/config/vendor';
 import { ToolError } from '../shared/errors';
+import type { ReportStage } from '../shared/worker-client';
+import { letPageRespond } from '../shared/yield';
 
 type Canvas = OffscreenCanvas | HTMLCanvasElement;
 type CanvasPair = { canvas: Canvas | null; context: unknown };
@@ -73,7 +74,7 @@ export type PageRenderer = {
   close: () => Promise<void>;
 };
 
-export async function openRenderer(bytes: Uint8Array): Promise<PageRenderer> {
+async function openDocument(bytes: Uint8Array) {
   const pdfjs = await loadPdfjs();
   const base = new URL(PDFJS_URL, self.location.origin).href;
   const task = pdfjs.getDocument({
@@ -92,14 +93,42 @@ export async function openRenderer(bytes: Uint8Array): Promise<PageRenderer> {
     iccUrl: `${base}iccs/`,
     verbosity: 0,
   });
-  let document: PDFDocumentProxy;
   try {
-    document = await task.promise;
+    return { document: await task.promise, close: () => task.destroy() };
   } catch (error) {
     const locked = error instanceof Error && error.name === 'PasswordException';
     throw new ToolError(locked ? 'password-protected' : 'corrupt-file');
   }
+}
 
+/** The words on each page, in the order the file stores them. */
+export async function readPageTexts(bytes: Uint8Array, report: ReportStage): Promise<string[]> {
+  const { document, close } = await openDocument(bytes);
+  try {
+    const pages: string[] = [];
+    for (let number = 1; number <= document.numPages; number++) {
+      report(number / document.numPages, `Reading page ${number} of ${document.numPages}`);
+      await letPageRespond();
+      const page = await document.getPage(number);
+      const { items } = await page.getTextContent();
+      pages.push(
+        items
+          .map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : '') : ''))
+          .join('')
+          .replace(/[^\S\n]+$/gm, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim(),
+      );
+      page.cleanup();
+    }
+    return pages;
+  } finally {
+    await close();
+  }
+}
+
+export async function openRenderer(bytes: Uint8Array): Promise<PageRenderer> {
+  const { document, close } = await openDocument(bytes);
   return {
     pages: document.numPages,
     async render(pageNumber, dpi) {
@@ -126,6 +155,6 @@ export async function openRenderer(bytes: Uint8Array): Promise<PageRenderer> {
       page.cleanup();
       return { image, width: natural.width, height: natural.height };
     },
-    close: () => task.destroy(),
+    close,
   };
 }

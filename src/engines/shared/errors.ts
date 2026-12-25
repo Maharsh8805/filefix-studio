@@ -6,6 +6,9 @@ export type ErrorCode =
   | 'wrong-type'
   | 'corrupt-file'
   | 'password-protected'
+  | 'wrong-password'
+  | 'not-locked'
+  | 'no-text'
   | 'unsupported-codec'
   | 'unsupported-output'
   | 'no-such-page'
@@ -49,7 +52,12 @@ const MESSAGES: Record<ErrorCode, string> = {
   'wrong-type': 'This tool can’t open that type of file. Check the list of accepted formats.',
   'corrupt-file': 'This file looks damaged or incomplete. Try another copy of it.',
   'password-protected':
-    'This PDF is locked with a password. Open it in a PDF reader, save a copy without the password, and use that copy.',
+    'This PDF is locked with a password. Remove the password with our PDF Unlocker first, then use that copy.',
+  'wrong-password':
+    'That password doesn’t open this PDF. Check capital letters and spaces, then try again.',
+  'not-locked': 'This PDF has no password, so there is nothing to remove.',
+  'no-text':
+    'There is no text in this PDF, only pictures. It is probably a scan, and this tool can’t read words from pictures.',
   'unsupported-codec':
     'Your browser can’t read the format used inside this file. Try the latest Chrome, Edge or Safari on a computer.',
   'unsupported-output':

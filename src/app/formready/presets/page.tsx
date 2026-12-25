@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PresetList } from '@/components/formready/preset-list';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { Signboard } from '@/components/layout/signboard';
 import { presets } from '@/config/presets';
 import { MODES } from '@/config/site';
 import { buildMetadata } from '@/lib/metadata';
@@ -18,21 +18,19 @@ export const metadata = buildMetadata({
 export default function PresetsPage() {
   return (
     <>
-      <Breadcrumbs
+      <Signboard
+        title="Application presets"
+        lead="Choose an application to have its photo, signature and PDF limits filled in for you."
         crumbs={[
           { name: MODES.formready.name, path: MODES.formready.homeUrl },
           { name: 'Presets', path: PRESETS_PATH },
         ]}
       />
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Application presets</h1>
-      <p className="mt-3 max-w-prose text-lg text-muted-foreground">
-        Choose an application to have its photo, signature and PDF limits filled in for you.
-      </p>
-      <div className="mt-8">
+      <div>
         <PresetList />
       </div>
       <section aria-labelledby="missing" className="mt-12 max-w-prose">
-        <h2 id="missing" className="text-2xl font-bold">
+        <h2 id="missing" className="text-3xl font-extrabold">
           Not on the list?
         </h2>
         <p className="mt-2">

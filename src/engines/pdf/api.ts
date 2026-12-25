@@ -1,17 +1,34 @@
 import * as Comlink from 'comlink';
 import { withDpi } from '../image/dpi';
 import { encodeImage } from '../image/encode';
+import { ToolError } from '../shared/errors';
 import { toReply, type ReportStage } from '../shared/worker-client';
 import { letPageRespond } from '../shared/yield';
 import { arrangePdf, splitPdf } from './arrange';
 import { compressPdf } from './compress';
 import { openPdf, readPdfBytes } from './document';
 import { imagesToPdf } from './from-images';
+import { lockPdf, unlockPdf } from './lock';
 import { mergePdfs } from './merge';
-import { openRenderer } from './render';
-import type { CompressJob, PageImage, PageLayout, PagePlan, SplitRule } from './types';
+import { openRenderer, readPageTexts } from './render';
+import { numberPages, watermarkPages } from './stamp';
+import type {
+  CompressJob,
+  NumberJob,
+  PageImage,
+  PageLayout,
+  PagePlan,
+  PdfFile,
+  SplitRule,
+  WatermarkJob,
+} from './types';
 
 const A4_WIDTH_INCHES = 8.27;
+
+async function sendFile(make: () => Promise<PdfFile>) {
+  const result = await toReply(make);
+  return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
+}
 
 export const pdfApi = {
   countPages(file: Blob) {
@@ -76,6 +93,25 @@ export const pdfApi = {
     const result = await toReply(() => arrangePdf(file, plan, report));
     return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
   },
+
+  number: (file: File, job: NumberJob, report: ReportStage) =>
+    sendFile(() => numberPages(file, job, report)),
+
+  watermark: (file: File, picture: ArrayBuffer, job: WatermarkJob, report: ReportStage) =>
+    sendFile(() => watermarkPages(file, picture, job, report)),
+
+  lock: (file: File, password: string, report: ReportStage) =>
+    sendFile(() => lockPdf(file, password, report)),
+
+  unlock: (file: File, password: string, report: ReportStage) =>
+    sendFile(() => unlockPdf(file, password, report)),
+
+  readText: (file: File, report: ReportStage) =>
+    toReply(async () => {
+      const pages = await readPageTexts(await readPdfBytes(file), report);
+      if (!pages.some(Boolean)) throw new ToolError('no-text');
+      return pages;
+    }),
 
   /** Draws pages one by one, so a long document appears gradually and can be stopped. */
   streamPages(

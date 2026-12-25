@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PresetWorkspace } from '@/components/formready/preset-workspace';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { Signboard } from '@/components/layout/signboard';
 import { UnverifiedNote } from '@/components/seo/unverified-note';
 import { workspaceProps } from '@/components/tool-shell/workspace-props';
 import { findPreset, presetPath, presets } from '@/config/presets';
@@ -60,22 +60,20 @@ export default async function PresetPage({ params }: Props) {
 
   return (
     <article>
-      <Breadcrumbs
+      <Signboard
+        title={`Photo and document size for ${preset.name}`}
         crumbs={[
           { name: MODES.formready.name, path: MODES.formready.homeUrl },
           { name: 'Presets', path: PRESETS_PATH },
           { name: preset.name, path: presetPath(preset) },
         ]}
       />
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-        Photo and document size for {preset.name}
-      </h1>
       {!preset.verified && (
         <UnverifiedNote>Not yet verified — check the official notice</UnverifiedNote>
       )}
 
       <section aria-labelledby="requirements" className="mt-8">
-        <h2 id="requirements" className="text-2xl font-bold">
+        <h2 id="requirements" className="text-3xl font-extrabold">
           Requirements
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

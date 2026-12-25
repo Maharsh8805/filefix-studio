@@ -1,9 +1,14 @@
 const TICK = 'm0 5 4 5 9-11';
 
 /** An application form with everything accepted. The person is a drawing, not a real photo. */
-export function FormArt({ className }: { className?: string }) {
+export function FormArt({ className }: { className: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 340 300" fill="none" className={className}>
+    <svg
+      aria-hidden
+      viewBox="0 0 340 300"
+      fill="none"
+      className={`[--foreground:var(--ink)] ${className}`}
+    >
       <g transform="rotate(2.5 170 150)">
         <path
           className="fill-paper stroke-foreground"
@@ -60,7 +65,7 @@ export function FormArt({ className }: { className?: string }) {
           strokeLinecap="round"
           d="M225 85v1M239 85v1M227 96c3 3 7 3 10 0"
         />
-        <path fill="var(--marker)" opacity=".85" d="M212 31l41 3-1 14-41-3Z" />
+        <path fill="#ffcb3d" opacity=".9" d="M212 31l41 3-1 14-41-3Z" />
       </g>
       <text
         x="180"

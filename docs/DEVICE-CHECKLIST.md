@@ -29,6 +29,8 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 - [ ] Merge three PDFs after dragging them into a new order with a finger.
 - [ ] Convert a PDF with Hindi or other non-Latin text to JPG. The letters are right.
 - [ ] Turn five camera photos into one PDF. Each is the right way up.
+- [ ] Lock a PDF, then open it in Adobe Acrobat and in the phone's viewer. Only the right password works.
+- [ ] Add a Hindi watermark. The letters join correctly.
 - [ ] Open each result in the phone's own PDF viewer and in Adobe Acrobat.
 
 ## Video and audio tools

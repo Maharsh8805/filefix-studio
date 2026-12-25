@@ -19,7 +19,7 @@ function tokens(text: string): string[] {
 
 /** Words people type that say nothing about which tool they need. */
 const FILLER = new Set(
-  'a an the to for my of in on into from and or is i how do can want need make file files under below less than size'.split(
+  'a an the to for my of in on into from and or is i how do can want need make file files under below less than size one two three both together'.split(
     ' ',
   ),
 );

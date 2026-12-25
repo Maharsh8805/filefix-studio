@@ -33,10 +33,10 @@ export function NextSteps({ results, tools }: { results: ToolResult[]; tools: Ne
   if (usable.length === 0) return null;
   return (
     <div className="mt-6 border-t pt-5">
-      <h3 className="font-semibold">
+      <h3 className="text-xl font-bold">
         {results.length === 1 ? 'Something else to do with it?' : 'Something else to do with them?'}
       </h3>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-1 text-muted-foreground">
         This opens the finished {results.length === 1 ? 'file' : 'files'} in another tool. No need
         to download first.
       </p>

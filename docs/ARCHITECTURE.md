@@ -58,6 +58,10 @@ Compression stops at the first step that reaches the target:
 2. Re-encode pictures. Unusual kinds (CMYK, palettes, 1-bit scans) are left alone.
 3. If allowed, redraw each page as a picture. The result tells the user what they lost.
 
+Numbers and watermarks (`stamp.ts`) are placed on the page as a reader sees it, so turned pages work too. The
+words of a watermark are drawn on the page to a picture first, because only the browser can shape Hindi and other
+scripts. `lock.ts` uses AES-256 and never works around a password: unlocking needs the right one.
+
 The limits in `compress.ts` (75 DPI, quality 40) are where small print stops being readable.
 
 If a browser has no OffscreenCanvas (Safari before 16.4), the PDF engine runs on the page instead of in a

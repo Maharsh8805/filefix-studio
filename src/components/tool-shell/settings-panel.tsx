@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { t } from '@/lib/translate';
 import type { Field, SettingValue } from '@/tools/runtime/types';
 
@@ -10,7 +12,7 @@ type Props = {
 };
 
 export const INPUT_CLASS =
-  'bg-background h-11 w-full rounded-lg border px-3 text-base aria-invalid:border-red-600';
+  'bg-paper h-12 w-full rounded-xl border-2 border-input px-3 text-lg aria-invalid:border-red-600';
 
 export function SettingsPanel({ fields, settings, errors, onChange }: Props) {
   const shown = fields.filter((field) => field.when?.(settings) ?? true);
@@ -52,7 +54,7 @@ function SettingControl({
   return (
     <div>
       {field.control === 'toggle' ? (
-        <label htmlFor={id} className="flex min-h-11 items-center gap-3 font-medium">
+        <label htmlFor={id} className="flex min-h-11 items-center gap-3 font-semibold">
           <input
             {...shared}
             type="checkbox"
@@ -63,7 +65,7 @@ function SettingControl({
           {t(field.label)}
         </label>
       ) : (
-        <label htmlFor={id} className="mb-1.5 block font-medium">
+        <label htmlFor={id} className="mb-1.5 block font-semibold">
           {t(field.label)}
           {field.control === 'range' && `: ${String(value)}`}
           {field.control === 'number' && field.unit && ` (${t(field.unit)})`}
@@ -98,13 +100,16 @@ function SettingControl({
           className={INPUT_CLASS}
         />
       )}
+      {field.control === 'password' && (
+        <PasswordInput {...shared} value={String(value ?? '')} onChange={onChange} />
+      )}
       {field.control === 'color' && (
         <input
           {...shared}
           type="color"
           value={String(value)}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-full cursor-pointer rounded-lg border bg-background p-1"
+          className="h-12 w-full cursor-pointer rounded-xl border-2 border-input bg-paper p-1"
         />
       )}
       {field.control === 'range' && (
@@ -143,6 +148,42 @@ function SettingControl({
           {t(error)}
         </p>
       )}
+    </div>
+  );
+}
+
+function PasswordInput({
+  value,
+  onChange,
+  ...shared
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="flex gap-2">
+      <input
+        {...shared}
+        type={shown ? 'text' : 'password'}
+        // Stops browsers offering to save it, or filling in the password of some website.
+        autoComplete="new-password"
+        autoCapitalize="none"
+        spellCheck={false}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={INPUT_CLASS}
+      />
+      <Button
+        variant="outline"
+        aria-pressed={shown}
+        aria-label={t('Show password')}
+        onClick={() => setShown(!shown)}
+        className="h-12"
+      >
+        {t(shown ? 'Hide' : 'Show')}
+      </Button>
     </div>
   );
 }

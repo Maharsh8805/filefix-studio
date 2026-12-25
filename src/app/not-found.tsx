@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Signboard } from '@/components/layout/signboard';
 import { SiteShell } from '@/components/layout/site-shell';
 import { Button } from '@/components/ui/button';
 
@@ -8,10 +9,10 @@ export const metadata: Metadata = { title: 'Page not found | FileFix Studio' };
 export default function NotFound() {
   return (
     <SiteShell mode="filefix">
-      <h1 className="text-3xl font-bold">Page not found</h1>
-      <p className="mt-3 max-w-prose text-muted-foreground">
-        This address doesn&apos;t match any page. It may have moved, or the link may have a typo.
-      </p>
+      <Signboard
+        title="Page not found"
+        lead="This address doesn’t match any page. It may have moved, or the link may have a typo."
+      />
       <div className="mt-6 flex flex-wrap gap-3">
         <Button asChild>
           <Link href="/">Go to FileFix Studio</Link>

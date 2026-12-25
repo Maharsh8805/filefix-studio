@@ -7,6 +7,9 @@ export const hindi: Phrases = {
     Start: 'शुरू करें',
     'Start over': 'फिर से चुनें',
     Cancel: 'रद्द करें',
+    'Show password': 'पासवर्ड दिखाएँ',
+    Show: 'दिखाएँ',
+    Hide: 'छिपाएँ',
     'Change settings': 'सेटिंग बदलें',
     'Process other files': 'दूसरी फ़ाइलें चुनें',
     'Process another file': 'दूसरी फ़ाइल चुनें',
@@ -168,8 +171,8 @@ export const hindi: Phrases = {
       'यह टूल इस तरह की फ़ाइल नहीं खोल सकता। ऊपर दिए गए फ़ॉर्मैट देखें।',
     'This file looks damaged or incomplete. Try another copy of it.':
       'यह फ़ाइल ख़राब या अधूरी लगती है। इसकी दूसरी कॉपी आज़माएँ।',
-    'This PDF is locked with a password. Open it in a PDF reader, save a copy without the password, and use that copy.':
-      'इस PDF पर पासवर्ड लगा है। इसे PDF रीडर में खोलें, बिना पासवर्ड की कॉपी सेव करें और वह कॉपी चुनें।',
+    'This PDF is locked with a password. Remove the password with our PDF Unlocker first, then use that copy.':
+      'इस PDF पर पासवर्ड लगा है। पहले हमारे PDF Unlocker से पासवर्ड हटाएँ, फिर वह कॉपी चुनें।',
     'Your browser can’t create this format. Choose another one, or use the latest Chrome or Edge.':
       'आपका ब्राउज़र यह फ़ॉर्मैट नहीं बना सकता। दूसरा फ़ॉर्मैट चुनें या नया Chrome या Edge इस्तेमाल करें।',
     'Your browser is missing a feature this tool needs. Update it, or try the latest Chrome, Edge, Firefox or Safari.':

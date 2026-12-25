@@ -73,7 +73,13 @@ export function PageGrid({
   });
 
   if (problem) return <p role="alert">{problem}</p>;
-  if (total === 0) return <p role="status">Loading pages…</p>;
+  if (total === 0) {
+    return (
+      <p role="status" data-opening>
+        Loading pages…
+      </p>
+    );
+  }
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-3">

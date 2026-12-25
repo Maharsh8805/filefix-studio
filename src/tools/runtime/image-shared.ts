@@ -42,6 +42,19 @@ export function notesFor(outcome: ImageOutcome): string[] {
   return notes;
 }
 
+export const imageResult = (
+  outcome: ImageOutcome,
+  name: string,
+  targetLabel?: string,
+): ToolResult => ({
+  blob: new Blob([outcome.bytes], { type: MIME[outcome.format] }),
+  fileName: `${name}.${outcome.format}`,
+  details: [`${outcome.width} × ${outcome.height}`, outcome.format.toUpperCase()],
+  target:
+    outcome.fit && targetLabel ? { met: outcome.fit === 'met', label: targetLabel } : undefined,
+  notes: notesFor(outcome),
+});
+
 export async function runImageJob(
   files: File[],
   job: Omit<ImageJob, 'maxMegapixels'>,
@@ -54,14 +67,7 @@ export async function runImageJob(
   for (const file of files) {
     const outcome = await processImage(file, { ...job, maxMegapixels }, signal, onProgress);
     const name = file.name.replace(/\.[^.]+$/, '') || 'image';
-    results.push({
-      blob: new Blob([outcome.bytes], { type: MIME[outcome.format] }),
-      fileName: `${name}${suffix}.${outcome.format}`,
-      details: [`${outcome.width} × ${outcome.height}`, outcome.format.toUpperCase()],
-      target:
-        outcome.fit && targetLabel ? { met: outcome.fit === 'met', label: targetLabel } : undefined,
-      notes: notesFor(outcome),
-    });
+    results.push(imageResult(outcome, `${name}${suffix}`, targetLabel));
   }
   return results;
 }

@@ -23,6 +23,12 @@ import { pdfSplit } from './pdf-split';
 import { pdfRotate } from './pdf-rotate';
 import { pdfOrganise } from './pdf-organise';
 import { pdfToJpg } from './pdf-to-jpg';
+import { pdfNumber } from './pdf-number';
+import { pdfWatermark } from './pdf-watermark';
+import { pdfLock } from './pdf-lock';
+import { pdfUnlock } from './pdf-unlock';
+import { pdfToText } from './pdf-to-text';
+import { imageJoin } from './image-join';
 import { jpgToPdf } from './jpg-to-pdf';
 import { formreadyPhotoSize } from './formready-photo-size';
 import { formreadySignature } from './formready-signature';
@@ -44,6 +50,7 @@ export const definitions: ToolDefinition[] = [
   imageBackground,
   imageCrop,
   imageConvert,
+  imageJoin,
   imageEnlarge,
   imageBulkConvert,
   videoToMp3,
@@ -66,6 +73,11 @@ export const definitions: ToolDefinition[] = [
   pdfRotate,
   pdfToJpg,
   jpgToPdf,
+  pdfNumber,
+  pdfWatermark,
+  pdfLock,
+  pdfUnlock,
+  pdfToText,
   formreadyPhotoSize,
   formreadySignature,
   formreadyPassport,

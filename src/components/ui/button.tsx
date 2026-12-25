@@ -4,12 +4,12 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 rounded-xl text-base font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default: 'press bg-primary text-primary-foreground hover:bg-primary-hover',
-        outline: 'border border-foreground/25 bg-paper hover:border-foreground/60',
+        outline: 'border-2 border-primary bg-paper text-primary hover:bg-primary-soft',
         ghost: 'hover:bg-surface',
       },
       size: { default: 'h-11 px-5', icon: 'size-11' },

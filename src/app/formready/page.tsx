@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { FormArt } from '@/components/art/form-art';
 import { PresetList } from '@/components/formready/preset-list';
@@ -26,28 +27,24 @@ export default function FormReadyHomePage() {
   const tools = toolsInCategory('formready');
   return (
     <>
-      <LanguageLink to="hi" href={HINDI_HOME.path} />
-      <div className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="-mt-8 grid items-center gap-x-14 gap-y-8 pt-12 pb-14 field sm:-mt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div>
-          <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-[-0.012em] sm:text-6xl sm:leading-[1.02]">
-            Get your photo, signature and PDF <span className="marker">ready for any form</span>
+          <LanguageLink to="hi" href={HINDI_HOME.path} />
+          <h1 className="painted text-[2.5rem] sm:text-[4.1rem]">
+            Get your photo, signature and PDF ready for <span className="plate">any form</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+          <p className="mt-6 max-w-xl text-xl">
             Exam, job and university portals reject files that are a few KB or a few pixels out.
             Type in what your notice asks for, and get files that match it.
           </p>
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 space-y-3 text-lg">
             {CHECKS.map((check) => (
               <li key={check.title} className="flex gap-3">
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" className="mt-0.5 size-6 shrink-0">
-                  <path
-                    d="M4 13.5c2 1.5 3.5 3.5 4.5 6C11 12.5 15 7 21 3.5"
-                    className="stroke-primary"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <Check
+                  aria-hidden
+                  strokeWidth={4}
+                  className="mt-0.5 size-6 shrink-0 text-letters"
+                />
                 <span>
                   <strong>{check.title}:</strong> {check.text}
                 </span>
@@ -55,18 +52,18 @@ export default function FormReadyHomePage() {
             ))}
           </ul>
         </div>
-        <FormArt className="mx-auto w-full max-w-88" />
+        <FormArt className="mx-auto w-full max-w-100" />
       </div>
 
       <section aria-labelledby="tools" className="mt-16">
-        <h2 id="tools" className="mb-4 text-3xl font-bold">
+        <h2 id="tools" className="mb-3 text-4xl font-extrabold">
           What do you need to prepare?
         </h2>
         <ToolList tools={tools} />
       </section>
 
       <section aria-labelledby="presets" className="mt-16">
-        <h2 id="presets" className="text-3xl font-bold">
+        <h2 id="presets" className="text-4xl font-extrabold">
           Presets
         </h2>
         <p className="mt-2 mb-4 max-w-prose text-muted-foreground">

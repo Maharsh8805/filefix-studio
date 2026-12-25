@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AdSlot } from '@/components/ads/ad-slot';
-import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrivacyLine } from '@/components/layout/privacy-line';
+import { OnBoard, Signboard } from '@/components/layout/signboard';
 import { FaqSection } from '@/components/seo/faq-section';
 import { JsonLd } from '@/components/seo/json-ld';
 import { UnverifiedNote } from '@/components/seo/unverified-note';
@@ -64,24 +64,25 @@ export default async function DestinationPage({ params }: Props) {
   return (
     <article>
       <JsonLd data={webApplicationJsonLd({ name: seo.h1, description: seo.description, path })} />
-      <Breadcrumbs
+      <Signboard
+        title={seo.h1}
+        lead={seo.description}
+        overlap
         crumbs={[
           { name: MODES.filefix.name, path: '/' },
           { name: 'Optimizer', path: OPTIMIZE_PATH },
           { name, path },
         ]}
       />
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{seo.h1}</h1>
-      <p className="mt-3 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
-      <div className="mt-8">
+      <OnBoard>
         <ToolWorkspace {...optimizerProps(destination)} />
-      </div>
+      </OnBoard>
       <div className="mt-4">
         <PrivacyLine />
       </div>
 
       <section aria-labelledby="settings-used" className="mt-10">
-        <h2 id="settings-used" className="text-2xl font-bold">
+        <h2 id="settings-used" className="text-3xl font-extrabold">
           Settings used
         </h2>
         {!verified && <UnverifiedNote>Not yet checked against the official limits</UnverifiedNote>}
@@ -115,7 +116,7 @@ export default async function DestinationPage({ params }: Props) {
       <AdSlot slot="content" format="wide" reservedHeight={250} />
       <FaqSection faqs={faqs} />
       <section aria-labelledby="related" className="mt-12">
-        <h2 id="related" className="mb-4 text-2xl font-bold">
+        <h2 id="related" className="mb-4 text-3xl font-extrabold">
           Related tools
         </h2>
         <ToolList tools={related.flatMap((id) => getTool(id) ?? [])} />

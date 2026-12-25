@@ -3,119 +3,191 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * The colours are enamel paints, as on a hand-painted shop sign. A "field" is a painted wall:
+ * its colour, the text on it, the big letters, and the shade behind those letters.
+ */
 :root {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #0f172a;
-  --surface: #f6f8fb;
-  --muted-foreground: #475569;
-  --border: #d8dee8;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-foreground: #ffffff;
-  --primary-soft: #e8effe;
+  --ink: #171a2b;
+  --ink-soft: #474c61;
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink-soft);
+  --surface: #f3f5fa;
+  --border: #d5d9e4;
+  --input: #7b8199;
   --paper: #ffffff;
-  --marker: #ffe58a;
+  --primary: #1b37b0;
+  --primary-hover: #142a8a;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e4eaff;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0e1220;
+  --ink: #eceffa;
+  --ink-soft: #b1b8ce;
+  --surface: #171c2e;
+  --border: #303854;
+  --input: #7c86a8;
+  --paper: #1a2036;
+  --primary-foreground: #0d1226;
+}
+
+[data-mode] {
   --kind: var(--primary);
   --kind-soft: var(--primary-soft);
 }
 
 /* Repeated so that one mode can appear inside the other, as in the suggested tool card. */
 [data-mode='filefix'] {
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-soft: #e8effe;
+  --primary: #1b37b0;
+  --primary-hover: #142a8a;
+  --primary-soft: #e4eaff;
+  --field: #ffc629;
+  --on-field: #1c1f3a;
+  --letters: #1b37b0;
+  --shade: #e2452f;
+}
+
+[data-mode='formready'],
+[data-kind='form'] {
+  --field: #0f6b3e;
+  --on-field: #ffffff;
+  --letters: #ffd84d;
+  --shade: #063b20;
 }
 
 [data-mode='formready'] {
-  --primary: #15713a;
-  --primary-hover: #115c2f;
-  --primary-soft: #e4f5ea;
-}
-
-.dark {
-  --paper: #1c2739;
-  --marker: #755b08;
-  color-scheme: dark;
-  --background: #0c121d;
-  --foreground: #eaf0f8;
-  --surface: #141c2a;
-  --muted-foreground: #a9b6c9;
-  --border: #2a3547;
-  --primary: #9cbcff;
-  --primary-hover: #bad0ff;
-  --primary-foreground: #0b1530;
-  --primary-soft: #1a2a4b;
+  --primary: #0f6b3e;
+  --primary-hover: #0a5230;
+  --primary-soft: #dff4e6;
 }
 
 .dark [data-mode='filefix'] {
-  --primary: #9cbcff;
-  --primary-hover: #bad0ff;
-  --primary-foreground: #0b1530;
-  --primary-soft: #1a2a4b;
+  --primary: #a9bcff;
+  --primary-hover: #c6d3ff;
+  --primary-soft: #232f5f;
+  --field: #1c2a70;
+  --on-field: #eef1ff;
+  --letters: #ffcf4a;
+  --shade: #0a1138;
+}
+
+.dark [data-mode='formready'],
+.dark [data-kind='form'] {
+  --field: #0c4a2b;
+  --on-field: #effff5;
+  --letters: #ffd84d;
+  --shade: #042314;
 }
 
 .dark [data-mode='formready'] {
-  --primary: #7fdca0;
-  --primary-hover: #a5e9bd;
-  --primary-foreground: #06210f;
-  --primary-soft: #15351f;
+  --primary: #85dba6;
+  --primary-hover: #abebc3;
+  --primary-soft: #173a26;
 }
 
-/* One colour for each kind of file, so a tool can be recognised before its name is read. */
+/* One paint for each kind of file, so a tool can be recognised before its name is read. */
 [data-kind='image'] {
-  --kind: #1d4ed8;
-  --kind-soft: #e3ecff;
+  --kind: #1b37b0;
+  --kind-soft: #dcefff;
+  --field: #8fd3ff;
+  --on-field: #10244d;
+  --letters: #1b37b0;
+  --shade: #ffffff;
 }
 
 [data-kind='video'] {
-  --kind: #b8400e;
-  --kind-soft: #ffe9dc;
+  --kind: #b03a0a;
+  --kind-soft: #ffe6d1;
+  --field: #ff9f40;
+  --on-field: #3a1206;
+  --letters: #86190f;
+  --shade: #ffe48a;
 }
 
 [data-kind='audio'] {
-  --kind: #7a2fa0;
-  --kind-soft: #f5e6fb;
+  --kind: #7a1f98;
+  --kind-soft: #fbe2f1;
+  --field: #ffa3c8;
+  --on-field: #390d43;
+  --letters: #6a1b8f;
+  --shade: #fff0a6;
 }
 
 [data-kind='pdf'] {
-  --kind: #b3203f;
-  --kind-soft: #ffe5ea;
+  --kind: #c0261b;
+  --kind-soft: #ffe3df;
+  --field: #c92a1e;
+  --on-field: #ffffff;
+  --letters: #ffe07a;
+  --shade: #74100a;
 }
 
 [data-kind='form'] {
-  --kind: #15713a;
-  --kind-soft: #dff3e6;
+  --kind: #0f6b3e;
+  --kind-soft: #dff4e6;
 }
 
 .dark [data-kind='image'] {
-  --kind: #9cbcff;
-  --kind-soft: #1a2a4b;
+  --kind: #a5d8ff;
+  --kind-soft: #17395a;
+  --field: #14406a;
+  --on-field: #e9f5ff;
+  --letters: #a5deff;
+  --shade: #071f37;
 }
 
 .dark [data-kind='video'] {
-  --kind: #ffb38c;
-  --kind-soft: #42261a;
+  --kind: #ffb780;
+  --kind-soft: #4b2613;
+  --field: #66290f;
+  --on-field: #fff1e6;
+  --letters: #ffbd7d;
+  --shade: #331104;
 }
 
 .dark [data-kind='audio'] {
-  --kind: #dfaef5;
-  --kind-soft: #38234a;
+  --kind: #f3aee0;
+  --kind-soft: #45204d;
+  --field: #581f61;
+  --on-field: #ffeef8;
+  --letters: #ffb7d6;
+  --shade: #2b0a31;
 }
 
 .dark [data-kind='pdf'] {
-  --kind: #ffa6b6;
-  --kind-soft: #451f2a;
+  --kind: #ffaba1;
+  --kind-soft: #4d1f1b;
+  --field: #741a13;
+  --on-field: #fff3f1;
+  --letters: #ffe07a;
+  --shade: #3a0805;
 }
 
 .dark [data-kind='form'] {
-  --kind: #7fdca0;
-  --kind-soft: #15351f;
+  --kind: #85dba6;
+  --kind-soft: #173a26;
+}
+
+/* A page about one kind of file uses its paint for buttons and links too. */
+.kind-page {
+  --primary: var(--kind);
+  --primary-hover: color-mix(in srgb, var(--kind) 82%, var(--ink));
+  --primary-soft: var(--kind-soft);
 }
 
 @theme inline {
+  --font-sans: var(--font-anek), system-ui, sans-serif;
   --font-heading: var(--font-anek);
+  --font-sign: var(--font-shrikhand);
   --font-note: var(--font-kalam);
+  --color-field: var(--field);
+  --color-on-field: var(--on-field);
+  --color-letters: var(--letters);
   --color-paper: var(--paper);
   --color-kind: var(--kind);
   --color-kind-soft: var(--kind-soft);
@@ -124,6 +196,7 @@
   --color-surface: var(--surface);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -141,7 +214,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--primary);
+    outline: 3px solid currentColor;
     outline-offset: 2px;
   }
 
@@ -166,69 +239,114 @@
   }
 }
 
-/* A stroke of highlighter pen behind a few words. */
-@utility marker {
-  color: inherit;
-  background: linear-gradient(
-      100deg,
-      transparent 0.15em,
-      var(--marker) 0.3em,
-      var(--marker) 97%,
-      transparent
-    )
-    0 62% / 100% 72% no-repeat;
-  box-decoration-break: clone;
-  margin-inline: -0.12em;
-  padding-inline: 0.12em;
+/* A painted wall the full width of the page, whatever the width of its text. */
+@utility field {
+  --foreground: var(--on-field);
+  --muted-foreground: var(--on-field);
+  color: var(--on-field);
+  background: var(--field);
+  box-shadow: 0 0 0 100vmax var(--field);
+  clip-path: inset(0 -100vmax);
 }
 
-/* The squared paper that forms and drawings are made on. */
-@utility squared-paper {
-  --line: color-mix(in srgb, var(--primary) 9%, transparent);
-  background-color: var(--surface);
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-position: center;
-  background-size: 24px 24px;
+/* The same paint on one panel. */
+@utility panel {
+  --foreground: var(--on-field);
+  --muted-foreground: var(--on-field);
+  color: var(--on-field);
+  background: var(--field);
 }
 
-/* Corners like those that hold a photo in an album. They close in when a file is held over them. */
-@utility photo-corners {
+/* Paper lying on a painted wall. */
+@utility on-paper {
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink-soft);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* Sign painters leave a gap between a letter and its shade. */
+@utility painted {
+  font-family: var(--font-sign), var(--font-heading), system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  color: var(--letters);
+  text-shadow:
+    0.03em 0.03em 0 var(--field),
+    0.075em 0.075em 0 var(--shade);
+
+  /* The sign lettering has no Hindi letters. */
+  &:lang(hi) {
+    font-family: system-ui, sans-serif;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+}
+
+/* Painted letters on a plain page rather than a coloured wall. */
+@utility on-page {
+  --field: var(--background);
+  --shade: #ffc629;
+
+  @variant dark {
+    --shade: #26315f;
+  }
+}
+
+/* A word in its own painted box. */
+@utility plate {
+  display: inline-block;
+  margin-top: 0.22em;
+  padding: 0.08em 0.3em 0.12em;
+  color: #fff;
+  background: #c92a1e;
+  border-radius: 0.14em;
+  rotate: -1.5deg;
+  text-shadow: 0.05em 0.05em 0 #74100a;
+}
+
+/* The double line round a matchbox label. The inner one closes in when a file is held over it. */
+@utility frame {
   position: relative;
+  border: 5px solid var(--primary);
+  border-radius: 20px;
 
   &::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 5px;
+    border: 2px solid var(--primary);
+    border-radius: 11px;
     pointer-events: none;
-    transition: inset 200ms;
-    --c: linear-gradient(var(--primary) 0 0);
-    background:
-      var(--c) 0 0 / 2rem 4px,
-      var(--c) 0 0 / 4px 2rem,
-      var(--c) 100% 0 / 2rem 4px,
-      var(--c) 100% 0 / 4px 2rem,
-      var(--c) 0 100% / 2rem 4px,
-      var(--c) 0 100% / 4px 2rem,
-      var(--c) 100% 100% / 2rem 4px,
-      var(--c) 100% 100% / 4px 2rem;
-    background-repeat: no-repeat;
+    transition: inset 180ms;
   }
 
   &[data-drag='true']::before {
-    inset: 0.75rem;
+    inset: 14px;
   }
 }
 
-.sheet {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 250ms ease-out;
+/* A dab of paint. */
+@utility dab {
+  color: var(--paper);
+  background: var(--kind);
+  border-radius: 47% 53% 44% 56% / 55% 45% 58% 42%;
 }
 
-[data-drag='true'] .sheet {
-  transform: translateY(-7px) rotate(-2deg);
+/* The shopkeeper looks down at a file held over the counter. */
+.eyes {
+  transition: transform 180ms;
+}
+
+.counter:has([data-drag='true']) .eyes {
+  transform: translateY(4px);
+}
+
+/* What the shopkeeper says changes once a file is on the counter. */
+.counter:has([data-ready]) .got-it,
+.counter:not(:has([data-ready])) .ask {
+  display: none;
 }
 
 /* Like an office stamp. */
@@ -267,7 +385,7 @@
   }
 }
 
-/* Numbered steps, with the numbers in pen. */
+/* Numbered steps, each number on a dab of paint. */
 .steps {
   counter-reset: step;
 
@@ -287,12 +405,12 @@
     height: 2rem;
     display: grid;
     place-items: center;
-    font-family: var(--font-note), cursive;
-    font-size: 1.15rem;
+    font-family: var(--font-sign), system-ui, sans-serif;
+    font-size: 1.1rem;
     line-height: 1;
-    color: var(--primary);
-    border: 2px solid var(--primary);
-    border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-radius: 47% 53% 44% 56% / 55% 45% 58% 42%;
   }
 }
 
@@ -319,4 +437,9 @@
 /* Keeps a focused control from hiding behind the banner. */
 html:has([data-consent-banner]) {
   scroll-padding-bottom: 18rem;
+}
+
+/* The controls wait until the file is open. Otherwise it would push them away as it appears. */
+.settings:has([data-opening]) > :not([data-opening], :has([data-opening])) {
+  display: none;
 }

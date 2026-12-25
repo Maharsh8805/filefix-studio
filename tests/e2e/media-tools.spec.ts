@@ -128,6 +128,28 @@ test('cuts a video quickly by copying it, and says what stays in the file', asyn
   expect(info).toMatchObject({ video: { codec: 'avc', height: 360 }, audio: { codec: 'aac' } });
 });
 
+test('nothing moves under the pointer once the settings appear', async ({ page }) => {
+  // Opens the video late, as a slow phone would.
+  await page.addInitScript(() => {
+    const own = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+      ...own,
+      set(value: string) {
+        setTimeout(() => own.set!.call(this, value), 700);
+      },
+    });
+  });
+  await choose(page, '/video/trim', CLIP);
+  const button = page.getByRole('button', { name: 'Start', exact: true });
+  await expect(page.getByText('Opening video…')).toBeVisible();
+  await expect(button).toBeHidden();
+  await expect(button).toBeVisible();
+  const place = () => button.evaluate((element) => element.getBoundingClientRect().top + scrollY);
+  const first = await place();
+  await page.waitForTimeout(600);
+  expect(await place()).toBe(first);
+});
+
 test('explains wrong times beside the field', async ({ page }) => {
   await choose(page, '/video/trim', CLIP);
   await page.getByLabel('Start time (seconds)').fill('5');

@@ -10,10 +10,11 @@ type Props = {
   mediaRef?: RefObject<MediaElement | null>;
   onDuration?: (seconds: number) => void;
   onTime?: (seconds: number) => void;
+  onFailed?: () => void;
 };
 
 /** Plays a local file. If the browser can't, it says so instead of showing a broken player. */
-export function MediaPlayer({ blob, kind, label, mediaRef, onDuration, onTime }: Props) {
+export function MediaPlayer({ blob, kind, label, mediaRef, onDuration, onTime, onFailed }: Props) {
   const [failed, setFailed] = useState(false);
 
   const attach = useCallback(
@@ -50,7 +51,11 @@ export function MediaPlayer({ blob, kind, label, mediaRef, onDuration, onTime }:
       aria-label={label}
       onLoadedMetadata={(event) => onDuration?.(event.currentTarget.duration)}
       onTimeUpdate={(event) => onTime?.(event.currentTarget.currentTime)}
-      onError={(event) => event.currentTarget.hasAttribute('src') && setFailed(true)}
+      onError={(event) => {
+        if (!event.currentTarget.hasAttribute('src')) return;
+        setFailed(true);
+        onFailed?.();
+      }}
       className={
         kind === 'video' ? 'mx-auto max-h-[60vh] max-w-full rounded-lg bg-black' : 'w-full'
       }

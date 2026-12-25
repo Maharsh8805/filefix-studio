@@ -13,6 +13,8 @@ type Handle = 'start' | 'end';
 
 const SLICES = 300;
 const SHORTEST = 0.1;
+/** Some phones, when saving power, won't open a file until it is played. */
+const LONGEST_WAIT_MS = 4000;
 const round = (seconds: number) => Math.round(seconds * 10) / 10;
 
 export const VideoTrimEditor = (props: Props) => <TrimEditor {...props} kind="video" />;
@@ -23,6 +25,9 @@ function TrimEditor({ file, settings, onChange, kind }: Props & { kind: 'video' 
   const [time, setTime] = useState(0);
   const [peaks, setPeaks] = useState<Float32Array | null>(null);
   const [dragging, setDragging] = useState<Handle | null>(null);
+  const [playerFailed, setPlayerFailed] = useState(false);
+  const [soundFailed, setSoundFailed] = useState(false);
+  const [waited, setWaited] = useState(false);
   const player = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stopAt = useRef<number | null>(null);
@@ -36,10 +41,18 @@ function TrimEditor({ file, settings, onChange, kind }: Props & { kind: 'video' 
         setDuration(result.duration);
       },
       // The timeline still works without a waveform. A bad file is reported when it's processed.
-      () => {},
+      () => controller.signal.aborted || setSoundFailed(true),
     );
     return () => controller.abort();
   }, [file, kind]);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), LONGEST_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // The settings stay hidden meanwhile, so that the timeline doesn't push them from under a finger.
+  const failed = playerFailed && (kind === 'video' || soundFailed);
+  const opening = duration === 0 && !failed && !waited;
 
   const end = Math.min(settings.end ?? duration, duration);
   const start = Math.min(settings.start, end);
@@ -96,9 +109,18 @@ function TrimEditor({ file, settings, onChange, kind }: Props & { kind: 'video' 
         kind={kind}
         label={t('Original file')}
         mediaRef={player}
-        onDuration={(seconds) => Number.isFinite(seconds) && setDuration(seconds)}
+        onDuration={(seconds) => {
+          if (Number.isFinite(seconds)) setDuration(seconds);
+          else setPlayerFailed(true);
+        }}
         onTime={onTime}
+        onFailed={() => setPlayerFailed(true)}
       />
+      {opening && (
+        <p data-opening className="text-muted-foreground">
+          {t(kind === 'video' ? 'Opening video…' : 'Opening audio…')}
+        </p>
+      )}
       {duration > 0 && (
         <>
           {/* The start and end fields below do the same job for keyboard and screen reader users. */}

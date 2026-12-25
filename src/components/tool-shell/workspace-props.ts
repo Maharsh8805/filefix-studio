@@ -6,6 +6,7 @@ import { PRESETS_PATH } from '@/lib/navigation';
 import { AUDIO_TYPES, IMAGE_TYPES, PDF_TYPES, VIDEO_TYPES } from '@/tools/definitions/file-types';
 import { HINDI } from '@/content/hi/site';
 import { getTool, toolPath } from '@/tools/registry';
+import type { NextTools } from './next-steps';
 import type { ToolDefinition } from '@/tools/types';
 import type { ToolWorkspaceProps } from './tool-workspace';
 
@@ -43,6 +44,46 @@ const QUESTIONS = {
   filefix: 'Need this file for something else?',
 };
 
+/** What people are likely to do next with each kind of file. */
+const NEXT: Record<ToolDefinition['mode'], Partial<Record<FileGroup, string[]>>> = {
+  filefix: {
+    image: ['image-compress', 'image-resize', 'image-crop', 'image-convert', 'jpg-to-pdf'],
+    pdf: ['pdf-compress', 'pdf-merge', 'pdf-organise', 'pdf-to-jpg'],
+    video: ['video-compress', 'video-trim', 'video-to-mp3', 'video-to-gif'],
+    audio: ['audio-trim', 'audio-compress', 'audio-convert', 'audio-enhance'],
+  },
+  formready: {
+    image: [
+      'formready-exact-kb',
+      'formready-photo-size',
+      'formready-images-to-pdf',
+      'formready-checker',
+    ],
+    pdf: ['formready-pdf-size', 'formready-checker'],
+  },
+};
+
+/** The kinds of file each engine can make. */
+const MAKES: Record<ToolDefinition['engine'], FileGroup[]> = {
+  image: ['image'],
+  ai: ['image'],
+  vision: ['image', 'pdf'],
+  pdf: ['pdf', 'image'],
+  video: ['video', 'audio', 'image'],
+  audio: ['audio'],
+};
+
+function nextTools(tool: ToolDefinition): NextTools {
+  return Object.fromEntries(
+    MAKES[tool.engine].map((group) => [
+      group,
+      (NEXT[tool.mode][group] ?? [])
+        .flatMap((id) => (id === tool.id ? [] : (getTool(id) ?? [])))
+        .map((next) => ({ name: next.name, href: toolPath(next), multiple: next.multiple })),
+    ]),
+  );
+}
+
 /** Built on the server, so the tool registry stays out of the page's JavaScript. */
 export function workspaceProps(
   tool: ToolDefinition,
@@ -56,6 +97,7 @@ export function workspaceProps(
     multiple: tool.multiple,
     hint: hintFor(uploads),
     presetSettings,
+    nextTools: nextTools(tool),
     crossLink: other && {
       mode: other.mode,
       question: QUESTIONS[other.mode],
@@ -99,6 +141,8 @@ export function hindiProps(tool: ToolDefinition): ToolWorkspaceProps {
   const { crossLink, ...props } = workspaceProps(tool);
   return {
     ...props,
+    // These lead to English pages.
+    nextTools: undefined,
     language: 'hi',
     text: HINDI.drop,
     hint: HINDI.hint(formats, limitFor(uploads)),

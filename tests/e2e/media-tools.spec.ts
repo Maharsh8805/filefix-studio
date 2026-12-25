@@ -269,7 +269,7 @@ test.describe('with browser codecs', () => {
     await choose(page, '/audio/convert', toneFile('long.wav', 120));
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
     await page.getByLabel('Quality').selectOption('96 kbps');
     await start(page, READY);
   });

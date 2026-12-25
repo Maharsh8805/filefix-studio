@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { DropArea } from '@/components/tool-shell/drop-area';
 import type { FileGroup } from '@/engines/shared/detect';
 import type { FileChoicesProps } from './file-choices';
@@ -18,13 +18,14 @@ type Props = {
   hint: string;
   /** Asked once the kind of file is known. */
   question?: string;
+  art?: ReactNode;
 };
 type Found =
   | { Choices: React.ComponentType<FileChoicesProps>; files: File[]; group: FileGroup }
   | { problem: string };
 
 /** Works out what the files are, then offers the tools that can open them. */
-export function FileFinder({ accepts, choices, hint, question }: Props) {
+export function FileFinder({ accepts, choices, hint, question, art }: Props) {
   const [found, setFound] = useState<Found | null>(null);
 
   const look = useCallback(async (files: File[]) => {
@@ -65,7 +66,7 @@ export function FileFinder({ accepts, choices, hint, question }: Props) {
   }
 
   return (
-    <DropArea onFiles={look} accepts={accepts} multiple>
+    <DropArea onFiles={look} accepts={accepts} multiple art={art}>
       <p className="text-sm text-muted-foreground">{hint}</p>
       {found && (
         <p role="alert" className="max-w-prose font-medium">

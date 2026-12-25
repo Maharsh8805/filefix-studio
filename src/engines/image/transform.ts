@@ -5,6 +5,7 @@ import { fitToSize, rangeFromKB } from '../shared/fit-size';
 import { centredRect } from './crop-rect';
 import { targetDimensions } from './dimensions';
 import { withDpi } from './dpi';
+import { READABLE, addedStripHeight, placeBelow, type DrawStrip } from './label';
 import type { Quad } from './page-corners';
 import { QUALITY_RANGE, encodeImage, resizeImage } from './encode';
 import { padToSize } from './pad';
@@ -60,6 +61,7 @@ export async function transformImage(
   source: Source,
   job: ImageJob,
   report: ReportStage = () => {},
+  draw?: DrawStrip,
 ): Promise<ImageOutcome> {
   let image = orientPixels(source.image, job.rotate ?? 0, !!job.flipX, !!job.flipY);
   if (job.crop) image = cropPixels(image, job.crop);
@@ -92,6 +94,15 @@ export async function transformImage(
     ({ image, enlarged } = await resizeTo(image, job.resize, job.maxMegapixels));
   }
 
+  let letters = Infinity;
+  if (job.label && draw) {
+    const { lines, height = addedStripHeight(image.height, lines.length) } = job.label;
+    if (hasTransparency(image)) image = flattenOnWhite(image);
+    const drawn = await draw(image.width, height, lines);
+    image = placeBelow(image, drawn.strip);
+    letters = drawn.letters;
+  }
+
   const transparent = hasTransparency(image);
   const format = chooseFormat(job, source, transparent);
   const flattened = format === 'jpg' && transparent;
@@ -105,6 +116,7 @@ export async function transformImage(
     enlarged,
     noInk,
     noPage,
+    tinyLabel: letters < READABLE,
     padded: false,
   };
   const unedited = image === source.image && !job.dpi;
@@ -167,6 +179,7 @@ export async function transformImage(
     height: scaled.image.height,
     fit: padded ? 'met' : fit.outcome,
     shrunk: fit.scale < 1,
+    tinyLabel: letters * fit.scale < READABLE,
     unchanged: false,
   };
 }

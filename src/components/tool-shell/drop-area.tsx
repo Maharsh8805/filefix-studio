@@ -20,6 +20,8 @@ type Props = {
   multiple: boolean;
   /** Replaces the button's text and disables it. */
   waiting?: string;
+  /** A drawing of what goes in. */
+  art?: ReactNode;
   children: ReactNode;
 };
 
@@ -32,6 +34,7 @@ export function DropArea({
   accepts,
   multiple,
   waiting,
+  art,
   children,
 }: Props) {
   const ready = useSyncExternalStore(
@@ -58,16 +61,16 @@ export function DropArea({
     <div
       {...getRootProps()}
       data-ready={ready}
-      className={`flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
-        isDragActive ? 'border-primary bg-primary-soft' : 'bg-surface'
-      }`}
+      data-drag={isDragActive}
+      className="photo-corners flex min-h-72 flex-col items-center justify-center gap-3 squared-paper px-6 py-8 text-center"
     >
+      {art}
       <input {...getInputProps({ accept: accepts.join(','), multiple })} aria-label={text.choose} />
       <button
         type="button"
         onClick={open}
         disabled={waiting !== undefined}
-        className="h-12 rounded-lg bg-primary px-7 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+        className="h-13 press rounded-lg bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-primary-hover"
       >
         {waiting ?? (multiple ? text.choose : text.chooseOne)}
       </button>

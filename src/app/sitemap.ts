@@ -6,7 +6,7 @@ import { GUIDES_PATH, guidePath, guideSlugs } from '@/content/guides';
 import { HINDI_HOME } from '@/content/hi';
 import { legalPages } from '@/content/legal';
 import { absoluteUrl } from '@/lib/metadata';
-import { PRESETS_PATH, hindiNavLinks } from '@/lib/navigation';
+import { PRESETS_PATH, TOOLS_PATH, hindiNavLinks } from '@/lib/navigation';
 import { CATEGORY_IDS, toolPages, toolsInCategory } from '@/tools/registry';
 
 export const dynamic = 'force-static';
@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     '/',
     '/formready',
+    TOOLS_PATH,
     ...CATEGORY_IDS.filter((id) => toolsInCategory(id).length > 0).map((id) => `/${id}`),
     ...toolPages().map((page) => page.path),
     HINDI_HOME.path,

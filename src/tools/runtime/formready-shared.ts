@@ -2,6 +2,7 @@ import { processImage } from '@/engines/image/client';
 import { cropAtRatio } from '@/engines/image/crop-rect';
 import { toPixels } from '@/engines/image/dimensions';
 import { readDpi } from '@/engines/image/dpi';
+import { stripHeight } from '@/engines/image/label';
 import type { FrameJob, ImageJob } from '@/engines/image/types';
 import { checkFile } from '@/lib/requirements';
 import { MIME, imageLimits, notesFor } from './image-shared';
@@ -122,6 +123,14 @@ export function framePixels({
   return { width: pixels(width), height: pixels(height) };
 }
 
+/** The part of the frame left for the picture when writing goes below it. */
+export function pictureFrame(settings: Parameters<typeof framePixels>[0], lines = 0) {
+  const frame = framePixels(settings);
+  if (!frame || lines === 0) return frame;
+  const height = Math.max(1, frame.height - stripHeight(frame.height, lines));
+  return { width: frame.width, height };
+}
+
 /** Prepares one picture and checks the finished file against everything that was asked for. */
 export async function runFormImage(
   file: File,
@@ -129,12 +138,13 @@ export async function runFormImage(
   fit: FrameJob['fit'],
   suffix: string,
   { onProgress, signal }: RunContext,
-  extra: Pick<ImageJob, 'signature'> = {},
+  extra: Pick<ImageJob, 'signature' | 'label'> = {},
 ): Promise<ToolResult> {
   const { rotate, flipX, flipY, dpi, format, minKB, maxKB, background } = settings;
   const frame = framePixels(settings);
+  const picture = pictureFrame(settings, extra.label?.lines.length);
   // The editor shows a centred crop when the shape has changed, and "cover" makes the same one.
-  const ratio = fit === 'cover' && frame ? frame.width / frame.height : null;
+  const ratio = fit === 'cover' && picture ? picture.width / picture.height : null;
   const outcome = await processImage(
     file,
     {
@@ -143,7 +153,11 @@ export async function runFormImage(
       flipX,
       flipY,
       crop: cropAtRatio(settings.crop, ratio) ?? undefined,
-      resize: frame ? { kind: 'frame', fit, ...frame } : undefined,
+      label:
+        extra.label && frame && picture
+          ? { ...extra.label, height: frame.height - picture.height }
+          : extra.label,
+      resize: picture ? { kind: 'frame', fit, ...picture } : undefined,
       keepSize: frame !== null,
       dpi,
       format,
@@ -161,6 +175,11 @@ export async function runFormImage(
       frame
         ? 'At these dimensions the file can’t go any smaller and still be readable. Check the KB limit and the dimensions on the form.'
         : 'This is the smallest usable version. Try a larger maximum.',
+    );
+  }
+  if (outcome.tinyLabel) {
+    notes.push(
+      'The writing is very small at this size. Check that you can read it before you submit.',
     );
   }
   if (outcome.noInk) notes.push('No writing was found, so the edges weren’t trimmed.');

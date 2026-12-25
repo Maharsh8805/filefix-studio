@@ -13,7 +13,7 @@ export function HindiToolList({ except }: { except?: string }) {
           <li key={id}>
             <Link
               href={hindiPath(toolPath(tool))}
-              className="group flex h-full flex-col rounded-xl border bg-background p-5 transition-colors hover:border-primary"
+              className="group flex h-full flex-col rounded-xl border bg-paper p-5 transition-colors hover:border-primary"
             >
               <span className="flex items-center justify-between gap-2 font-semibold">
                 {page.name}

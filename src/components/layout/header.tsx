@@ -1,8 +1,9 @@
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { MODES, type ModeId } from '@/config/site';
 import { HINDI_HOME } from '@/content/hi';
 import { HINDI } from '@/content/hi/site';
-import { getNavLinks, hindiNavLinks } from '@/lib/navigation';
+import { TOOLS_PATH, getNavLinks, hindiNavLinks } from '@/lib/navigation';
 import { ModeToggle } from './mode-toggle';
 import { ThemeToggle } from './theme-toggle';
 
@@ -13,7 +14,7 @@ export function Header({ mode, language }: { mode: ModeId; language?: 'hi' }) {
   return (
     <header className="border-b">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <Link href={homeUrl} className="flex items-center gap-2 text-lg font-bold">
+        <Link href={homeUrl} className="flex items-center gap-2 font-heading text-2xl font-bold">
           <svg aria-hidden viewBox="0 0 32 32" className="size-8 text-primary">
             <path
               fill="currentColor"
@@ -33,7 +34,16 @@ export function Header({ mode, language }: { mode: ModeId; language?: 'hi' }) {
         <div className="order-last flex w-full justify-center sm:order-none sm:ml-auto sm:w-auto">
           <ModeToggle mode={mode} />
         </div>
-        <div className="ml-auto sm:ml-0">
+        <div className="ml-auto flex sm:ml-0">
+          {!language && (
+            <Link
+              href={TOOLS_PATH}
+              aria-label="Find a tool"
+              className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-surface"
+            >
+              <Search aria-hidden className="size-5" />
+            </Link>
+          )}
           <ThemeToggle />
         </div>
       </div>

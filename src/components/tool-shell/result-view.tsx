@@ -133,7 +133,9 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
           <div className="min-w-0">
             <p className="truncate font-semibold">{fileName}</p>
             <p className="mt-1">
-              <strong data-testid="result-size">{formatBytes(blob.size)}</strong>{' '}
+              <strong data-testid="result-size" className="font-heading text-2xl">
+                {formatBytes(blob.size)}
+              </strong>{' '}
               <span className="text-muted-foreground">
                 {sameKind &&
                   t(
@@ -142,12 +144,20 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
                 · {details.map(t).join(' · ')}
               </span>
             </p>
+            {change > 0 && (
+              <div aria-hidden className="mt-2 h-2 w-full max-w-72 rounded-full bg-primary-soft">
+                <div
+                  className="h-full min-w-1.5 rounded-full bg-primary"
+                  style={{ width: `${100 - change}%` }}
+                />
+              </div>
+            )}
             {target && (
               <p
-                className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
+                className={`mt-4 ml-1 inline-flex stamp items-center gap-1.5 px-3 py-1 font-heading text-lg leading-none font-bold ${
                   target.met
-                    ? 'bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200'
-                    : 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200'
+                    ? 'text-green-800 dark:text-green-300'
+                    : 'text-red-800 dark:text-red-300'
                 }`}
               >
                 {target.met ? (
@@ -168,7 +178,7 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
               track('download', { tool: toolId });
             }}
             aria-label={t(`Download ${fileName}`)}
-            className={single ? 'h-12 px-6 text-base' : ''}
+            className={single ? 'h-13 px-8 text-base' : ''}
           >
             <Download aria-hidden /> {t('Download')}
           </Button>

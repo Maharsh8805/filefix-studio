@@ -67,8 +67,8 @@ test('hands a file for a form to the preset picker, and keeps it between documen
   await page.getByRole('button', { name: 'Government form' }).click();
   await expect(page).toHaveURL(/\/formready\/presets$/);
   await page.getByRole('link', { name: /Example Job Form/ }).click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await page.getByText('Thumb impression', { exact: true }).last().click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await expect(page.getByText('me.png')).toBeVisible();
 });

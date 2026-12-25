@@ -16,9 +16,9 @@ export function FaqSection({
       <h2 id="faq" className="text-2xl font-bold">
         {heading}
       </h2>
-      <dl className="mt-4 divide-y border-y">
+      <dl className="mt-5 grid gap-x-16 gap-y-7 md:grid-cols-2">
         {faqs.map((faq) => (
-          <div key={faq.question} className="py-4">
+          <div key={faq.question}>
             <dt className="font-semibold">{faq.question}</dt>
             <dd className="mt-1 max-w-prose text-muted-foreground">{faq.answer}</dd>
           </div>

@@ -24,7 +24,7 @@ export async function choose(page: Page, path: string, files: Upload | Upload[])
   await expect(page.locator('[data-ready=true]')).toBeVisible();
   const uploads = [files].flat().map((file) => (typeof file === 'string' ? fromDisk(file) : file));
   await page.getByLabel('Choose files').setInputFiles(await Promise.all(uploads));
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 }
 
 export async function start(page: Page, result: string | RegExp, timeout = 25_000) {

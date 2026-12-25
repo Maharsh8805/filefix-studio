@@ -8,8 +8,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-        outline: 'border bg-background hover:bg-surface',
+        default: 'press bg-primary text-primary-foreground hover:bg-primary-hover',
+        outline: 'border border-foreground/25 bg-paper hover:border-foreground/60',
         ghost: 'hover:bg-surface',
       },
       size: { default: 'h-11 px-5', icon: 'size-11' },

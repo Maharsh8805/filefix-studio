@@ -39,5 +39,5 @@ test('English pages stay in English after a Hindi one', async ({ page }) => {
   await expect(page).toHaveURL(/\/formready\/signature-resizer$/);
   await expect(page.locator('[data-ready=true]')).toBeVisible();
   await page.locator('input[type=file]').setInputFiles(pngFile('p.png', 300, 200));
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 });

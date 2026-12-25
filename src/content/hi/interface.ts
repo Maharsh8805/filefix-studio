@@ -128,6 +128,8 @@ export const hindi: Phrases = {
       'इतनी लंबाई-चौड़ाई पर फ़ाइल और छोटी करने से साफ़ नहीं रहेगी। फ़ॉर्म में KB सीमा और लंबाई-चौड़ाई दोबारा देखें।',
     'This is the smallest usable version. Try a larger maximum.':
       'इससे छोटी और काम की फ़ाइल नहीं बन सकती। ज़्यादा से ज़्यादा साइज़ बढ़ाकर देखें।',
+    'The writing is very small at this size. Check that you can read it before you submit.':
+      'इस साइज़ में लिखावट बहुत छोटी है। जमा करने से पहले देख लें कि वह पढ़ी जा सकती है।',
     'No writing was found, so the edges weren’t trimmed.':
       'कोई लिखावट नहीं मिली, इसलिए किनारे नहीं काटे गए।',
     'Your original is already as small as this tool can make it, so it’s unchanged.':

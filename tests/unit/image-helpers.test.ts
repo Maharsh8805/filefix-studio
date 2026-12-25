@@ -167,6 +167,9 @@ describe('formatting', () => {
   });
 });
 
+/** What a person has to type before these tools can start. */
+const TYPED: Record<string, object> = { 'formready-name-date': { name: 'A. Person' } };
+
 describe('configuration', () => {
   it('sorts devices by memory', () => {
     expect(classifyDevice(2, true)).toBe('low');
@@ -190,7 +193,9 @@ describe('configuration', () => {
       const presets = [{}, ...(tool.variants ?? []).map((variant) => variant.presetSettings)];
       for (const preset of presets) {
         for (const key of Object.keys(preset)) expect(runtime.defaults).toHaveProperty(key);
-        expect(runtime.schema.safeParse({ ...runtime.defaults, ...preset }).success).toBe(true);
+        expect(
+          runtime.schema.safeParse({ ...runtime.defaults, ...preset, ...TYPED[id] }).success,
+        ).toBe(true);
       }
       for (const field of runtime.fields) expect(runtime.defaults).toHaveProperty(field.key);
     },

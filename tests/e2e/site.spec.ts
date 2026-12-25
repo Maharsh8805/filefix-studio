@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const PAGES = [
   '/',
   '/formready',
+  '/tools',
   '/guides',
   '/guides/heic-to-jpg-on-windows',
   '/about',
@@ -30,6 +31,7 @@ const PAGES = [
   '/formready/document-scanner',
   '/pdf/organize',
   '/formready/photo-size-adjuster',
+  '/formready/photo-with-name-and-date',
   '/formready/checker',
   '/formready/presets',
   '/formready/presets/example-job-form',

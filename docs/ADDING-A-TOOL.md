@@ -9,8 +9,9 @@
    user has to work on the file itself, as in the cropper. Import `z` from `./zod`. Set
    `together` if all files make one result, as in the PDF merger.
 5. Add its MDX copy to `src/content/tools`, and list it in `index.ts`. Each variant needs its own copy.
-6. Add unit tests for the engine and a browser test from upload to download.
-7. Set `status: 'live'`. The page, menus, hub and sitemap update themselves.
+6. Give it an icon in `src/components/tool-shell/tool-icon.tsx`. Its colour comes from its category.
+7. Add unit tests for the engine and a browser test from upload to download.
+8. Set `status: 'live'`. The page, menus, hub, search and sitemap update themselves.
 
 To add a guide, put its MDX in `src/content/guides` and list it in `index.ts`. Its page, links and sitemap
 entry follow.

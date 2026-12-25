@@ -81,6 +81,15 @@ The cut-down models only show speed; their pictures are useless without new trai
 time, and browsers without WebGPU are far slower. Half-precision numbers were not tried, but wouldn't close a gap of ten times.
 Test again when browsers can use the AI chips in newer computers.
 
+## Done: a warmer design (after M7)
+
+- New look on every page: squared paper, photo corners round the upload box, a rubber stamp when a file meets its
+  target, drawings of each kind of file, a colour for each kind and handwritten notes.
+- Search on the home page, and a page of all tools at `/tools`.
+- A finished file can go straight into another tool.
+- New FormReady tool: Name and Date on Photo.
+- The footer no longer links to the open-source credits. The About page does, because the licences ask for credit.
+
 ## Next: put the site online
 
 This needs the Cloudflare Pages project below. The Pro plan waits for the answers in [PRO-PLAN.md](PRO-PLAN.md).
@@ -108,10 +117,11 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 - Real preset values from official notices. See [PRESETS.md](PRESETS.md) for the format and the list.
 - Review of the five drafts in `src/content/guides/`.
 - Google Analytics id, if wanted, and an AdSense application once the site is live.
-- Review of the 48 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
+- Review of the 49 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
   with `reviewed: false`.
 - A Hindi speaker's review of `src/content/hi/`. These pages are live and in the sitemap.
 - The optimizer values above.
+- Approval of two fonts, Anek Latin and Kalam. See [LICENSES.md](LICENSES.md).
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
 
 ## Agreed changes to the specification

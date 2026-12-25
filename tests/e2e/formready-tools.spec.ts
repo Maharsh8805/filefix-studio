@@ -181,3 +181,44 @@ test('explains impossible settings beside the field', async ({ page }) => {
   await expect(page.getByText('The minimum must be below the maximum.')).toBeVisible();
   await expect(page.getByLabel('Minimum size')).toBeFocused();
 });
+
+test('puts a name and date below a photo without changing the asked size', async ({ page }) => {
+  await choose(page, '/formready/photo-with-name-and-date', pngFile('me.png', 900, 900));
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByText('Enter a name.')).toBeVisible();
+  await page.getByLabel('Name', { exact: true }).fill('Example Person');
+  await page.getByLabel('Date (optional)').fill('01-01-2026');
+  await page.getByLabel('Measure in').selectOption('Pixels');
+  await page.locator('#setting-width').fill('300');
+  await page.locator('#setting-height').fill('400');
+  await page.getByLabel('Maximum size').fill('50');
+  await start(page, READY);
+  for (const label of ['File size', 'Dimensions']) {
+    await expect(row(page, label)).toContainText('Pass');
+  }
+  const { name, bytes } = await download(page, /^Download me/);
+  expect(name).toBe('me-named.jpg');
+
+  // The bottom 17% is a white strip with black writing in both of its lines.
+  const lines = await page.evaluate(
+    async (values) => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(values)]));
+      const canvas = Object.assign(document.createElement('canvas'), { width: 300, height: 400 });
+      const context = canvas.getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      return [334, 368].map((top) => {
+        const { data } = context.getImageData(0, top, 300, 30);
+        const reds = [...data].filter((_, i) => i % 4 === 0);
+        return {
+          dark: reds.filter((red) => red < 80).length / reds.length,
+          light: reds.filter((red) => red > 200).length / reds.length,
+        };
+      });
+    },
+    [...bytes],
+  );
+  for (const { dark, light } of lines) {
+    expect(dark).toBeGreaterThan(0.03);
+    expect(light).toBeGreaterThan(0.5);
+  }
+});

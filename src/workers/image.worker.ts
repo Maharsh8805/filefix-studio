@@ -4,6 +4,7 @@ import { readDpi } from '@/engines/image/dpi';
 import { targetDimensions } from '@/engines/image/dimensions';
 import { resizeImage } from '@/engines/image/encode';
 import { readJpegInfo } from '@/engines/image/jpeg-info';
+import type { DrawStrip } from '@/engines/image/label';
 import type { Quad } from '@/engines/image/page-corners';
 import { transformImage } from '@/engines/image/transform';
 import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from '@/engines/image/types';
@@ -14,10 +15,11 @@ const api = {
     file: Blob,
     job: ImageJob,
     report: ReportStage,
+    draw: DrawStrip,
   ): Promise<WorkerReply<ImageOutcome>> {
     const result = await toReply(async () => {
       report(0.05, 'Opening image');
-      return transformImage(await decodeImage(file, job.maxMegapixels), job, report);
+      return transformImage(await decodeImage(file, job.maxMegapixels), job, report, draw);
     });
     return result.ok ? Comlink.transfer(result, [result.value.bytes]) : result;
   },

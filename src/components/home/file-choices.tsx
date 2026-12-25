@@ -30,8 +30,8 @@ export function FileChoices({ files, group, tools, question, onReset }: FileChoi
   useEffect(() => heading.current?.focus(), []);
 
   return (
-    <section className="rounded-2xl border p-5 sm:p-6">
-      <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
+    <section className="rounded-xl border bg-paper p-5 sm:p-7">
+      <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
         {many ? `You chose ${files.length} ${WORDS[group][1]}` : `This is ${WORDS[group][0]}`}
       </h2>
       <p className="mt-1 truncate text-muted-foreground">{files[0]!.name}</p>

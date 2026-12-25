@@ -27,6 +27,7 @@ export const toolRuntimes: Record<string, () => Promise<ToolRuntime>> = {
   'audio-enhance': () => import('./audio-enhance').then((m) => m.runtime),
   'audio-denoise': () => import('./audio-denoise').then((m) => m.runtime),
   'formready-photo-size': () => import('./formready-photo-size').then((m) => m.runtime),
+  'formready-name-date': () => import('./formready-name-date').then((m) => m.runtime),
   'formready-signature': () => import('./formready-signature').then((m) => m.runtime),
   'formready-exact-kb': () => import('./formready-exact-kb').then((m) => m.runtime),
   'formready-pdf-size': () => import('./formready-pdf-size').then((m) => m.runtime),

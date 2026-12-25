@@ -15,6 +15,7 @@ type Events = {
   preset_selected: { preset: string };
   mode_switch: { to: string };
   cross_mode_click: { to: string };
+  continue_with: { to: string };
 };
 type Sender = (name: string, params: object) => void;
 

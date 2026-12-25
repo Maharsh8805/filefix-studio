@@ -33,6 +33,7 @@ import { formreadyChecker } from './formready-checker';
 import { imageEnlarge } from './image-enlarge';
 import { imageBackground } from './image-background';
 import { formreadyBackground } from './formready-background';
+import { formreadyNameDate } from './formready-name-date';
 import { formreadyPassport } from './formready-passport';
 import { formreadyScan } from './formready-scan';
 
@@ -40,11 +41,11 @@ import { formreadyScan } from './formready-scan';
 export const definitions: ToolDefinition[] = [
   imageCompress,
   imageResize,
+  imageBackground,
   imageCrop,
   imageConvert,
-  imageBulkConvert,
-  imageBackground,
   imageEnlarge,
+  imageBulkConvert,
   videoToMp3,
   videoCompress,
   videoTrim,
@@ -68,6 +69,7 @@ export const definitions: ToolDefinition[] = [
   formreadyPhotoSize,
   formreadySignature,
   formreadyPassport,
+  formreadyNameDate,
   formreadyBackground,
   formreadyExactKb,
   formreadyPdfSize,

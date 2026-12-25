@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { FileArt } from '@/components/art/file-art';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { LanguageLink } from '@/components/layout/language-link';
 import { PrivacyLine } from '@/components/layout/privacy-line';
@@ -14,6 +15,7 @@ import { hindiPages, hindiPath } from '@/content/hi';
 import { toolContent } from '@/content/tools';
 import { webApplicationJsonLd, type Crumb } from '@/lib/json-ld';
 import { CATEGORIES, isCategory, toolPath, type ToolPageEntry } from '@/tools/registry';
+import { kindsAccepted } from '@/tools/kind';
 import { ToolWorkspace } from './tool-workspace';
 import { workspaceProps } from './workspace-props';
 
@@ -35,16 +37,21 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
   const guides = (await allGuides()).filter(({ meta }) => meta.tools.includes(tool.id));
   const otherSizes = (tool.variants ?? []).filter((other) => other !== variant);
 
+  const withAd = showsAd('sidebar');
+
   const page = (
     <article>
       <JsonLd data={webApplicationJsonLd({ name: seo.h1, description: seo.description, path })} />
       <Breadcrumbs crumbs={crumbsFor(entry)} />
       {hindiPages[tool.id] && !variant && <LanguageLink to="hi" href={hindiPath(path)} />}
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{seo.h1}</h1>
+      <h1 className="text-4xl font-extrabold tracking-[-0.012em] sm:text-5xl">{seo.h1}</h1>
       <p className="mt-3 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
       <div className="mt-8">
         {tool.status !== 'hidden' ? (
-          <ToolWorkspace {...workspaceProps(tool, variant?.presetSettings)} />
+          <ToolWorkspace
+            {...workspaceProps(tool, variant?.presetSettings)}
+            art={<FileArt kinds={kindsAccepted(tool.accepts)} />}
+          />
         ) : (
           <p className="rounded-xl border bg-surface p-8 text-center font-medium">
             Preview only: this tool hasn&apos;t been built yet.
@@ -54,44 +61,50 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
       <div className="mt-4">
         <PrivacyLine />
       </div>
-      {Copy && (
-        <div className="max-w-prose">
-          <Copy />
-        </div>
-      )}
+      <div className={withAd ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-16'}>
+        {Copy && (
+          <div className="max-w-prose">
+            <Copy />
+          </div>
+        )}
+        {(otherSizes.length > 0 || guides.length > 0) && (
+          <div>
+            {otherSizes.length > 0 && (
+              <section aria-labelledby="sizes" className="mt-10">
+                <h2 id="sizes" className="text-2xl font-bold">
+                  Common sizes
+                </h2>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {otherSizes.map((other) => (
+                    <li key={other.slug}>
+                      <Link
+                        href={toolPath(tool, other)}
+                        className="inline-flex min-h-11 items-center rounded-lg bg-primary-soft px-4 font-medium text-primary hover:underline"
+                      >
+                        {other.seo.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {guides.length > 0 && (
+              <section aria-labelledby="guides" className="mt-10">
+                <h2 id="guides" className="mb-4 text-2xl font-bold">
+                  Guides
+                </h2>
+                <GuideList guides={guides} stacked={!withAd} />
+              </section>
+            )}
+          </div>
+        )}
+      </div>
       <AdSlot slot="content" format="wide" reservedHeight={250} />
-      {otherSizes.length > 0 && (
-        <section aria-labelledby="sizes" className="mt-10">
-          <h2 id="sizes" className="text-2xl font-bold">
-            Common sizes
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-x-6">
-            {otherSizes.map((other) => (
-              <li key={other.slug}>
-                <Link
-                  href={toolPath(tool, other)}
-                  className="inline-block py-2 font-medium text-primary underline"
-                >
-                  {other.seo.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       <FaqSection faqs={content?.faqs ?? []} />
-      {guides.length > 0 && (
-        <section aria-labelledby="guides" className="mt-12">
-          <h2 id="guides" className="mb-4 text-2xl font-bold">
-            Guides
-          </h2>
-          <GuideList guides={guides} />
-        </section>
-      )}
       <RelatedTools tool={tool} />
     </article>
   );
-  if (!showsAd('sidebar')) return page;
+  if (!withAd) return page;
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
       {page}

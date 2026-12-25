@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { FileArt } from '@/components/art/file-art';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrivacyLine } from '@/components/layout/privacy-line';
 import { ToolList } from '@/components/tool-shell/tool-list';
@@ -34,8 +35,13 @@ export default async function CategoryPage({ params }: PageProps<'/[category]'>)
           { name, path: `/${category}` },
         ]}
       />
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{seo.h1}</h1>
-      <p className="mt-3 mb-8 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div>
+          <h1 className="text-4xl font-extrabold tracking-[-0.012em] sm:text-5xl">{seo.h1}</h1>
+          <p className="mt-3 max-w-prose text-lg text-muted-foreground">{seo.description}</p>
+        </div>
+        <FileArt kinds={[category]} />
+      </div>
       <ToolList tools={toolsInCategory(category)} />
       <div className="mt-8">
         <PrivacyLine />

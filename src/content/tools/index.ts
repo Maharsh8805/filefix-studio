@@ -33,6 +33,7 @@ export const toolContent: Record<string, () => Promise<ToolContent>> = {
   'pdf-organise': () => load(import('./pdf-organise.mdx')),
   'pdf-to-jpg': () => load(import('./pdf-to-jpg.mdx')),
   'jpg-to-pdf': () => load(import('./jpg-to-pdf.mdx')),
+  'formready-name-date': () => load(import('./formready-name-date.mdx')),
   'formready-photo-size': () => load(import('./formready-photo-size.mdx')),
   'formready-signature': () => load(import('./formready-signature.mdx')),
   'formready-exact-kb': () => load(import('./formready-exact-kb.mdx')),

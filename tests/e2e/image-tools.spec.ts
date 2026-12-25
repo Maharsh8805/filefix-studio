@@ -111,7 +111,7 @@ test('can be cancelled and started again', async ({ page }) => {
   await page.getByLabel('Convert to').selectOption('AVIF (slower)');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await page.getByLabel('Convert to').selectOption('JPG');
   await start(page, READY);
 });

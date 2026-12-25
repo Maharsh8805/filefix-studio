@@ -1,5 +1,7 @@
+import * as Comlink from 'comlink';
 import type { ImageWorkerApi } from '@/workers/image.worker';
 import { createEngineClient, progressReporter, type ReportStage } from '../shared/worker-client';
+import { drawStrip } from './label';
 import type { Quad } from './page-corners';
 import type { ImageFacts, ImageJob, ImageOutcome, ImagePreview } from './types';
 
@@ -14,7 +16,9 @@ export function processImage(
   signal: AbortSignal,
   report: ReportStage,
 ): Promise<ImageOutcome> {
-  return call(signal, (api) => api.process(file, job, progressReporter(signal, report)));
+  return call(signal, (api) =>
+    api.process(file, job, progressReporter(signal, report), Comlink.proxy(drawStrip)),
+  );
 }
 
 export function inspectImage(

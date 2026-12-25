@@ -5,6 +5,7 @@ import type { ToolDefinition } from '@/tools/types';
 
 export type NavLink = { label: string; href: string };
 
+export const TOOLS_PATH = '/tools';
 export const PRESETS_PATH = '/formready/presets';
 
 const FORMREADY_MENU = [
@@ -42,11 +43,11 @@ export function hindiNavLinks(): NavLink[] {
 }
 
 export const FOOTER_LINKS: NavLink[] = [
+  { label: 'All tools', href: TOOLS_PATH },
   { label: 'Guides', href: '/guides' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
   { label: 'Cookies', href: '/cookies' },
-  { label: 'Open source', href: '/about/open-source' },
 ];

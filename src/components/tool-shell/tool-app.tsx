@@ -8,6 +8,7 @@ import { durationBucket, track } from '@/lib/track';
 import type { SettingValue, ToolResult, ToolRuntime } from '@/tools/runtime/types';
 import { CrossModeCard, type CrossLink } from './cross-mode-card';
 import { FileList } from './file-list';
+import { NextSteps, type NextTools } from './next-steps';
 import { ResultView } from './result-view';
 import { SettingsPanel } from './settings-panel';
 
@@ -35,6 +36,7 @@ export type ToolAppProps = {
   presetSettings?: Record<string, unknown>;
   /** A tool from the other mode, suggested once a file is ready. */
   crossLink?: CrossLink;
+  nextTools?: NextTools;
   /** Skip the settings, which another tool has already filled in. */
   autoStart?: boolean;
   /** Hands the file to another tool. */
@@ -57,6 +59,7 @@ export function ToolApp({
   multiple,
   presetSettings,
   crossLink,
+  nextTools,
   autoStart,
   onFix,
   onReset,
@@ -170,11 +173,12 @@ export function ToolApp({
     setPhase('settings');
   }
 
-  const box = 'rounded-2xl border p-5 sm:p-6';
+  const box =
+    'rounded-xl border bg-paper p-5 shadow-[0_1px_0_var(--border),0_12px_32px_-20px_rgb(15_23_42/0.35)] sm:p-7';
   const headingProps = {
     ref: heading,
     tabIndex: -1,
-    className: 'mb-4 text-xl font-bold outline-none',
+    className: 'mb-4 text-2xl font-bold outline-none',
   };
 
   if (phase === 'results') {
@@ -195,6 +199,9 @@ export function ToolApp({
             {t(multiple ? 'Process other files' : 'Process another file')}
           </Button>
         </div>
+        {nextTools && !runtime.reportOnly && (
+          <NextSteps results={outcomes.flatMap((outcome) => outcome.results)} tools={nextTools} />
+        )}
         {crossLink && outcomes.some((outcome) => !outcome.error) && (
           <CrossModeCard link={crossLink} />
         )}
@@ -215,7 +222,7 @@ export function ToolApp({
           value={percent}
           max={100}
           aria-label={t('Progress')}
-          className="h-3 w-full accent-primary"
+          className="progress w-full"
         />
         <div className="mt-2 flex justify-between gap-4 text-sm">
           <p role="status">{t(progress.stage)}…</p>

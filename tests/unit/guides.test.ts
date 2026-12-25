@@ -23,6 +23,7 @@ const known = new Set([
   '/pdf',
   '/optimize',
   '/hi/formready',
+  '/about/open-source',
   ...guides.map(({ slug }) => `/guides/${slug}`),
   ...toolPages(allTools).map(({ path }) => path),
   ...FOOTER_LINKS.map(({ href }) => href),

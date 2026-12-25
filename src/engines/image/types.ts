@@ -41,6 +41,8 @@ export type ImageJob = {
   /** For ink on paper: whiten the paper, and cut away the empty space around the ink. */
   signature?: { clean: boolean; trim: boolean };
   resize?: ResizeJob;
+  /** Writing on a white strip below the finished picture. Without a height, it suits the picture. */
+  label?: { lines: string[]; height?: number };
   /** Stored in JPG and PNG files so that print sizes are right. */
   dpi?: number;
   /** auto: JPG, or WEBP if the image has transparency. original: keep it, with HEIC becoming JPG. */
@@ -77,6 +79,8 @@ export type ImageOutcome = {
   /** True when no page was found, so the whole picture was used. */
   noPage: boolean;
   unchanged: boolean;
+  /** True when the writing on the strip is too small to read easily. */
+  tinyLabel?: boolean;
 };
 
 export type ImageFacts = {

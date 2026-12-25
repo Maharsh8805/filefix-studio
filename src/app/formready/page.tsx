@@ -1,9 +1,9 @@
 import Link from 'next/link';
+import { FormArt } from '@/components/art/form-art';
 import { PresetList } from '@/components/formready/preset-list';
 import { LanguageLink } from '@/components/layout/language-link';
 import { ToolList } from '@/components/tool-shell/tool-list';
 import { HINDI_HOME } from '@/content/hi';
-import { MODES } from '@/config/site';
 import { buildMetadata, translations } from '@/lib/metadata';
 import { PRESETS_PATH } from '@/lib/navigation';
 import { toolsInCategory } from '@/tools/registry';
@@ -17,9 +17,9 @@ export const metadata = buildMetadata({
 });
 
 const CHECKS = [
-  { title: 'Photo', text: 'Exact pixels or centimetres, within the KB range the form gives.' },
-  { title: 'Signature', text: 'Trimmed, cleaned and placed on a plain white background.' },
-  { title: 'Documents', text: 'Certificates and mark sheets as a PDF under the size limit.' },
+  { title: 'Photo', text: 'the exact pixels or centimetres, inside the KB range the form gives' },
+  { title: 'Signature', text: 'trimmed, cleaned up and placed on plain white' },
+  { title: 'Documents', text: 'certificates and mark sheets as one PDF under the limit' },
 ];
 
 export default function FormReadyHomePage() {
@@ -27,40 +27,46 @@ export default function FormReadyHomePage() {
   return (
     <>
       <LanguageLink to="hi" href={HINDI_HOME.path} />
-      <section className="max-w-3xl">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Get your photo, signature and PDF ready for any form
-        </h1>
-        <p className="mt-4 text-lg font-semibold text-primary">{MODES.formready.tagline}</p>
-        <p className="mt-2 max-w-prose text-lg text-muted-foreground">
-          For exam, job, university and government portals that reject files with the wrong size or
-          dimensions.
-        </p>
-      </section>
+      <div className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div>
+          <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-[-0.012em] sm:text-6xl sm:leading-[1.02]">
+            Get your photo, signature and PDF <span className="marker">ready for any form</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+            Exam, job and university portals reject files that are a few KB or a few pixels out.
+            Type in what your notice asks for, and get files that match it.
+          </p>
+          <ul className="mt-6 space-y-3">
+            {CHECKS.map((check) => (
+              <li key={check.title} className="flex gap-3">
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" className="mt-0.5 size-6 shrink-0">
+                  <path
+                    d="M4 13.5c2 1.5 3.5 3.5 4.5 6C11 12.5 15 7 21 3.5"
+                    className="stroke-primary"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>
+                  <strong>{check.title}:</strong> {check.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <FormArt className="mx-auto w-full max-w-88" />
+      </div>
 
-      <section aria-labelledby="prepare" className="mt-12">
-        <h2 id="prepare" className="text-2xl font-bold">
-          What you can prepare
-        </h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-          {CHECKS.map((check) => (
-            <div key={check.title} className="rounded-xl bg-primary-soft p-5">
-              <dt className="text-lg font-semibold">{check.title}</dt>
-              <dd className="mt-1">{check.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section aria-labelledby="tools" className="mt-12">
-        <h2 id="tools" className="mb-4 text-2xl font-bold">
-          Tools
+      <section aria-labelledby="tools" className="mt-16">
+        <h2 id="tools" className="mb-4 text-3xl font-bold">
+          What do you need to prepare?
         </h2>
         <ToolList tools={tools} />
       </section>
 
-      <section aria-labelledby="presets" className="mt-12">
-        <h2 id="presets" className="text-2xl font-bold">
+      <section aria-labelledby="presets" className="mt-16">
+        <h2 id="presets" className="text-3xl font-bold">
           Presets
         </h2>
         <p className="mt-2 mb-4 max-w-prose text-muted-foreground">

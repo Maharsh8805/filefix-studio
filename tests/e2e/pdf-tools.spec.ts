@@ -106,7 +106,7 @@ test('can be cancelled and started again', async ({ page }) => {
   await page.getByLabel('Image size').selectOption('300');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await page.getByLabel('Image size').selectOption('96');
   await start(page, 'Your 30 files are ready');
 });

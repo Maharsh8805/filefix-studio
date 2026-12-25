@@ -271,25 +271,21 @@
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: 0.005em;
+  overflow-wrap: break-word;
   color: var(--letters);
   text-shadow:
     0.03em 0.03em 0 var(--field),
     0.075em 0.075em 0 var(--shade);
-
-  /* The sign lettering has no Hindi letters. */
-  &:lang(hi) {
-    font-family: system-ui, sans-serif;
-    font-weight: 800;
-    line-height: 1.35;
-  }
 }
 
 /* Painted letters on a plain page rather than a coloured wall. */
 @utility on-page {
   --field: var(--background);
+  --letters: var(--primary);
   --shade: #ffc629;
 
   @variant dark {
+    --letters: #ffcf4a;
     --shade: #26315f;
   }
 }
@@ -306,11 +302,17 @@
   text-shadow: 0.05em 0.05em 0 #74100a;
 }
 
-/* The double line round a matchbox label. The inner one closes in when a file is held over it. */
-@utility frame {
-  position: relative;
+/* A sheet pinned to a painted wall. The pale edge shows where its frame matches the wall. */
+@utility board {
   border: 5px solid var(--primary);
   border-radius: 20px;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+/* The double line round a matchbox label. The inner one closes in when a file is held over it. */
+@utility frame {
+  @apply board;
+  position: relative;
 
   &::before {
     content: '';
@@ -332,6 +334,32 @@
   color: var(--paper);
   background: var(--kind);
   border-radius: 47% 53% 44% 56% / 55% 45% 58% 42%;
+}
+
+/* The tick a pen makes in a box. */
+.tickbox .tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 220ms ease-out;
+
+  a:is(:hover, :focus-visible) & {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  @variant dark {
+    stroke: #ffd84d;
+  }
+}
+
+/* The drawing on a poster leans in when the poster is pointed at. */
+.poster > svg {
+  transition: rotate 260ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.poster:hover > svg {
+  rotate: -4deg;
 }
 
 /* The shopkeeper looks down at a file held over the counter. */

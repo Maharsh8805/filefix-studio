@@ -1,6 +1,12 @@
 import type { ComponentType } from 'react';
 
-export type LegalMeta = { title: string; description: string; path: string; reviewed: boolean };
+export type LegalMeta = {
+  title: string;
+  h1: string;
+  description: string;
+  path: string;
+  reviewed: boolean;
+};
 type LegalModule = { default: ComponentType; meta: LegalMeta };
 
 export const legalPages = {

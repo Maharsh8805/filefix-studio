@@ -1,6 +1,6 @@
 import localFont from 'next/font/local';
 
-/** All text. Hindi uses the device's own font, because the matching one is over 250 KB. */
+/** All text. */
 const text = localFont({
   src: './anek-latin.woff2',
   weight: '100 800',

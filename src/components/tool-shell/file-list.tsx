@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { formatBytes } from '@/lib/format';
 import { t } from '@/lib/translate';
+import { FileThumb } from './file-thumb';
 import type { FileItem } from './tool-app';
 
 const STATUS = { waiting: 'Waiting', working: 'Working', done: 'Done', failed: 'Failed' };
@@ -58,7 +59,7 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
           <li
             key={id}
             data-file-id={id}
-            className={`flex min-h-12 items-center gap-1 px-4 py-1 ${
+            className={`flex min-h-16 items-center gap-1 py-2 pr-4 pl-2.5 ${
               dragging === id ? 'bg-primary-soft' : ''
             }`}
           >
@@ -71,11 +72,12 @@ export function FileList({ items, showStatus, label, onRemove, onAdd, onMove }: 
                   event.preventDefault();
                   setDragging(id);
                 }}
-                className="-ml-3 cursor-grab touch-none p-2.5 text-muted-foreground"
+                className="-ml-1.5 cursor-grab touch-none p-2.5 text-muted-foreground"
               >
                 <GripVertical className="size-4" />
               </span>
             )}
+            <FileThumb file={file} />
             <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
               <span className="line-clamp-2 min-w-0 flex-1 break-all">{file.name}</span>
               <span className="whitespace-nowrap text-muted-foreground">

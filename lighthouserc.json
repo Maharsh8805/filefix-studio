@@ -12,8 +12,7 @@
         "http://127.0.0.1:4174/pdf/compress",
         "http://127.0.0.1:4174/video/trim",
         "http://127.0.0.1:4174/formready/photo-size-adjuster",
-        "http://127.0.0.1:4174/formready/passport-photo-maker",
-        "http://127.0.0.1:4174/hi/formready/photo-size-adjuster"
+        "http://127.0.0.1:4174/formready/passport-photo-maker"
       ],
       "numberOfRuns": 3
     },

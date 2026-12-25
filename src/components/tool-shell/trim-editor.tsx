@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { Button } from '@/components/ui/button';
 import { audioPeaks } from '@/engines/media/client';
 import { formatTime } from '@/lib/format';
+import { t } from '@/lib/translate';
 import type { EditorProps } from '@/tools/runtime/types';
 import { MediaPlayer } from './media-player';
 
@@ -93,7 +94,7 @@ function TrimEditor({ file, settings, onChange, kind }: Props & { kind: 'video' 
       <MediaPlayer
         blob={file}
         kind={kind}
-        label="Original file"
+        label={t('Original file')}
         mediaRef={player}
         onDuration={(seconds) => Number.isFinite(seconds) && setDuration(seconds)}
         onTime={onTime}
@@ -152,26 +153,27 @@ function TrimEditor({ file, settings, onChange, kind }: Props & { kind: 'video' 
             </div>
           </div>
           <p>
-            Selected: {formatTime(start)} to {formatTime(end)} ({(end - start).toFixed(1)} seconds
-            of {duration.toFixed(1)})
+            {t(
+              `Selected: ${formatTime(start)} to ${formatTime(end)} (${(end - start).toFixed(1)} seconds of ${duration.toFixed(1)})`,
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={playSelection}>
-              <Play aria-hidden /> Play selection
+              <Play aria-hidden /> {t('Play selection')}
             </Button>
             <Button
               variant="outline"
               disabled={time >= end}
               onClick={() => onChange({ start: round(time) })}
             >
-              Start at {formatTime(time)}
+              {t(`Start at ${formatTime(time)}`)}
             </Button>
             <Button
               variant="outline"
               disabled={time <= start}
               onClick={() => onChange({ end: round(time) })}
             >
-              End at {formatTime(time)}
+              {t(`End at ${formatTime(time)}`)}
             </Button>
           </div>
         </>

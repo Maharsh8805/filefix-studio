@@ -5,6 +5,7 @@ import { findPage, previewImage } from '@/engines/image/client';
 import { isUsable, type Point, type Quad } from '@/engines/image/page-corners';
 import type { ImagePreview } from '@/engines/image/types';
 import { errorMessage, toErrorCode } from '@/engines/shared/errors';
+import { t } from '@/lib/translate';
 import { imageLimits } from '@/tools/runtime/image-shared';
 import type { EditorProps } from '@/tools/runtime/types';
 
@@ -77,11 +78,11 @@ export function ScanEditor({ file, settings, onChange }: EditorProps<Settings>) 
     [preview],
   );
 
-  if (problem) return <p role="alert">{problem}</p>;
+  if (problem) return <p role="alert">{t(problem)}</p>;
   if (!preview) {
     return (
       <p data-opening className="text-muted-foreground">
-        Opening image…
+        {t('Opening image…')}
       </p>
     );
   }
@@ -107,7 +108,7 @@ export function ScanEditor({ file, settings, onChange }: EditorProps<Settings>) 
 
   return (
     <div className="space-y-4">
-      <p role="status">{status}</p>
+      <p role="status">{t(status)}</p>
       <div className="overflow-hidden rounded-lg border bg-surface p-5">
         <div ref={stage} data-testid="scan-stage" className="relative mx-auto w-fit">
           <canvas ref={draw} className="block max-h-[60vh] max-w-full" />
@@ -136,7 +137,7 @@ export function ScanEditor({ file, settings, onChange }: EditorProps<Settings>) 
                 <button
                   key={NAMES[index]}
                   type="button"
-                  aria-label={`${NAMES[index]} corner. Use the arrow keys to move it.`}
+                  aria-label={t(`${NAMES[index]} corner. Use the arrow keys to move it.`)}
                   onKeyDown={(event) => nudge(event, index)}
                   onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
                   onPointerMove={(event) => {
@@ -160,7 +161,7 @@ export function ScanEditor({ file, settings, onChange }: EditorProps<Settings>) 
         disabled={!corners}
         onClick={() => void search(new AbortController().signal)}
       >
-        <ScanSearch aria-hidden /> Find the page again
+        <ScanSearch aria-hidden /> {t('Find the page again')}
       </Button>
     </div>
   );

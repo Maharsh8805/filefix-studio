@@ -103,11 +103,16 @@ test('a preset fills in the limits for each document', async ({ page }) => {
   await expect(row(page, 'Background')).toContainText('You check');
 });
 
+async function enterLimits(page: Page) {
+  await page.locator('#setting-width').fill('300');
+  await page.locator('#setting-height').fill('400');
+  await page.getByLabel('Minimum size').fill('10');
+  await page.getByLabel('Maximum size').fill('40');
+}
+
 test('the checker finds problems and fixes them in one click', async ({ page }) => {
   await choose(page, '/formready/checker', pngFile('photo.png', 640, 480));
-  await page
-    .getByLabel('Requirements')
-    .selectOption({ label: 'Example Exam: Photo (not verified)' });
+  await enterLimits(page);
   await start(page, FAILS);
   for (const label of ['Format', 'File size', 'Dimensions', 'Shape']) {
     await expect(row(page, label)).toContainText('Fail');
@@ -128,9 +133,7 @@ test('the checker finds problems and fixes them in one click', async ({ page }) 
     mimeType: 'image/jpeg',
     buffer: fixed.bytes,
   });
-  await page
-    .getByLabel('Requirements')
-    .selectOption({ label: 'Example Exam: Photo (not verified)' });
+  await enterLimits(page);
   await start(page, PASSES);
 });
 

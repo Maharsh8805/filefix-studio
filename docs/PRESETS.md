@@ -9,6 +9,8 @@ Presets are JSON files in `src/config/presets`. `schema.ts` checks them, and inv
 - Each preset records its official `sourceUrl` and the `lastVerified` date.
 - Until its values are checked, a preset has `verified: false`, shows a warning, is noindex and stays out
   of the sitemap.
+- The live site offers no presets until one is verified: no menu entry, no list and no choice in the checker.
+  `offeredPresets` in `src/config/presets/index.ts` decides this. Preview builds show them all.
 - Placeholder presets use fictional names, never a real exam or document. A unit test enforces this.
 
 ## Adding one

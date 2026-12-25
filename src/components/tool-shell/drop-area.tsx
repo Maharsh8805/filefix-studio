@@ -10,10 +10,8 @@ export const DROP_TEXT = {
   failed: 'The tool didn’t load. Check your connection.',
   retry: 'Try again',
 };
-export type DropText = typeof DROP_TEXT;
 
 type Props = {
-  text?: DropText;
   /** Keep this function the same between renders. */
   onFiles: (files: File[]) => void;
   accepts: string[];
@@ -26,14 +24,7 @@ type Props = {
 const noSubscription = () => () => {};
 
 /** Takes files by button, by dropping them or by pasting. */
-export function DropArea({
-  text = DROP_TEXT,
-  onFiles,
-  accepts,
-  multiple,
-  waiting,
-  children,
-}: Props) {
+export function DropArea({ onFiles, accepts, multiple, waiting, children }: Props) {
   const ready = useSyncExternalStore(
     noSubscription,
     () => true,
@@ -61,16 +52,19 @@ export function DropArea({
       data-drag={isDragActive}
       className="frame flex min-h-72 flex-col items-center justify-center gap-3 px-6 py-9 text-center on-paper"
     >
-      <input {...getInputProps({ accept: accepts.join(','), multiple })} aria-label={text.choose} />
+      <input
+        {...getInputProps({ accept: accepts.join(','), multiple })}
+        aria-label={DROP_TEXT.choose}
+      />
       <button
         type="button"
         onClick={open}
         disabled={waiting !== undefined}
         className="h-14 press rounded-xl bg-primary px-9 text-xl font-semibold text-primary-foreground hover:bg-primary-hover"
       >
-        {waiting ?? (multiple ? text.choose : text.chooseOne)}
+        {waiting ?? (multiple ? DROP_TEXT.choose : DROP_TEXT.chooseOne)}
       </button>
-      <p className="text-lg">{multiple ? text.drop : text.dropOne}</p>
+      <p className="text-lg">{multiple ? DROP_TEXT.drop : DROP_TEXT.dropOne}</p>
       {children}
     </div>
   );

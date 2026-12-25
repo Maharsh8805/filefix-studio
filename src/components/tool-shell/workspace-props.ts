@@ -2,9 +2,8 @@ import { IMAGE_LIMITS, MEDIA_LIMITS, PDF_LIMITS } from '@/config/limits';
 import { groupsFor } from '@/config/destinations';
 import type { Destination } from '@/config/destinations/schema';
 import type { FileGroup } from '@/engines/shared/detect';
-import { PRESETS_PATH } from '@/lib/navigation';
+import { FORM_START } from '@/lib/navigation';
 import { AUDIO_TYPES, IMAGE_TYPES, PDF_TYPES, VIDEO_TYPES } from '@/tools/definitions/file-types';
-import { HINDI } from '@/content/hi/site';
 import { getTool, toolPath } from '@/tools/registry';
 import type { NextTools } from './next-steps';
 import type { ToolDefinition } from '@/tools/types';
@@ -130,24 +129,8 @@ export function optimizerProps(destination: Destination): ToolWorkspaceProps {
     crossLink: {
       mode: 'formready',
       question: QUESTIONS.formready,
-      name: 'Application presets',
-      href: PRESETS_PATH,
+      name: 'Match a form’s limits',
+      href: FORM_START,
     },
-  };
-}
-
-/** The Hindi page for a tool. The interface text itself loads with the tool. */
-export function hindiProps(tool: ToolDefinition): ToolWorkspaceProps {
-  const uploads = UPLOADS.filter(({ type }) => tool.accepts.includes(type));
-  const formats = uploads.map((upload) => upload.formats.replace(' or ', ' या ')).join(', ');
-  const { crossLink, ...props } = workspaceProps(tool);
-  return {
-    ...props,
-    // These lead to English pages.
-    nextTools: undefined,
-    language: 'hi',
-    text: HINDI.drop,
-    hint: HINDI.hint(formats, limitFor(uploads)),
-    crossLink: crossLink && { ...crossLink, question: HINDI.crossQuestion },
   };
 }

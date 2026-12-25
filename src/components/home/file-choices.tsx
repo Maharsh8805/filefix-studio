@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import type { FileGroup } from '@/engines/shared/detect';
 import { handOver } from '@/lib/handoff';
+import { t } from '@/lib/translate';
 import type { ToolChoice } from './file-finder';
 
 export type FileChoicesProps = {
@@ -13,11 +14,12 @@ export type FileChoicesProps = {
   onReset: () => void;
 };
 
-const WORDS: Record<FileGroup, [one: string, many: string]> = {
-  image: ['an image', 'images'],
-  pdf: ['a PDF', 'PDFs'],
-  video: ['a video', 'videos'],
-  audio: ['an audio file', 'audio files'],
+/** Whole sentences, because languages build them differently. */
+const FOUND: Record<FileGroup, { one: string; many: (count: number) => string }> = {
+  image: { one: 'This is an image', many: (count) => `You chose ${count} images` },
+  pdf: { one: 'This is a PDF', many: (count) => `You chose ${count} PDFs` },
+  video: { one: 'This is a video', many: (count) => `You chose ${count} videos` },
+  audio: { one: 'This is an audio file', many: (count) => `You chose ${count} audio files` },
 };
 
 /** Loaded once a file is chosen, to keep the home page's first download small. */
@@ -32,7 +34,7 @@ export function FileChoices({ files, group, tools, question, onReset }: FileChoi
   return (
     <section className="rounded-[20px] border-[5px] border-primary p-5 on-paper sm:p-7">
       <h2 ref={heading} tabIndex={-1} className="text-3xl font-extrabold outline-none">
-        {many ? `You chose ${files.length} ${WORDS[group][1]}` : `This is ${WORDS[group][0]}`}
+        {t(many ? FOUND[group].many(files.length) : FOUND[group].one)}
       </h2>
       <p className="mt-1 truncate text-muted-foreground">{files[0]!.name}</p>
       {(['filefix', 'formready'] as const).map((mode) => {
@@ -41,9 +43,11 @@ export function FileChoices({ files, group, tools, question, onReset }: FileChoi
         return (
           <div key={mode} data-mode={mode} className="mt-5">
             <h3 className="font-semibold">
-              {mode === 'filefix'
-                ? (question ?? 'What would you like to do?')
-                : 'For an application form'}
+              {t(
+                mode === 'filefix'
+                  ? (question ?? 'What would you like to do?')
+                  : 'For an application form',
+              )}
             </h3>
             <ul className="mt-3 flex flex-wrap gap-3">
               {inMode.map((tool) => (
@@ -64,7 +68,7 @@ export function FileChoices({ files, group, tools, question, onReset }: FileChoi
         );
       })}
       <button type="button" onClick={onReset} className="mt-4 py-2 text-sm font-medium underline">
-        Choose something else
+        {t('Choose something else')}
       </button>
     </section>
   );

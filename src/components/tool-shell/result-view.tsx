@@ -1,5 +1,5 @@
 import { Check, CircleAlert, Download, Wrench } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { downloadBlob, downloadZip } from '@/lib/download';
 import { formatBytes } from '@/lib/format';
@@ -119,10 +119,15 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
   const source = reportOnly ? undefined : original;
   const sameKind = source && (blob.type === 'application/pdf') === /\.pdf$/i.test(source.name);
   const change = sameKind ? Math.round((1 - blob.size / source.size) * 100) : 0;
-  return (
+  // Pictures and videos leave room beside them, which keeps the download button in sight.
+  const beside = single && /^(image|video)\//.test(blob.type);
+  const summary = (
     <div className="space-y-4">
-      {single && <Preview blob={blob} source={sameKind ? source : undefined} />}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-4 ${
+          beside && !checks ? '@4xl:flex-col @4xl:items-stretch @4xl:gap-6' : ''
+        }`}
+      >
         <div className="flex min-w-0 items-center gap-4">
           {!single && blob.type.startsWith('image/') && (
             <BlobImage
@@ -140,10 +145,13 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
               </strong>{' '}
               <span className="text-muted-foreground">
                 {sameKind &&
-                  t(
-                    `(was ${formatBytes(source.size)}${change > 0 ? `, ${change}% smaller` : ''})`,
-                  )}{' '}
-                · {details.map(t).join(' · ')}
+                  t(`(was ${formatBytes(source.size)}${change > 0 ? `, ${change}% smaller` : ''})`)}
+                {details.map((detail) => (
+                  <Fragment key={detail}>
+                    {' · '}
+                    <span className="inline-block">{t(detail)}</span>
+                  </Fragment>
+                ))}
               </span>
             </p>
             {change > 0 && (
@@ -191,12 +199,34 @@ function Result({ toolId, result, source: original, single, reportOnly, onFix }:
           </Button>
         )}
       </div>
-      {checks && <CheckReport checks={checks} />}
       {notes.map((note) => (
         <p key={note} className="max-w-prose">
           {t(note)}
         </p>
       ))}
+      {checks && <CheckReport checks={checks} />}
+    </div>
+  );
+  return (
+    <div className="@container">
+      {single ? (
+        <div
+          className={
+            beside
+              ? `space-y-4 @4xl:grid @4xl:gap-10 @4xl:space-y-0 ${
+                  checks
+                    ? '@4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @4xl:items-start'
+                    : '@4xl:grid-cols-[minmax(0,1fr)_21rem] @4xl:items-center'
+                }`
+              : 'space-y-4'
+          }
+        >
+          <Preview blob={blob} source={sameKind ? source : undefined} />
+          {summary}
+        </div>
+      ) : (
+        summary
+      )}
     </div>
   );
 }

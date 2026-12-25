@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { PrivacyChoicesButton } from '@/components/consent/consent';
 import { HAS_SERVICES } from '@/config/services';
 import { MODES, SITE_NAME } from '@/config/site';
-import { HINDI } from '@/content/hi/site';
 import { FOOTER_LINKS, getNavLinks, type NavLink } from '@/lib/navigation';
 import { PrivacyLine } from './privacy-line';
+import { TruckBorder } from './truck-border';
 
 const COLUMNS: { title: string; links: NavLink[] }[] = [
   { title: MODES.filefix.name, links: getNavLinks('filefix') },
@@ -12,28 +12,32 @@ const COLUMNS: { title: string; links: NavLink[] }[] = [
   { title: 'More', links: FOOTER_LINKS },
 ];
 
-/** The linked pages are in English, so their names are too. */
-export function Footer({ language }: { language?: 'hi' }) {
+export function Footer() {
   return (
-    <footer className="mt-16 panel [--field:#1b37b0] [--on-field:#fff] in-data-[mode=formready]:[--field:#0a5230] dark:[--field:#141d4d] dark:in-data-[mode=formready]:[--field:#0a331f]">
-      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-10 px-4 py-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
-        <div className="space-y-4">
-          <p className="font-sign text-3xl text-[#ffcf4a]">{SITE_NAME}</p>
-          <p lang="en" className="text-muted-foreground">
-            {MODES.filefix.tagline}
+    <footer className="mt-20 panel [--field:#1b37b0] [--letters:#ffcf4a] [--on-field:#fff] [--shade:#0c1a63] in-data-[mode=formready]:[--field:#0a5230] in-data-[mode=formready]:[--shade:#052b19] dark:[--field:#141d4d] dark:in-data-[mode=formready]:[--field:#0a331f]">
+      <TruckBorder />
+      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-10 px-4 py-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
+        <div>
+          <p className="painted text-[2.6rem] sm:text-6xl lg:text-[3.4rem]">
+            Thank you. <br />
+            Visit again!
           </p>
-          <PrivacyLine text={language && HINDI.privacy} />
+          <p className="mt-6 text-lg font-bold">{SITE_NAME}</p>
+          <p>{MODES.filefix.tagline}</p>
+          <div className="mt-3">
+            <PrivacyLine />
+          </div>
         </div>
-        <nav aria-label="Site" lang="en" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-          {COLUMNS.map(({ title, links }) => (
-            <div key={title}>
+        <nav aria-label="Site" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {COLUMNS.map(({ title, links }, index) => (
+            <div key={title} className={index === 2 ? 'col-span-2 sm:col-span-1' : undefined}>
               <p className="text-lg font-bold">{title}</p>
-              <ul className="mt-2">
+              <ul className={`mt-2 ${index === 2 ? 'grid grid-cols-2 gap-x-8 sm:block' : ''}`}>
                 {links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-block py-1.5 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      className="inline-block py-1.5 underline-offset-4 hover:underline"
                     >
                       {link.label}
                     </Link>

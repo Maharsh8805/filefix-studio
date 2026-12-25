@@ -37,7 +37,7 @@ describe('ContinueToFormReady', () => {
 
 describe('ThemeToggle', () => {
   it('switches and saves the theme', async () => {
-    render(<ThemeToggle />);
+    render(<ThemeToggle>icon</ThemeToggle>);
     await userEvent.click(screen.getByRole('button'));
     expect(document.documentElement).toHaveClass('dark');
     expect(readStorage(STORAGE_KEYS.theme)).toBe('dark');

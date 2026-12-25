@@ -1,5 +1,5 @@
+import { offeredPresets } from '@/config/presets';
 import type { ModeId } from '@/config/site';
-import { hindiPages, hindiPath } from '@/content/hi';
 import { CATEGORIES, CATEGORY_IDS, toolPath, visibleTools } from '@/tools/registry';
 import type { ToolDefinition } from '@/tools/types';
 
@@ -7,6 +7,8 @@ export type NavLink = { label: string; href: string };
 
 export const TOOLS_PATH = '/tools';
 export const PRESETS_PATH = '/formready/presets';
+/** For someone with a form to fill in: the presets, or the checker while there are none. */
+export const FORM_START = offeredPresets.length > 0 ? PRESETS_PATH : '/formready/checker';
 
 const FORMREADY_MENU = [
   { id: 'formready-photo-size', label: 'Photo' },
@@ -31,15 +33,7 @@ export function getNavLinks(
     const tool = tools.find((candidate) => candidate.id === id);
     return tool ? [{ label, href: toolPath(tool) }] : [];
   });
-  return [{ label: 'Presets', href: PRESETS_PATH }, ...links];
-}
-
-/** The Hindi menu lists the tools that have a Hindi page. */
-export function hindiNavLinks(): NavLink[] {
-  return Object.entries(hindiPages).flatMap(([id, page]) => {
-    const tool = visibleTools.find((candidate) => candidate.id === id);
-    return tool ? [{ label: page.menu, href: hindiPath(toolPath(tool)) }] : [];
-  });
+  return offeredPresets.length > 0 ? [{ label: 'Presets', href: PRESETS_PATH }, ...links] : links;
 }
 
 export const FOOTER_LINKS: NavLink[] = [

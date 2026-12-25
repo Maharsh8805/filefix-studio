@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { KindArt } from '@/components/art/kind-art';
-import { LanguageLink } from '@/components/layout/language-link';
 import { PrivacyLine } from '@/components/layout/privacy-line';
 import { OnBoard, Signboard } from '@/components/layout/signboard';
 import { FaqSection } from '@/components/seo/faq-section';
@@ -11,7 +10,6 @@ import { RelatedTools } from '@/components/seo/related-tools';
 import { showsAd } from '@/config/services';
 import { MODES } from '@/config/site';
 import { allGuides } from '@/content/guides';
-import { hindiPages, hindiPath } from '@/content/hi';
 import { toolContent } from '@/content/tools';
 import { webApplicationJsonLd, type Crumb } from '@/lib/json-ld';
 import { CATEGORIES, isCategory, toolPath, type ToolPageEntry } from '@/tools/registry';
@@ -28,6 +26,14 @@ function crumbsFor({ tool, variant, path }: ToolPageEntry): Crumb[] {
   if (variant) crumbs.push({ name: variant.seo.title, path });
   return crumbs;
 }
+
+/** "compress-to-50kb" is shown as "50 KB". */
+const sizeOf = (slug: string) =>
+  slug
+    .match(/-to-(\d+)([km]b)$/)
+    ?.slice(1)
+    .join(' ')
+    .toUpperCase();
 
 export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
   const { tool, variant, path } = entry;
@@ -66,16 +72,17 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
             {otherSizes.length > 0 && (
               <section aria-labelledby="sizes" className="mt-10">
                 <h2 id="sizes" className="text-3xl font-extrabold">
-                  Common sizes
+                  {sizeOf(otherSizes[0]!.slug) ? 'Common sizes' : 'Also useful'}
                 </h2>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {otherSizes.map((other) => (
                     <li key={other.slug}>
                       <Link
                         href={toolPath(tool, other)}
-                        className="inline-flex min-h-11 items-center rounded-lg bg-primary-soft px-4 font-medium text-primary hover:underline"
+                        className="inline-flex min-h-12 items-center rounded-xl px-4 text-lg font-bold panel underline-offset-4 hover:underline"
                       >
-                        {other.seo.title}
+                        {sizeOf(other.slug) ?? other.seo.title.split(':')[0]}
+                        {sizeOf(other.slug) && <span className="sr-only">: {other.seo.title}</span>}
                       </Link>
                     </li>
                   ))}
@@ -105,7 +112,6 @@ export async function ToolPage({ entry }: { entry: ToolPageEntry }) {
         title={seo.h1}
         lead={seo.description}
         crumbs={crumbsFor(entry)}
-        above={hindiPages[tool.id] && !variant && <LanguageLink to="hi" href={hindiPath(path)} />}
         art={<KindArt kind={kind} />}
         overlap
       />

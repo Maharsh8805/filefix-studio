@@ -1,20 +1,21 @@
-import { Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 import { FormArt } from '@/components/art/form-art';
+import { StampsArt } from '@/components/art/stamps-art';
+import { FileSheet } from '@/components/formready/file-sheet';
 import { PresetList } from '@/components/formready/preset-list';
-import { LanguageLink } from '@/components/layout/language-link';
-import { ToolList } from '@/components/tool-shell/tool-list';
-import { HINDI_HOME } from '@/content/hi';
-import { buildMetadata, translations } from '@/lib/metadata';
+import { GuideShelf } from '@/components/seo/guide-list';
+import { offeredPresets } from '@/config/presets';
+import { allGuides } from '@/content/guides';
+import { buildMetadata } from '@/lib/metadata';
 import { PRESETS_PATH } from '@/lib/navigation';
-import { toolsInCategory } from '@/tools/registry';
+import { getTool } from '@/tools/registry';
 
 export const metadata = buildMetadata({
   title: 'Photo, Signature and PDF for Forms',
   description:
     'Prepare photos, signatures and documents for exam, job, university and government forms. Exact KB and pixel sizes, with no upload.',
   path: '/formready',
-  languages: translations('/formready'),
 });
 
 const CHECKS = [
@@ -23,13 +24,14 @@ const CHECKS = [
   { title: 'Documents', text: 'certificates and mark sheets as one PDF under the limit' },
 ];
 
-export default function FormReadyHomePage() {
-  const tools = toolsInCategory('formready');
+export default async function FormReadyHomePage() {
+  const guides = (await allGuides()).filter(({ meta }) =>
+    meta.tools.some((id) => getTool(id)?.mode === 'formready'),
+  );
   return (
     <>
       <div className="-mt-8 grid items-center gap-x-14 gap-y-8 pt-12 pb-14 field sm:-mt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div>
-          <LanguageLink to="hi" href={HINDI_HOME.path} />
           <h1 className="painted text-[2.5rem] sm:text-[4.1rem]">
             Get your photo, signature and PDF ready for <span className="plate">any form</span>
           </h1>
@@ -56,30 +58,62 @@ export default function FormReadyHomePage() {
       </div>
 
       <section aria-labelledby="tools" className="mt-16">
-        <h2 id="tools" className="mb-3 text-4xl font-extrabold">
+        <h2 id="tools" className="mb-7 painted text-4xl on-page sm:text-5xl">
           What do you need to prepare?
         </h2>
-        <ToolList tools={tools} />
+        <FileSheet />
       </section>
 
-      <section aria-labelledby="presets" className="mt-16">
-        <h2 id="presets" className="text-4xl font-extrabold">
-          Presets
+      {offeredPresets.length > 0 && (
+        <section aria-labelledby="presets" className="mt-16">
+          <h2 id="presets" className="painted text-4xl on-page sm:text-5xl">
+            Presets
+          </h2>
+          <p className="mt-4 mb-5 max-w-prose text-lg">
+            A preset fills in every limit for one application. If yours isn’t here, type the limits
+            from its notice into any tool above.
+          </p>
+          <PresetList />
+          <Link
+            href={PRESETS_PATH}
+            className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline"
+          >
+            All presets
+          </Link>
+        </section>
+      )}
+
+      <section
+        aria-labelledby="check"
+        className="mt-20 grid items-center gap-x-14 gap-y-8 py-14 field [--field:#ffc629] [--letters:#0f6b3e] [--on-field:#1c1f3a] [--shade:#fff3c4] lg:grid-cols-[minmax(0,1fr)_25rem] dark:[--field:#5b4300] dark:[--letters:#ffd84d] dark:[--on-field:#fff6dc] dark:[--shade:#2b1f00]"
+      >
+        <div>
+          <h2 id="check" className="painted text-[2.35rem] sm:text-6xl">
+            Files ready already?
+          </h2>
+          <p className="mt-5 max-w-prose text-xl">
+            Find out what a portal would say before you submit. Give the checker a file and the
+            limits from your notice. It tests the size, dimensions, format and DPI, and can fix most
+            problems in one click.
+          </p>
+          <Link
+            href="/formready/checker"
+            className="mt-7 inline-flex min-h-14 press items-center gap-2 rounded-xl bg-primary px-8 text-xl font-bold text-primary-foreground hover:bg-primary-hover"
+          >
+            Check a file <ArrowRight aria-hidden className="size-5" />
+          </Link>
+        </div>
+        <StampsArt className="mx-auto w-full max-w-100" />
+      </section>
+
+      <section aria-labelledby="guides" className="mt-20">
+        <h2 id="guides" className="mb-7 painted text-4xl on-page sm:text-5xl">
+          Help with forms
         </h2>
-        <p className="mt-2 mb-4 max-w-prose text-muted-foreground">
-          A preset fills in every limit for one application. If yours isn’t here, type the limits
-          from its notice into any tool above.
-        </p>
-        <PresetList />
-        <Link
-          href={PRESETS_PATH}
-          className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline"
-        >
-          All presets
-        </Link>
+        <GuideShelf guides={guides} />
       </section>
 
-      <p className="mt-12 max-w-prose border-t pt-6">
+      <p className="mt-12 max-w-prose text-lg">
         Requirements differ between institutions and change from year to year. Always confirm with
         the latest official notification before you submit.
       </p>

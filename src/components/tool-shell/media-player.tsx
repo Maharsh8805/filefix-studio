@@ -1,4 +1,5 @@
 import { useCallback, useState, type RefObject } from 'react';
+import { t } from '@/lib/translate';
 
 type MediaElement = HTMLVideoElement & HTMLAudioElement;
 
@@ -35,7 +36,7 @@ export function MediaPlayer({ blob, kind, label, mediaRef, onDuration, onTime }:
   if (failed) {
     return (
       <p className="rounded-lg bg-surface p-4">
-        Your browser can’t play this file here, but you can still use it.
+        {t('Your browser can’t play this file here, but you can still use it.')}
       </p>
     );
   }

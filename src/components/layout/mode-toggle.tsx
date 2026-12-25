@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { MODES, type ModeId } from '@/config/site';
 import { STORAGE_KEYS, writeStorage } from '@/lib/storage';
 import { track } from '@/lib/track';
-import { clsx } from 'clsx';
 
 export function ModeToggle({ mode }: { mode: ModeId }) {
   return (
@@ -20,12 +19,7 @@ export function ModeToggle({ mode }: { mode: ModeId }) {
               writeStorage(STORAGE_KEYS.lastMode, option.id);
               if (!active) track('mode_switch', { to: option.id });
             }}
-            className={clsx(
-              'rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4',
-              active
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
+            className="rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current]:bg-primary aria-[current]:text-primary-foreground sm:px-4"
           >
             {option.name}
           </Link>

@@ -6,7 +6,7 @@ import { fileType, sizeBucket, track } from '@/lib/track';
 import type { ToolSetup } from '@/lib/requirements';
 import type { ToolRuntime } from '@/tools/runtime/types';
 import type { CrossLink } from './cross-mode-card';
-import { DROP_TEXT, DropArea, type DropText } from './drop-area';
+import { DROP_TEXT, DropArea } from './drop-area';
 import type { NextTools } from './next-steps';
 import type { ToolAppProps } from './tool-app';
 
@@ -22,8 +22,6 @@ export type ToolWorkspaceProps = {
   nextTools?: NextTools;
   /** Tells the page about files from another page, until they are used or replaced. */
   onHandedOver?: (files: File[]) => void;
-  language?: 'hi';
-  text?: DropText;
 };
 type Loaded = {
   App: React.ComponentType<ToolAppProps>;
@@ -37,8 +35,7 @@ type Loaded = {
  * engine load once a file is chosen.
  */
 export function ToolWorkspace(props: ToolWorkspaceProps) {
-  const { toolId, accepts, multiple, hint, presetSettings, crossLink, language } = props;
-  const text = props.text ?? DROP_TEXT;
+  const { toolId, accepts, multiple, hint, presetSettings, crossLink } = props;
   const tell = props.onHandedOver;
   const [files, setFiles] = useState<File[]>([]);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -55,19 +52,16 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       const count = multiple ? chosen.length : 1;
       track('file_selected', { tool, type: fileType(first), size: sizeBucket(first.size), count });
       try {
-        const [{ ToolApp }, runtime, { setPhrases }, phrases] = await Promise.all([
+        const [{ ToolApp }, runtime] = await Promise.all([
           import('./tool-app'),
           import('@/tools/runtime').then(({ toolRuntimes }) => toolRuntimes[tool]!()),
-          import('@/lib/translate'),
-          language && import('@/content/hi/interface').then(({ hindi }) => hindi),
         ]);
-        setPhrases(phrases ?? null);
         setLoaded({ App: ToolApp, runtime, setup });
       } catch {
         setFailed(true);
       }
     },
-    [multiple, toolId, tell, language],
+    [multiple, toolId, tell],
   );
   const onFiles = useCallback((chosen: File[]) => void choose(chosen), [choose]);
 
@@ -110,15 +104,14 @@ export function ToolWorkspace(props: ToolWorkspaceProps) {
       onFiles={onFiles}
       accepts={accepts}
       multiple={multiple}
-      text={text}
-      waiting={files.length > 0 && !failed ? text.loading : undefined}
+      waiting={files.length > 0 && !failed ? DROP_TEXT.loading : undefined}
     >
       <p className="text-muted-foreground">{hint}</p>
       {failed && (
         <div role="alert" className="font-medium">
-          <p>{text.failed}</p>
+          <p>{DROP_TEXT.failed}</p>
           <button type="button" onClick={() => choose(files)} className="mt-1 py-2 underline">
-            {text.retry}
+            {DROP_TEXT.retry}
           </button>
         </div>
       )}

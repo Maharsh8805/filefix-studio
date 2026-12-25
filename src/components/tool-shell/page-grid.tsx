@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ToolError, errorMessage, toErrorCode } from '@/engines/shared/errors';
 import { streamPdfPages } from '@/engines/pdf/client';
 import type { PagePlan } from '@/engines/pdf/types';
+import { t } from '@/lib/translate';
 import type { EditorProps } from '@/tools/runtime/types';
 import { Thumbnail } from './pdf-preview';
 
@@ -72,11 +73,11 @@ export function PageGrid({
     };
   });
 
-  if (problem) return <p role="alert">{problem}</p>;
+  if (problem) return <p role="alert">{t(problem)}</p>;
   if (total === 0) {
     return (
       <p role="status" data-opening>
-        Loading pages…
+        {t('Loading pages…')}
       </p>
     );
   }
@@ -87,19 +88,19 @@ export function PageGrid({
           variant="outline"
           onClick={() => update(plan.map((page) => ({ ...page, turn: (page.turn + 90) % 360 })))}
         >
-          <RotateCw aria-hidden /> Turn all pages
+          <RotateCw aria-hidden /> {t('Turn all pages')}
         </Button>
         {settings.pages && (
           <Button variant="ghost" onClick={() => onChange({ pages: null })}>
-            Undo all changes
+            {t('Undo all changes')}
           </Button>
         )}
         <p role="status" className="text-sm text-muted-foreground">
-          {plan.length === total ? `${total} pages` : `${plan.length} of ${total} pages kept`}
+          {t(plan.length === total ? `${total} pages` : `${plan.length} of ${total} pages kept`)}
         </p>
       </div>
       <ol
-        aria-label="Pages"
+        aria-label={t('Pages')}
         className="grid max-h-[70vh] grid-cols-2 gap-3 overflow-y-auto rounded-lg border bg-surface p-3 sm:grid-cols-4 lg:grid-cols-5"
       >
         {plan.map(({ index, turn: angle }, at) => {
@@ -139,7 +140,7 @@ export function PageGrid({
                 <button
                   type="button"
                   onClick={() => turn(at, 90)}
-                  aria-label={`Turn ${name}`}
+                  aria-label={t(`Turn ${name}`)}
                   className={ICON}
                 >
                   <RotateCw aria-hidden />
@@ -151,7 +152,7 @@ export function PageGrid({
                     type="button"
                     disabled={at === 0}
                     onClick={() => move(at, at - 1)}
-                    aria-label={`Move ${name} earlier`}
+                    aria-label={t(`Move ${name} earlier`)}
                     className={ICON}
                   >
                     <ArrowLeft aria-hidden />
@@ -160,7 +161,7 @@ export function PageGrid({
                     type="button"
                     disabled={plan.length === 1}
                     onClick={() => update(plan.filter((_, i) => i !== at))}
-                    aria-label={`Remove ${name}`}
+                    aria-label={t(`Remove ${name}`)}
                     className={ICON}
                   >
                     <X aria-hidden />
@@ -169,7 +170,7 @@ export function PageGrid({
                     type="button"
                     disabled={at === plan.length - 1}
                     onClick={() => move(at, at + 1)}
-                    aria-label={`Move ${name} later`}
+                    aria-label={t(`Move ${name} later`)}
                     className={ICON}
                   >
                     <ArrowRight aria-hidden />

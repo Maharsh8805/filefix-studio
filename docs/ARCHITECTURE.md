@@ -126,15 +126,12 @@ when 1 KB is counted one way is reported as risky.
 - A file below a minimum gets a higher quality first, then an empty comment that doesn't alter the picture.
 - The checker returns a tool and its settings with a failed report. "Fix it" reopens the same file there.
 
-## Hindi
+## Languages
 
-Pages under `/hi/formready` use copy from `src/content/hi`. `index.ts` lists the tools that have a page, and
-menus, `hreflang` links and the sitemap follow it. Interface text goes through `t()` in `src/lib/translate.ts`,
-which looks up the English text in `interface.ts`. Unit tests fail when a phrase has no translation.
-
-To add a tool: add its copy and its entry in `index.ts`, then translate whatever the tests list.
-
-The `lang` attribute is on the page's outer `div`, because a static export has one `<html>` tag for all pages.
+The site is only in English, as the product owner decided on 25 December 2026. Text inside the tools still goes through
+`t()` in `src/lib/translate.ts`, and `buildMetadata` accepts `hreflang` addresses, so another language can be added
+without changing the tools. The local git branch `languages` holds a finished version in seven more languages, written by
+AI and not yet read by a person who speaks them.
 
 ## Ads, consent and analytics
 

@@ -1,3 +1,4 @@
+import { Shopkeeper } from '@/components/art/shopkeeper';
 import { Signboard } from '@/components/layout/signboard';
 import { GuideShelf } from '@/components/seo/guide-list';
 import { MODES } from '@/config/site';
@@ -21,6 +22,7 @@ export default async function GuidesPage() {
           { name: MODES.filefix.name, path: '/' },
           { name: 'Guides', path: GUIDES_PATH },
         ]}
+        art={<Shopkeeper className="-mb-10 sm:-mb-12" />}
       />
       <GuideShelf guides={await allGuides()} />
     </>

@@ -28,7 +28,9 @@ export function NamedPhotoEditor({
   const picture = pictureFrame(settings, settings.date.trim() ? 2 : 1);
   return (
     <div className="space-y-3">
-      <p>Keep the whole face inside the oval. The name goes on a white strip below this area.</p>
+      <p>
+        {t('Keep the whole face inside the oval. The name goes on a white strip below this area.')}
+      </p>
       <CropArea
         file={file}
         settings={settings}

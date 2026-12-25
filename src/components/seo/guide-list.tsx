@@ -3,7 +3,8 @@ import { guidePath, type Guide } from '@/content/guides';
 import { kindOf } from '@/tools/kind';
 import { getTool } from '@/tools/registry';
 
-const kindFor = ({ meta }: Guide) => kindOf(getTool(meta.tools[0]!) ?? { category: 'formready' });
+export const kindFor = ({ meta }: Pick<Guide, 'meta'>) =>
+  kindOf(getTool(meta.tools[0]!) ?? { category: 'formready' });
 
 /** For the side of a page. */
 export function GuideLinks({ guides }: { guides: Guide[] }) {
@@ -29,8 +30,8 @@ export function GuideShelf({ guides }: { guides: Guide[] }) {
         <li
           key={guide.slug}
           data-kind={kindFor(guide)}
-          // Two wide, then rows of three, so five fill the shelf.
-          className={index < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}
+          // Rows of three. Two wide ones come first when that fills the shelf.
+          className={guides.length % 3 === 2 && index < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}
         >
           <Link
             href={guidePath(guide.slug)}

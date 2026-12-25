@@ -175,7 +175,7 @@ export function ToolApp({
     setPhase('settings');
   }
 
-  const box = 'rounded-[20px] border-[5px] border-primary on-paper p-5 sm:p-8';
+  const box = 'board on-paper p-5 sm:p-8';
   const headingProps = {
     ref: heading,
     tabIndex: -1,
@@ -185,7 +185,16 @@ export function ToolApp({
   if (phase === 'results') {
     return (
       <section className={box}>
-        <h2 {...headingProps}>{t(summarise(outcomes, runtime.reportOnly))}</h2>
+        <h2
+          {...headingProps}
+          className={
+            allGood(outcomes)
+              ? 'mb-6 painted text-4xl on-page outline-none [--field:var(--paper)] sm:text-5xl'
+              : headingProps.className
+          }
+        >
+          {t(summarise(outcomes, runtime.reportOnly))}
+        </h2>
         <ResultView
           toolId={toolId}
           outcomes={outcomes}
@@ -282,6 +291,9 @@ export function ToolApp({
     </section>
   );
 }
+
+const allGood = (outcomes: Outcome[]) =>
+  outcomes.every(({ error, results }) => !error && !needsWork(results[0]?.checks ?? []));
 
 function summarise(outcomes: Outcome[], reportOnly = false): string {
   const done = outcomes.filter((outcome) => !outcome.error);

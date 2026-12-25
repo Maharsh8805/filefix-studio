@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { ParcelArt } from '@/components/art/parcel-art';
 import { FileFinder, type ToolChoice } from '@/components/home/file-finder';
 import { PrivacyLine } from '@/components/layout/privacy-line';
 import { OnBoard, Signboard } from '@/components/layout/signboard';
@@ -8,7 +9,7 @@ import { OPTIMIZE_PATH, destinationPath, destinations, groupsFor } from '@/confi
 import { MODES } from '@/config/site';
 import type { FileGroup } from '@/engines/shared/detect';
 import { buildMetadata } from '@/lib/metadata';
-import { PRESETS_PATH } from '@/lib/navigation';
+import { FORM_START } from '@/lib/navigation';
 
 const DESCRIPTION =
   'Say where a photo, video, audio file or PDF is going, and get the size, dimensions and format filled in. Nothing is uploaded.';
@@ -39,7 +40,7 @@ const choicesFor = (group: FileGroup): ToolChoice[] => [
   ...(group === 'image' || group === 'pdf'
     ? FORMS.map((name) => ({
         name,
-        href: PRESETS_PATH,
+        href: FORM_START,
         mode: 'formready' as const,
         multiple: true,
       }))
@@ -63,6 +64,7 @@ export default function OptimizePage() {
           { name: MODES.filefix.name, path: '/' },
           { name: 'Optimizer', path: OPTIMIZE_PATH },
         ]}
+        art={<ParcelArt to="Anywhere" />}
         overlap
       />
       <OnBoard>
@@ -77,30 +79,35 @@ export default function OptimizePage() {
         <PrivacyLine />
       </div>
       <section aria-labelledby="places" className="mt-12">
-        <h2 id="places" className="mb-4 text-3xl font-extrabold">
+        <h2 id="places" className="mb-6 painted text-4xl on-page sm:text-5xl">
           Or start with the place
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {destinations.map((destination, index) => (
-            <li key={destination.id} data-kind={KINDS[index % KINDS.length]}>
+            <li
+              key={destination.id}
+              data-kind={KINDS[index % KINDS.length]}
+              // The first is twice as wide, so seven cards fill two rows.
+              className={index === 0 ? 'sm:col-span-2' : undefined}
+            >
               <Link href={destinationPath(destination)} className={card}>
-                <span className="flex items-center justify-between gap-2 text-2xl font-extrabold text-letters">
+                <span className="flex items-center justify-between gap-2 painted text-3xl">
                   {destination.name}
-                  <ArrowRight aria-hidden className="size-4" />
+                  <ArrowRight aria-hidden className="size-5" />
                 </span>
-                <span className="mt-2">{destination.summary}</span>
+                <span className="mt-3 text-lg leading-snug">{destination.summary}</span>
               </Link>
             </li>
           ))}
           {FORMS.map((name) => (
             <li key={name} data-mode="formready">
-              <Link href={PRESETS_PATH} className={card}>
-                <span className="flex items-center justify-between gap-2 text-2xl font-extrabold text-letters">
+              <Link href={FORM_START} className={card}>
+                <span className="flex items-center justify-between gap-2 painted text-3xl">
                   {name}
-                  <ArrowRight aria-hidden className="size-4" />
+                  <ArrowRight aria-hidden className="size-5 shrink-0" />
                 </span>
-                <span className="mt-2">
-                  Pick a preset, or enter the limits from your notice, in FormReady.
+                <span className="mt-3 text-lg leading-snug">
+                  Enter the limits from your notice, and FormReady checks and fixes the file.
                 </span>
               </Link>
             </li>

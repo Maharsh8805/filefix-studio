@@ -44,5 +44,5 @@ export const MODES: Record<ModeId, Mode> = {
 };
 
 export function modeForPath(path: string): ModeId {
-  return /^(\/hi)?\/formready(\/|$)/.test(path) ? 'formready' : 'filefix';
+  return /^\/formready(\/|$)/.test(path) ? 'formready' : 'filefix';
 }

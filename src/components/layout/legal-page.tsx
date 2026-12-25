@@ -1,6 +1,19 @@
 import type { Metadata } from 'next';
+import { Shopkeeper } from '@/components/art/shopkeeper';
+import { RateList } from '@/components/home/rate-list';
+import { MODES } from '@/config/site';
 import { legalPages, type LegalPageId } from '@/content/legal';
 import { buildMetadata } from '@/lib/metadata';
+import { SidePanel } from './side-panel';
+import { Signboard } from './signboard';
+
+const PAPERS = [
+  { name: 'About us', href: '/about' },
+  { name: 'Contact us', href: '/contact' },
+  { name: 'Privacy policy', href: '/privacy' },
+  { name: 'Cookie policy', href: '/cookies' },
+  { name: 'Terms of use', href: '/terms' },
+];
 
 /** Drafts (`reviewed: false`) carry a banner and stay out of search and the sitemap. */
 export function legalRoute(id: LegalPageId) {
@@ -12,13 +25,36 @@ export function legalRoute(id: LegalPageId) {
   async function Page() {
     const { default: Content, meta } = await legalPages[id]();
     return (
-      <article className="max-w-prose">
+      <article>
+        <Signboard
+          title={meta.h1}
+          crumbs={[
+            { name: MODES.filefix.name, path: '/' },
+            { name: meta.title, path: meta.path },
+          ]}
+          art={<Shopkeeper className="-mb-10 sm:-mb-12" />}
+        />
         {!meta.reviewed && (
-          <p role="note" className="mb-6 rounded-lg bg-primary-soft p-4 font-medium">
+          <p role="note" className="mb-8 rounded-lg bg-primary-soft p-4 font-medium">
             Draft: this page is awaiting review and may change.
           </p>
         )}
-        <Content />
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-16">
+          <div className="max-w-prose">
+            <Content />
+          </div>
+          <div className="mt-12 lg:mt-2">
+            {id === 'about' ? (
+              <RateList />
+            ) : (
+              <SidePanel
+                title="Good to know"
+                className="lg:sticky lg:top-6"
+                links={PAPERS.filter(({ href }) => href !== meta.path)}
+              />
+            )}
+          </div>
+        </div>
       </article>
     );
   }

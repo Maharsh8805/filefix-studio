@@ -101,8 +101,8 @@ test('trims audio by dragging the waveform', async ({ page }) => {
     await page.mouse.move(box.x + box.width * to, box.y + 40, { steps: 6 });
     await page.mouse.up();
   }
-  await expect(page.getByLabel('Start (seconds)')).toHaveValue('2');
-  await expect(page.getByLabel('End (seconds)')).toHaveValue('7');
+  await expect(page.getByLabel('Start time (seconds)')).toHaveValue('2');
+  await expect(page.getByLabel('End time (seconds)')).toHaveValue('7');
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 
@@ -118,8 +118,8 @@ test('trims audio by dragging the waveform', async ({ page }) => {
 
 test('cuts a video quickly by copying it, and says what stays in the file', async ({ page }) => {
   await choose(page, '/video/trim', CLIP);
-  await page.getByLabel('Start (seconds)').fill('3');
-  await page.getByLabel('End (seconds)').fill('5');
+  await page.getByLabel('Start time (seconds)').fill('3');
+  await page.getByLabel('End time (seconds)').fill('5');
   await start(page, READY);
   await expect(
     page.getByText('The file still contains 1.0 seconds from before your start'),
@@ -130,8 +130,8 @@ test('cuts a video quickly by copying it, and says what stays in the file', asyn
 
 test('explains wrong times beside the field', async ({ page }) => {
   await choose(page, '/video/trim', CLIP);
-  await page.getByLabel('Start (seconds)').fill('5');
-  await page.getByLabel('End (seconds)').fill('2');
+  await page.getByLabel('Start time (seconds)').fill('5');
+  await page.getByLabel('End time (seconds)').fill('2');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByText('The end must be after the start.')).toBeVisible();
 });
@@ -141,8 +141,8 @@ test.describe('with browser codecs', () => {
 
   test('cuts a video exactly', async ({ page }) => {
     await choose(page, '/video/trim', CLIP);
-    await page.getByLabel('Start (seconds)').fill('3');
-    await page.getByLabel('End (seconds)').fill('5');
+    await page.getByLabel('Start time (seconds)').fill('3');
+    await page.getByLabel('End time (seconds)').fill('5');
     await page.getByLabel('Cut').selectOption('Exact: slower');
     await start(page, READY);
     const info = await probe((await download(page, 'Download clip-trimmed.mp4')).bytes);
@@ -226,8 +226,8 @@ test.describe('with browser codecs', () => {
 
   test('makes a looping GIF that plays at the right speed', async ({ page }) => {
     await choose(page, '/video/to-gif', CLIP);
-    await page.getByLabel('Start (seconds)').fill('1');
-    await page.getByLabel('End (seconds)').fill('3');
+    await page.getByLabel('Start time (seconds)').fill('1');
+    await page.getByLabel('End time (seconds)').fill('3');
     await page.getByLabel('Width').selectOption('320 px');
     await page.getByLabel('Frames a second').selectOption('15');
     await start(page, READY);

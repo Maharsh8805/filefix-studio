@@ -49,7 +49,7 @@ export const RANGE_ORDER = { path: ['end'], message: 'The end must be after the 
 export const RANGE_FIELDS = [
   {
     key: 'start',
-    label: 'Start',
+    label: 'Start time',
     control: 'number',
     min: 0,
     max: 86_400,
@@ -58,7 +58,7 @@ export const RANGE_FIELDS = [
   },
   {
     key: 'end',
-    label: 'End',
+    label: 'End time',
     control: 'number',
     min: 0,
     max: 86_400,

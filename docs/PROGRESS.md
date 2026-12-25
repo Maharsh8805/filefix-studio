@@ -57,7 +57,7 @@
 - Document Scanner.
 - Universal File Optimizer for WhatsApp, Instagram, email, websites and Discord. University and government forms go
   to the FormReady presets.
-- Hindi versions of the FormReady home page and five tools, including the interface.
+- Hindi versions of the FormReady home page and five tools. Taken off the site later, see below.
 
 ## Done: M7, phase 3
 
@@ -92,6 +92,16 @@ Test again when browsers can use the AI chips in newer computers.
 - New image tool: Image Joiner, with a page for a photo and signature in one file. HEIC to JPG has its own page.
 - Controls stay hidden until a photo has opened, so the Start button no longer moves under the pointer.
 - The footer no longer links to the open-source credits. The About page does, because the licences ask for credit.
+- English only, as decided on 25 December 2026. See "Languages" in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+A second pass over every page on 25 December 2026:
+
+- The home page shows the tools as painted posters, and what is free as a shop's rate list.
+- FormReady lists its tools like a printed form, in the order that applications ask for things.
+- Results show the download button beside the picture on wide screens. Chosen files show a small picture.
+- Guides, legal pages, the optimizer and the 404 page have drawings and side panels instead of empty space.
+- The placeholder presets are no longer offered anywhere on the live site. Forms lead to the Document Checker, where
+  people type the limits from their notice. See [PRESETS.md](PRESETS.md).
 
 ### Ideas for later
 
@@ -127,7 +137,6 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 - Google Analytics id, if wanted, and an AdSense application once the site is live.
 - Review of the 57 drafts in `src/content/tools/` and five in `src/content/optimize/`. The tool pages are live
   with `reviewed: false`.
-- A Hindi speaker's review of `src/content/hi/`. These pages are live and in the sitemap.
 - The optimizer values above.
 - Approval of three fonts, Anek Latin, Shrikhand and Kalam. See [LICENSES.md](LICENSES.md).
 - The checks in [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md).
@@ -151,7 +160,7 @@ The files are in `src/config/destinations/`, each with a link to its official pa
 | M5      | The home page's preset picker appears once a preset is verified; tool links until then         |
 | 13      | No `HowTo` markup. `FAQPage` stays, but Google no longer shows FAQ rich results                |
 | 13      | Category hub pages added; URLs have no trailing slash                                          |
-| 8       | Placeholder presets use fictional names                                                        |
+| 8       | Placeholder presets use fictional names, and aren't offered until one preset is verified       |
 
 Copy modules use `export const meta = { reviewed: false }` rather than YAML frontmatter, which
 `@next/mdx` doesn't read without another plugin.
@@ -173,15 +182,13 @@ Copy modules use `export const meta = { reviewed: false }` rather than YAML fron
 - A fast MP4 cut keeps the part between the last keyframe and the chosen start hidden in the file. The
   result says so.
 - The WebKit test build doesn't have Safari's media codecs, so video compression has never run in real Safari.
-- The placeholder presets are reachable in production, marked unverified and noindex. The preset directory
-  is noindex too, until one preset is verified.
+- The placeholder preset pages still open for anyone who types their address, marked unverified and noindex.
 - Removing noise takes about 5 seconds for each minute of single-channel sound on the development PC, and twice that in
   stereo. Phones will be slower.
 - The Voice Enhancer sets one volume for the whole recording, so it doesn't even out two speakers.
 - Enlarging without WebGPU takes over a minute per megapixel, so only small pictures are accepted there.
 - The WebKit test build loses cached files between pages, so "downloaded once" is untested in Safari.
 - The optimizer doesn't change a video's shape for Instagram.
-- Other tools, guides and the footer are still in English on the Hindi side.
 - One unit test failed once during M6 while other tests ran, and wasn't identified. Every later run has passed.
 - The signature tool keeps ruled lines, because they are as dark as ink.
 - Next.js names prefetch files wrongly on Windows. `scripts/fix-windows-export.mjs` corrects them.

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { ParcelArt } from '@/components/art/parcel-art';
 import { PrivacyLine } from '@/components/layout/privacy-line';
 import { OnBoard, Signboard } from '@/components/layout/signboard';
 import { FaqSection } from '@/components/seo/faq-section';
 import { JsonLd } from '@/components/seo/json-ld';
-import { UnverifiedNote } from '@/components/seo/unverified-note';
 import { ToolList } from '@/components/tool-shell/tool-list';
 import { ToolWorkspace } from '@/components/tool-shell/tool-workspace';
 import { optimizerProps } from '@/components/tool-shell/workspace-props';
@@ -68,6 +68,7 @@ export default async function DestinationPage({ params }: Props) {
         title={seo.h1}
         lead={seo.description}
         overlap
+        art={<ParcelArt to={name} />}
         crumbs={[
           { name: MODES.filefix.name, path: '/' },
           { name: 'Optimizer', path: OPTIMIZE_PATH },
@@ -81,37 +82,39 @@ export default async function DestinationPage({ params }: Props) {
         <PrivacyLine />
       </div>
 
-      <section aria-labelledby="settings-used" className="mt-10">
-        <h2 id="settings-used" className="text-3xl font-extrabold">
-          Settings used
-        </h2>
-        {!verified && <UnverifiedNote>Not yet checked against the official limits</UnverifiedNote>}
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-x-16">
+        <section
+          aria-labelledby="settings-used"
+          className="mt-12 self-start rounded-3xl p-6 panel sm:p-8 lg:order-last"
+        >
+          <h2 id="settings-used" className="painted text-4xl">
+            What we’ll set
+          </h2>
           {uses.map((use) => (
-            <div key={use.id} className="rounded-xl border p-5">
-              <h3 className="font-semibold">{use.label}</h3>
-              <dl className="mt-2 space-y-2 text-sm">
+            <div key={use.id} className="mt-5">
+              {uses.length > 1 && <h3 className="text-xl font-extrabold">{use.label}</h3>}
+              <dl className="mt-1 divide-y-2 divide-current/20">
                 {describeUse(use).map(({ type, text }) => (
-                  <div key={type}>
-                    <dt className="font-medium">{type}</dt>
-                    <dd className="text-muted-foreground">{text}</dd>
+                  <div key={type} className="py-2.5">
+                    <dt className="text-lg font-bold">{type}</dt>
+                    <dd>{text}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           ))}
+          <p className="mt-5 border-t-2 border-current/20 pt-4">
+            {!verified && <strong>Not yet checked against the official limits. </strong>}
+            Limits change, and can depend on your account or device.{' '}
+            <a href={sourceUrl} rel="noopener" className="font-semibold underline">
+              See the official information
+            </a>
+            {verified && lastVerified && `, last checked on ${lastVerified}`}.
+          </p>
+        </section>
+        <div className="max-w-prose">
+          <Copy />
         </div>
-        <p className="mt-4 max-w-prose">
-          Limits change, and can depend on your account or device.{' '}
-          <a href={sourceUrl} rel="noopener" className="text-primary underline">
-            See the official information
-          </a>
-          {verified && lastVerified && `, last checked on ${lastVerified}`}.
-        </p>
-      </section>
-
-      <div className="max-w-prose">
-        <Copy />
       </div>
       <AdSlot slot="content" format="wide" reservedHeight={250} />
       <FaqSection faqs={faqs} />

@@ -60,15 +60,11 @@ test('converts a small video that is in the wrong format', async ({ page }) => {
   }
 });
 
-test('hands a file for a form to the preset picker, and keeps it between documents', async ({
-  page,
-}) => {
+// The preset picker takes its place once a preset is verified.
+test('hands a file for a form to the checker', async ({ page }) => {
   await give(page, pngFile('me.png', 600, 800));
   await page.getByRole('button', { name: 'Government form' }).click();
-  await expect(page).toHaveURL(/\/formready\/presets$/);
-  await page.getByRole('link', { name: /Example Job Form/ }).click();
-  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
-  await page.getByText('Thumb impression', { exact: true }).last().click();
+  await expect(page).toHaveURL(/\/formready\/checker$/);
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await expect(page.getByText('me.png')).toBeVisible();
 });

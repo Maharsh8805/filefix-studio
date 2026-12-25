@@ -1,6 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { handOver } from '@/lib/handoff';
+import { t } from '@/lib/translate';
 import { track } from '@/lib/track';
 import type { ToolResult } from '@/tools/runtime/types';
 
@@ -29,16 +30,20 @@ export function NextSteps({ results, tools }: { results: ToolResult[]; tools: Ne
   const kinds = new Set(results.map(({ blob }) => KINDS[blob.type.split(';')[0]!]));
   const [kind] = kinds;
   if (kinds.size !== 1 || !kind) return null;
-  const usable = (tools[kind] ?? []).filter((tool) => tool.multiple || results.length === 1);
+  const one = results.length === 1;
+  const usable = (tools[kind] ?? []).filter((tool) => tool.multiple || one);
   if (usable.length === 0) return null;
   return (
     <div className="mt-6 border-t pt-5">
       <h3 className="text-xl font-bold">
-        {results.length === 1 ? 'Something else to do with it?' : 'Something else to do with them?'}
+        {t(one ? 'Something else to do with it?' : 'Something else to do with them?')}
       </h3>
       <p className="mt-1 text-muted-foreground">
-        This opens the finished {results.length === 1 ? 'file' : 'files'} in another tool. No need
-        to download first.
+        {t(
+          one
+            ? 'This opens the finished file in another tool. No need to download first.'
+            : 'This opens the finished files in another tool. No need to download first.',
+        )}
       </p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {usable.map((tool) => (

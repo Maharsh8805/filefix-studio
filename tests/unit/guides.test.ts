@@ -22,7 +22,6 @@ const known = new Set([
   '/audio',
   '/pdf',
   '/optimize',
-  '/hi/formready',
   '/about/open-source',
   ...guides.map(({ slug }) => `/guides/${slug}`),
   ...toolPages(allTools).map(({ path }) => path),
@@ -45,7 +44,7 @@ describe('guides', () => {
 });
 
 it('has no broken internal links in any copy', () => {
-  for (const area of ['guides', 'tools', 'legal', 'optimize', 'hi']) {
+  for (const area of ['guides', 'tools', 'legal', 'optimize']) {
     for (const file of readdirSync(`src/content/${area}`).filter((name) => name.endsWith('.mdx'))) {
       const text = readFileSync(`src/content/${area}/${file}`, 'utf8');
       for (const [, link] of text.matchAll(/\]\((\/[^)]*)\)/g)) {

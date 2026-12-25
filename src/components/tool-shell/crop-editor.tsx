@@ -60,7 +60,7 @@ export function CropEditor({ file, settings, onChange }: EditorProps<CropSetting
     <CropArea file={file} settings={settings} ratio={ratioOf(settings.ratio)} onChange={onChange}>
       {(image) => (
         <label className="col-span-2 font-medium sm:col-span-1">
-          Shape
+          {t('Shape')}
           <select
             value={settings.ratio}
             onChange={(event) => {
@@ -71,7 +71,7 @@ export function CropEditor({ file, settings, onChange }: EditorProps<CropSetting
           >
             {RATIOS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>

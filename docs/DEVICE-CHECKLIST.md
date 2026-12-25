@@ -58,10 +58,9 @@ Chrome, Firefox, desktop Safari, an iPhone and a mid-range Android phone.
 - [ ] Make a passport photo and a sheet. Print the sheet at 100% and measure a photo.
 - [ ] Scan a page on a table with the camera. Drag a corner with a finger.
 
-## Optimizer and Hindi
+## Optimizer
 
 - [ ] Send an optimized photo and video through each app on the list.
-- [ ] Read every Hindi page and use each tool in Hindi.
 
 ## FormReady
 
@@ -69,5 +68,5 @@ Use your own test files, and don't save any of them in the project.
 
 - [ ] Photograph a signature on paper with a shadow across it. The result is white with solid ink.
 - [ ] Drag and resize the photo crop with a finger. The oval guide stays in place.
-- [ ] Check a phone photo against a preset, then select Fix it. The new report passes.
+- [ ] Check a phone photo against the limits in a real notice, then select Fix it. The new report passes.
 - [ ] Upload a fixed photo to a real portal's preview page. It is accepted.

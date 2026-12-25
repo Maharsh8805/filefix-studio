@@ -1,4 +1,4 @@
-import { presets } from '@/config/presets';
+import { offeredPresets, presets } from '@/config/presets';
 import type { PresetDocument } from '@/config/presets/schema';
 import { inspectImage } from '@/engines/image/client';
 import { countPdfPages } from '@/engines/pdf/client';
@@ -114,13 +114,14 @@ export const runtime = defineRuntime<Settings>({
       control: 'select',
       options: [
         { value: MANUAL, label: 'Enter them myself' },
-        ...presets.flatMap((preset) =>
+        ...offeredPresets.flatMap((preset) =>
           preset.documents.map((document, index) => ({
             value: `${preset.id}/${index}`,
             label: `${preset.name}: ${document.label}${preset.verified ? '' : ' (not verified)'}`,
           })),
         ),
       ],
+      when: () => offeredPresets.length > 0,
     },
     {
       key: 'type',
